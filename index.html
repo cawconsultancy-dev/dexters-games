@@ -145,6 +145,7 @@ footer a{color:var(--gold-2)}
 .player iframe{flex:1;width:100%;border:0;background:#111}
 .stage{flex:1;position:relative;display:flex;min-height:0}
 /* Dexter's Learning Tube logo over each game: small, in the corner that keeps clear of the game, and taps go straight through it */
+.shsheet{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}.shsheet.on{display:flex}.shcard{background:#fff;color:#1d1b3a;border-radius:24px;padding:20px;width:min(440px,100%);box-shadow:0 20px 50px #0006;display:flex;flex-direction:column;gap:12px;text-align:center}.shcard h3{margin:0;font-size:22px}.shcard input{font:inherit;font-size:15px;padding:12px;border-radius:12px;border:2px solid #d8d4ee;width:100%;box-sizing:border-box;text-align:center;color:#1d1b3a;background:#f6f5fc}.shrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.shrow .btn{text-decoration:none;font-size:16px;padding:11px 16px;cursor:pointer}.shcard .btn:not(.navy){background:#eceaf8;color:#1d1b3a;justify-content:center}
 .wm{position:absolute;width:clamp(40px,6.5vmin,64px);height:auto;opacity:.85;pointer-events:none;z-index:3;border-radius:50%;filter:drop-shadow(0 2px 6px #0007)}
 .wm.br{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.wm.bl{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .wm.none{display:none}.wm.soft{opacity:.45}.wm.tl{left:10px;top:10px}.wm.tr{right:10px;top:10px}.wm.mr{right:10px;top:50%;transform:translateY(-50%)}.wm.ml{left:10px;top:50%;transform:translateY(-50%)}
@@ -424,8 +425,18 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&open)$('back').click();});
 $('toGrown').onclick=()=>$('grown').scrollIntoView({behavior:'smooth'});
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);}
 const URL_APP='https://cawconsultancy-dev.github.io/dexters-games/';
-$('shareBtn').onclick=async()=>{const data={title:"Dexter's Games",text:"95 free games for ages 4 to 7. No adverts, no sign-up.",url:URL_APP};
- try{if(navigator.share){await navigator.share(data);return;}await navigator.clipboard.writeText(URL_APP);toast('Link copied');}catch(e){if(e&&e.name!=='AbortError')toast(URL_APP);}};
+function shareLink(){try{if(/github\.io$/.test(location.hostname))return location.origin+location.pathname.replace(/index\.html$/,'');}catch(e){}return URL_APP;}
+const SHARE_TXT="95 free games for ages 4 to 7. No adverts, no sign-up.";
+function copyText(t){return new Promise(res=>{const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();res(ok);}catch(e){res(false);}};
+ try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>res(true),fb);else fb();}catch(e){fb();}});}
+function shareSheet(link){let sh=$('shareSheet');if(!sh){sh=document.createElement('div');sh.id='shareSheet';sh.className='shsheet';
+ sh.innerHTML='<div class="shcard"><h3>Share Dexter\'s Games</h3><input id="shLink" readonly><div class="shrow"><button class="btn navy" id="shCopy">📋 Copy link</button><a class="btn" id="shMail">✉️ Email</a><a class="btn" id="shWa" target="_blank" rel="noopener">💬 WhatsApp</a></div><button class="btn" id="shClose">Close</button></div>';
+ document.body.appendChild(sh);sh.onclick=e=>{if(e.target===sh||e.target.id==='shClose')sh.classList.remove('on');};
+ $('shCopy').onclick=async()=>{const ok=await copyText($('shLink').value);if(!ok){$('shLink').focus();$('shLink').select();}toast(ok?'Link copied':'Press and hold the link to copy it');};}
+ $('shLink').value=link;const body=SHARE_TXT+' '+link;$('shMail').href='mailto:?subject='+encodeURIComponent("Dexter's Games")+'&body='+encodeURIComponent(body);$('shWa').href='https://wa.me/?text='+encodeURIComponent(body);sh.classList.add('on');}
+$('shareBtn').onclick=async()=>{const link=shareLink(),data={title:"Dexter's Games",text:SHARE_TXT,url:link};
+ if(navigator.share){try{if(!navigator.canShare||navigator.canShare(data)){await navigator.share(data);return;}}catch(e){if(e&&e.name==='AbortError')return;}}
+ shareSheet(link);};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const isAndroid=/android/i.test(navigator.userAgent);
 if(standalone){$('iosSteps').hidden=true;$('installed').hidden=false;}

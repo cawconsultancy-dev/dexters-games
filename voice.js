@@ -1,5 +1,6 @@
 /* Shared voice for every game. Uses the voice chosen in Grown-ups (saved on this device);
-   otherwise picks the most natural British English voice the tablet has. */
+   otherwise uses a downloaded Premium voice if the tablet has one (UK first),
+   then the most natural British English voice the tablet has. */
 (function(){
  var ss=window.speechSynthesis;if(!ss||ss.__dgVoice)return;ss.__dgVoice=true;
  var KEY='dg_voice';
@@ -11,7 +12,8 @@
   if(/compact|eloquence|eddy|grandma|grandpa|rocko|shelley|flo|reed|sandy|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|bahh/.test(n))s-=60;
   if(v.localService)s+=2;return s;}
  function english(){return ss.getVoices().filter(function(v){return /^en[-_]/i.test(v.lang);});}
- function best(){var em=english().filter(function(v){return /emma/i.test(v.name);}).sort(function(a,b){return quality(b)-quality(a);});if(em.length)return em[0];var vs=english(),gb=vs.filter(function(v){return /en[-_]GB/i.test(v.lang);});var pool=gb.length?gb:vs;
+ function premium(v){return /premium/i.test(v.name);}
+ function best(){var vs0=english(),pr=vs0.filter(premium);if(pr.length){var prg=pr.filter(function(v){return /en[-_]GB/i.test(v.lang);});return (prg.length?prg:pr).slice().sort(function(a,b){return quality(b)-quality(a);})[0];}var em=english().filter(function(v){return /emma/i.test(v.name);}).sort(function(a,b){return quality(b)-quality(a);});if(em.length)return em[0];var vs=english(),gb=vs.filter(function(v){return /en[-_]GB/i.test(v.lang);});var pool=gb.length?gb:vs;
   return pool.slice().sort(function(a,b){return quality(b)-quality(a);})[0]||null;}
  function current(){var p=pref(),vs=ss.getVoices();if(p&&p.name){for(var i=0;i<vs.length;i++)if(vs[i].name===p.name)return vs[i];}return best();}
 

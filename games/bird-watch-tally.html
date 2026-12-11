@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script src="../voice.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bird Watch Tally</title>
+<style>
+:root{--bg1:#1d5b2e;--bg2:#3f8f4a;--gold:#ffd400;--ink:#1d2a1a;--good:#2bb24c;--blue:#3a86ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff;font-family:Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+#app{max-width:720px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:12px}
+h1{margin:6px 0 0;font-size:clamp(28px,7vw,44px);color:var(--gold);text-align:center}
+.sub{margin:0;text-align:center;font-size:clamp(16px,3.8vw,20px);opacity:.92}
+.btn{font:inherit;font-weight:700;font-size:clamp(18px,4.4vw,22px);color:#fff;background:var(--blue);border:none;border-radius:22px;padding:14px 18px;width:100%;cursor:pointer;box-shadow:0 5px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.top{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:#ffffff22;border-radius:999px;padding:8px 12px;font-weight:700;font-size:17px}
+.home{background:#ff8c42;width:auto;padding:10px 14px;font-size:17px}
+.timers{display:flex;gap:8px;width:100%}
+.timers button{flex:1;font:inherit;font-weight:700;font-size:17px;border:none;border-radius:16px;padding:12px 4px;background:#ffffff22;color:#fff;cursor:pointer}
+.timers button.on{background:var(--gold);color:var(--ink)}
+.birds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%}
+.bird{background:#fffdf4;color:var(--ink);border:none;border-radius:20px;padding:8px 8px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 #0003;position:relative;touch-action:manipulation}
+.bird:active{transform:scale(.96)}
+.bird svg{width:78px;height:62px}
+.bird b{font-size:17px}
+.bird .tally{min-height:30px;display:flex;align-items:center;justify-content:center}
+.bird .n{position:absolute;top:6px;right:10px;font-size:22px;font-weight:800;color:#2b7a3a}
+.bird.bump{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.08)}}
+.minus{position:absolute;top:6px;left:8px;width:30px;height:30px;border-radius:50%;border:none;background:#eee;font-size:20px;font-weight:800;color:#666;cursor:pointer;line-height:1}
+.panel{background:#fffdf4;color:var(--ink);border-radius:22px;padding:14px;width:100%}
+.panel h2{margin:0 0 8px;font-size:22px}
+.chart svg{width:100%;height:auto;display:block}
+.q{font-size:clamp(20px,5vw,26px);font-weight:800;text-align:center}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.answers .btn{background:#fffdf4;color:var(--ink);font-size:19px}
+.answers .btn.right{background:var(--good);color:#fff}.answers .btn.wrong{background:#ff6b6b;color:#fff}
+.hist{width:100%;border-collapse:collapse;font-size:16px}
+.hist td,.hist th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}
+.msg{min-height:26px;font-size:19px;font-weight:700;text-align:center}
+.clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+let AC=null;
+function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,vol,delay){if(!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}
+function sTweet(){const t=AC?AC.currentTime:0;if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(2400,t);o.frequency.exponentialRampToValueAtTime(3600,t+0.07);o.frequency.exponentialRampToValueAtTime(2600,t+0.14);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.2);}
+function sGood(){[523,659,784].forEach((f,i)=>tone(f,0.22,'triangle',0.15,i*0.08));}
+function sBad(){tone(220,0.25,'sawtooth',0.08);}
+function say(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';s.speak(u);}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* common UK garden visitors, drawn as simple coloured birds (body, belly, head, cap, wing) */
+const BIRDS=[
+ {id:'robin',name:'Robin',body:'#8a6a4a',belly:'#e8662a',head:'#8a6a4a',cap:null,wing:'#6e543a'},
+ {id:'blackbird',name:'Blackbird',body:'#222',belly:'#2b2b2b',head:'#222',cap:null,wing:'#111',beak:'#f5a623'},
+ {id:'bluetit',name:'Blue tit',body:'#8fb85a',belly:'#f4d63a',head:'#fff',cap:'#2f7fd1',wing:'#2f7fd1'},
+ {id:'greattit',name:'Great tit',body:'#7da84a',belly:'#f2d23a',head:'#fff',cap:'#111',wing:'#6a8a9a'},
+ {id:'sparrow',name:'House sparrow',body:'#9a6b3d',belly:'#cfc6b6',head:'#8a8a8a',cap:'#7a7a7a',wing:'#6b4425'},
+ {id:'starling',name:'Starling',body:'#2a2f3a',belly:'#3b4252',head:'#2a2f3a',cap:null,wing:'#1f2a3a',beak:'#e5c44a',spots:true},
+ {id:'woodpigeon',name:'Woodpigeon',body:'#9aa3b5',belly:'#c9a6b0',head:'#8a93a5',cap:null,wing:'#8a93a5',big:true},
+ {id:'magpie',name:'Magpie',body:'#111',belly:'#fff',head:'#111',cap:null,wing:'#fff',big:true},
+ {id:'goldfinch',name:'Goldfinch',body:'#c9a27a',belly:'#efe6d6',head:'#fff',cap:'#d0271d',wing:'#f2c400'},
+ {id:'chaffinch',name:'Chaffinch',body:'#a0695a',belly:'#d9907a',head:'#7a8aa0',cap:'#5a6f90',wing:'#4a4a4a'},
+ {id:'longtailedtit',name:'Long-tailed tit',body:'#e6c9cf',belly:'#fff',head:'#fff',cap:'#222',wing:'#333',tail:true},
+ {id:'collareddove',name:'Collared dove',body:'#cdb9a4',belly:'#e3d6c8',head:'#cdb9a4',cap:null,wing:'#b8a28a',collar:true,big:true},
+ {id:'squirrel',name:'Squirrel',squirrel:true},
+ {id:'other',name:'Other bird',body:'#9fb2c4',belly:'#dfe7ee',head:'#9fb2c4',cap:null,wing:'#7d93a8',q:true}];
+function birdSVG(b){
+ if(b.squirrel)return '<svg viewBox="0 0 100 80"><path d="M70 64 C96 60 96 18 76 12 C66 9 60 20 68 26 C80 34 78 52 66 56Z" fill="#8a8f96"/><ellipse cx="46" cy="54" rx="20" ry="16" fill="#9aa0a8"/><ellipse cx="44" cy="58" rx="11" ry="10" fill="#e8e4dc"/><circle cx="30" cy="36" r="12" fill="#9aa0a8"/><path d="M24 26 l-2 -8 l7 5z" fill="#9aa0a8"/><circle cx="25" cy="34" r="2.5" fill="#111"/><circle cx="19" cy="39" r="2" fill="#333"/><ellipse cx="36" cy="70" rx="8" ry="4" fill="#8a8f96"/></svg>';
+ const s=b.big?1.12:1;let h='<svg viewBox="0 0 100 80"><g transform="translate(50 42) scale('+s+') translate(-50 -42)">';
+ h+='<path d="'+(b.tail?'M64 46 L98 40 L98 48 L64 52Z':'M66 44 L90 36 L88 52 L64 52Z')+'" fill="'+b.wing+'"/>';
+ h+='<ellipse cx="50" cy="48" rx="24" ry="18" fill="'+b.body+'"/>';
+ h+='<ellipse cx="42" cy="54" rx="14" ry="11" fill="'+b.belly+'"/>';
+ h+='<ellipse cx="58" cy="44" rx="14" ry="8" fill="'+b.wing+'" transform="rotate(-12 58 44)"/>';
+ if(b.spots)for(let i=0;i<8;i++)h+='<circle cx="'+(36+(i*7)%28)+'" cy="'+(42+(i*5)%16)+'" r="1.4" fill="#e8e0b0"/>';
+ h+='<circle cx="30" cy="32" r="13" fill="'+b.head+'"/>';
+ if(b.cap)h+='<path d="M17 30 A13 13 0 0 1 43 30 Q30 26 17 30Z" fill="'+b.cap+'"/>';
+ if(b.id==='bluetit'||b.id==='greattit')h+='<path d="M20 36 L40 36" stroke="#1a3a6a" stroke-width="2.5"/>';
+ if(b.id==='goldfinch')h+='<path d="M18 32 Q22 40 28 40 L24 30Z" fill="#d0271d"/>';
+ if(b.collar)h+='<path d="M36 40 Q42 42 44 38" stroke="#222" stroke-width="2.5" fill="none"/>';
+ if(b.id==='robin')h+='<ellipse cx="30" cy="38" rx="9" ry="6" fill="#e8662a"/>';
+ h+='<circle cx="26" cy="30" r="2.6" fill="#111"/><circle cx="25.2" cy="29.2" r=".8" fill="#fff"/>';
+ h+='<path d="M17 32 L8 34 L17 36Z" fill="'+(b.beak||'#3a3a3a')+'"/>';
+ h+='<path d="M44 64 L42 72 M54 64 L56 72" stroke="#a57a3a" stroke-width="2.5" stroke-linecap="round"/>';
+ if(b.q)h+='<text x="50" y="52" font-family="Arial" font-weight="800" font-size="20" text-anchor="middle" fill="#fff">?</text>';
+ return h+'</g></svg>';}
+/* tally marks drawn in gates of five */
+function tallySVG(n,big){if(!n)return '<span style="opacity:.4;font-size:14px">none yet</span>';const gates=Math.floor(n/5),rest=n%5,gw=big?38:30,hgt=big?30:24;let w=gates*gw+rest*7+6,h='<svg width="'+Math.min(w,big?900:150)+'" height="'+hgt+'" viewBox="0 0 '+w+' '+hgt+'" preserveAspectRatio="xMinYMid meet">';
+ let x=4;for(let g=0;g<gates;g++){for(let i=0;i<4;i++)h+='<line x1="'+(x+i*6)+'" y1="3" x2="'+(x+i*6)+'" y2="'+(hgt-3)+'" stroke="#1d2a1a" stroke-width="2.4" stroke-linecap="round"/>';h+='<line x1="'+(x-3)+'" y1="'+(hgt-5)+'" x2="'+(x+21)+'" y2="5" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/>';x+=gw;}
+ for(let i=0;i<rest;i++)h+='<line x1="'+(x+i*7)+'" y1="3" x2="'+(x+i*7)+'" y2="'+(hgt-3)+'" stroke="#1d2a1a" stroke-width="2.4" stroke-linecap="round"/>';
+ return h+'</svg>';}
+
+const KEY='bwt_watches';
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return [];}}
+function saveAll(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(-60)));}catch(e){}}
+let W=null,timer=null;
+function today(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
+
+function menuScreen(){clearInterval(timer);try{speechSynthesis.cancel();}catch(e){}
+ const all=loadAll();let mins=10;
+ app.innerHTML='<h1>🐦 Bird Watch Tally</h1><p class="sub">Look out of the window. Every time you see a bird or a squirrel, tap it!</p>'+
+ '<div class="panel"><h2>How long shall we watch?</h2><div class="timers">'+[5,10,20,60].map(m=>'<button data-t="'+m+'" class="'+(m===10?'on':'')+'">'+(m===60?'1 hour':m+' min')+'</button>').join('')+'<button data-t="0">No timer</button></div></div>'+
+ '<button class="btn" id="go" style="background:var(--good)">👀 Start watching</button>'+
+ (all.length?'<div class="panel"><h2>Our bird watches</h2><table class="hist"><tr><th>Date</th><th>Total</th><th>Most seen</th><th></th></tr>'+all.slice().reverse().map((w,ri)=>{const i=all.length-1-ri,tot=total(w),top=topBird(w);return '<tr><td>'+esc(w.date)+'</td><td>'+tot+'</td><td>'+(top?esc(top.name):'')+'</td><td><button class="btn" style="width:auto;padding:6px 12px;font-size:15px" data-v="'+i+'">Chart</button></td></tr>';}).join('')+'</table></div>':'');
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{mins=+b.dataset.t;app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));});
+ document.getElementById('go').onclick=()=>{audioInit();W={date:today(),mins,counts:{},start:Date.now()};watchScreen(true);};
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{W=loadAll()[+b.dataset.v];chartScreen(false);});}
+function total(w){return Object.values(w.counts).reduce((a,b)=>a+b,0);}
+function topBird(w){let best=null;BIRDS.forEach(b=>{const n=w.counts[b.id]||0;if(n&&(!best||n>best.n))best={name:b.name,n};});return best;}
+function left(){if(!W.mins)return null;return Math.max(0,W.mins*60-Math.floor((Date.now()-W.start)/1000));}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function watchScreen(first){
+ app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">'+esc(W.date)+'</span><span class="pill clock" id="clock">'+(W.mins?fmt(left()):'⏱️ no timer')+'</span><span class="pill">Total: <b id="tot">'+total(W)+'</b></span></div>'+
+ '<div class="birds">'+BIRDS.map(b=>{const n=W.counts[b.id]||0;return '<button class="bird" data-b="'+b.id+'"><span class="n">'+(n||'')+'</span>'+(n?'<span class="minus" data-m="'+b.id+'" role="button" aria-label="take one away">−</span>':'')+birdSVG(b)+'<b>'+b.name+'</b><span class="tally">'+tallySVG(n)+'</span></button>';}).join('')+'</div>'+
+ '<button class="btn" id="fin" style="background:#e0567a">📊 Finish and make a chart</button>';
+ document.getElementById('home').onclick=()=>{if(total(W))finish();else{clearInterval(timer);menuScreen();}};
+ app.querySelectorAll('.bird').forEach(el=>el.onclick=e=>{audioInit();const id=el.dataset.b;
+  if(e.target.closest('[data-m]')){W.counts[id]=Math.max(0,(W.counts[id]||0)-1);watchScreen();return;}
+  W.counts[id]=(W.counts[id]||0)+1;sTweet();watchScreen();const b=BIRDS.find(x=>x.id===id),n=W.counts[id];
+  const el2=app.querySelector('[data-b="'+id+'"]');if(el2)el2.classList.add('bump');say(b.name+', '+n);});
+ document.getElementById('fin').onclick=finish;
+ if(first){clearInterval(timer);timer=setInterval(tick,1000);say('Start watching! Tap a bird every time you see one.');}}
+function tick(){if(!W||!W.mins)return;const s=left(),c=document.getElementById('clock');if(c)c.textContent=fmt(s);
+ if(s===60)say('One minute left!');if(s<=0){clearInterval(timer);sGood();say('Time is up! Let us make the chart.');setTimeout(finish,1500);}}
+function finish(){clearInterval(timer);if(!W.saved&&total(W)){const all=loadAll();all.push({date:W.date,mins:W.mins,counts:W.counts});saveAll(all);W.saved=true;}
+ if(!total(W)){menuScreen();return;}chartScreen(true);}
+function plural(b){const n=b.name.toLowerCase();return /ch$/.test(n)?n+'es':n+'s';}
+function seen(){return BIRDS.filter(b=>(W.counts[b.id]||0)>0).map(b=>({b,n:W.counts[b.id]}));}
+/* bar chart with a numbered axis */
+function chartSVG(){const rows=seen(),max=Math.max(...rows.map(r=>r.n)),step=max<=10?1:max<=20?2:5,top=Math.ceil(max/step)*step,W0=640,H=330,L=44,B=80,T=16,cw=(W0-L-10)/rows.length;
+ let h='<svg viewBox="0 0 '+W0+' '+H+'" font-family="Arial">';
+ for(let v=0;v<=top;v+=step){const y=H-B-(v/top)*(H-B-T);h+='<line x1="'+L+'" y1="'+y+'" x2="'+(W0-6)+'" y2="'+y+'" stroke="#ddd"/><text x="'+(L-6)+'" y="'+y+'" font-size="13" text-anchor="end" dominant-baseline="central" fill="#333">'+v+'</text>';}
+ const cols=['#e8662a','#2f7fd1','#2bb24c','#c2447a','#e9a52c','#6b4fbf','#17707e','#d0271d','#8a6a4a','#3a86ff','#ff5d8f','#1f9e8f','#7a5ae0','#c98b3a'];
+ rows.forEach((r,i)=>{const x=L+i*cw+cw*0.15,bw=cw*0.7,bh=(r.n/top)*(H-B-T),y=H-B-bh;
+  h+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="4" fill="'+cols[i%cols.length]+'"/><text x="'+(x+bw/2)+'" y="'+(y-5)+'" font-size="15" font-weight="700" text-anchor="middle" fill="#111">'+r.n+'</text>';
+  h+='<text transform="translate('+(x+bw/2)+' '+(H-B+10)+') rotate(-35)" font-size="13" text-anchor="end" fill="#111">'+esc(r.b.name)+'</text>';});
+ h+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="#333" stroke-width="2"/><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W0-6)+'" y2="'+(H-B)+'" stroke="#333" stroke-width="2"/>';
+ return h+'</svg>';}
+function chartScreen(withQ){const rows=seen();
+ app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">'+esc(W.date)+'</span><span class="pill">Total: '+total(W)+'</span></div>'+
+ '<div class="panel"><h2>Tally chart</h2><table class="hist">'+rows.map(r=>'<tr><td>'+esc(r.b.name)+'</td><td>'+tallySVG(r.n,true)+'</td><td><b>'+r.n+'</b></td></tr>').join('')+'</table></div>'+
+ '<div class="panel chart"><h2>Bar chart</h2>'+chartSVG()+'</div>'+
+ '<div id="quiz" style="width:100%;display:flex;flex-direction:column;gap:10px;align-items:center"></div>'+
+ '<button class="btn" id="share" style="background:#6b4fbf">📤 Send to Dad</button><div class="msg" id="msg"></div>';
+ document.getElementById('home').onclick=menuScreen;document.getElementById('share').onclick=share;
+ if(withQ&&rows.length>=2)quiz(0);}
+/* chart questions: most, fewest, how many, how many more */
+function quiz(k){const rows=seen().slice(),q=document.getElementById('quiz');if(!q)return;
+ const qs=[];const most=rows.slice().sort((a,b)=>b.n-a.n),few=rows.slice().sort((a,b)=>a.n-b.n);
+ if(most[0].n>most[1].n)qs.push({t:'Which did you see the most?',a:most[0].b.name,opts:rows.map(r=>r.b.name)});
+ if(few[0].n<few[1].n)qs.push({t:'Which did you see the fewest?',a:few[0].b.name,opts:rows.map(r=>r.b.name)});
+ const r=rows[Math.floor(Math.random()*rows.length)];qs.push({t:'How many '+plural(r.b)+' did you see?',a:String(r.n),opts:[...new Set([r.n,r.n+1,Math.max(0,r.n-1),r.n+2])].map(String)});
+ if(most[0].n>few[0].n)qs.push({t:'How many more '+plural(most[0].b)+' than '+plural(few[0].b)+'?',a:String(most[0].n-few[0].n),opts:[...new Set([most[0].n-few[0].n,most[0].n-few[0].n+1,most[0].n+few[0].n,Math.max(0,most[0].n-few[0].n-1)])].map(String)});
+ if(k>=qs.length){q.innerHTML='<div class="q">Chart champion! 🏆</div>';sGood();say('Chart champion!');return;}
+ const Q=qs[k];let opts=Q.opts.slice(0,4);if(!opts.includes(Q.a))opts[0]=Q.a;opts.sort(()=>Math.random()-0.5);
+ q.innerHTML='<div class="q">'+esc(Q.t)+'</div><div class="answers">'+opts.map(o=>'<button class="btn" data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';say(Q.t);
+ q.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.o===Q.a){b.classList.add('right');sGood();say('Yes! '+Q.a);setTimeout(()=>quiz(k+1),1400);}else{b.classList.add('wrong');sBad();say('Look at the chart again.');}});}
+function share(){const rows=seen(),txt="Dexter's bird watch, "+W.date+(W.mins?' ('+(W.mins===60?'1 hour':W.mins+' minutes')+')':'')+'\n'+rows.map(r=>r.b.name+': '+r.n).join('\n')+'\nTotal: '+total(W);
+ const m=document.getElementById('msg');
+ if(navigator.share){navigator.share({title:"Dexter's bird watch",text:txt}).catch(()=>{});return;}
+ try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied. Paste it into a message to Dad.';},()=>{m.textContent=txt;});}catch(e){m.textContent=txt;}}
+menuScreen();
+</script>
+</body>
+</html>

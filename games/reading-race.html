@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script src="../voice.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Reading Race</title>
+<style>
+:root{--bg1:#14204a;--bg2:#2b3f8f;--gold:#ffd400;--ink:#1a1a2e;--good:#2bb24c;--bad:#ff6b6b;--blue:#3a86ff;--pink:#e0567a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff;font-family:Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+#app{max-width:820px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:12px}
+h1{margin:6px 0 0;font-size:clamp(28px,7vw,44px);color:var(--gold);text-align:center}
+.sub{margin:0;text-align:center;font-size:clamp(16px,3.8vw,20px);opacity:.92}
+.btn{font:inherit;font-weight:700;font-size:clamp(18px,4.4vw,22px);color:#fff;background:var(--blue);border:none;border-radius:22px;padding:14px 18px;width:100%;cursor:pointer;box-shadow:0 5px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.btn.small{width:auto;padding:8px 14px;font-size:16px}
+.panel{background:#fffdf4;color:var(--ink);border-radius:22px;padding:14px 16px;width:100%}
+.panel h2{margin:0 0 10px;font-size:21px}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice button{flex:1 1 140px;font:inherit;font-weight:700;font-size:17px;border:3px solid #d8d3ea;border-radius:16px;padding:12px 8px;background:#fff;color:var(--ink);cursor:pointer}
+.choice button.on{border-color:var(--blue);background:#e6efff}
+.choice button small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.record{display:flex;align-items:center;justify-content:center;gap:12px;background:#ffffff18;border-radius:20px;padding:10px 16px;width:100%;font-size:20px;font-weight:700}
+.record b{font-size:34px;color:var(--gold)}
+.top{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:#ffffff22;border-radius:999px;padding:8px 12px;font-weight:700;font-size:17px}
+.home{background:#ff8c42;width:auto;padding:10px 14px;font-size:17px}
+.timer{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold)}
+.bar{width:100%;height:14px;background:#ffffff22;border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2bb24c,#ffd400,#ff6b6b);width:100%;transition:width 1s linear}
+.words{background:#fffdf4;color:var(--ink);border-radius:22px;padding:14px;width:100%;height:min(56vh,520px);overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px 10px;font-size:clamp(26px,6vw,40px);line-height:1.25}
+.words.passage{gap:4px 9px}
+.w{border:none;background:none;font:inherit;color:inherit;padding:2px 6px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.list .w{background:#f0ecfa;padding:4px 12px}
+.w.ok{background:#9be7a9}
+.w.next{outline:3px dashed #3a86ff}
+.words.locked .w{cursor:default}
+.count{font-size:22px;font-weight:800}
+.big{font-size:72px;font-weight:800;color:var(--gold);line-height:1}
+.result{background:#ffffff18;border-radius:24px;padding:20px;width:100%;text-align:center}
+.tag{display:inline-block;background:#ffffff26;border-radius:999px;padding:4px 12px;font-size:16px;font-weight:700;margin:4px}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist td,.hist th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;font-size:17px;border:2px solid #d8d3ea;border-radius:12px;padding:10px;color:var(--ink);-webkit-user-select:text;user-select:text}
+textarea{min-height:140px}
+label{font-weight:700;display:block;margin:8px 0 4px}
+.msg{min-height:24px;font-size:18px;font-weight:700;text-align:center}
+.cd{font-size:120px;font-weight:800;color:var(--gold);text-align:center;animation:pop .9s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-20px;font-size:28px;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+let AC=null;
+function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,vol,delay){if(!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}
+function sTick(){tone(880,0.05,'triangle',0.05);}
+function sBeep(hi){tone(hi?1320:660,0.25,'square',0.08);}
+function sWin(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,0.3,'triangle',0.15,i*0.12));}
+function sEnd(){[784,659,523].forEach((f,i)=>tone(f,0.25,'triangle',0.12,i*0.1));}
+function say(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';s.speak(u);}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* built-in word lists (everyday words written for this game) */
+const LISTS={
+ everyday:{name:'Everyday words',words:'the and a to said in he I of it was you they on she is for at his but that with all we can are up had my her what there out this have went be like some so not then were go little as no mum one them do me down dad big when it\'s see looked very look don\'t come will into back from children him Mr get just now came oh about got their people your put could house old too by day made time I\'m if help Mrs called here off asked saw make an'.split(' ')},
+ longer:{name:'Longer words',words:'because after again any many every could would should water where who other once both over under before brother sister mother father morning evening garden animal rocket planet window people inside outside little bigger biggest jumped running looked thought friend school played yellow orange purple twenty thirty seventy hundred kitchen dinner breakfast sandwich pancake chicken rabbit elephant dinosaur monster hospital football birthday together different important something somebody nothing everyone sometimes whatever wonderful beautiful laughed shouted whispered carried started finished stopped opened turned listened answered'.split(' ')},
+ tricky:{name:'Tricky words',words:'the to I no go into he she we me be was my you they her all are said have like so do some come were there little one when out what oh their people Mr Mrs looked called asked could would should water where who why thought through work house many laughed because different any eye friends once please'.split(' ')}};
+/* short passages written for this game */
+const PASSAGES={
+ rocket:{name:'The Red Rocket',text:'Dexter had a red rocket. It was big and it was fast. One morning he put on his helmet and climbed inside. He pressed the green button and the rocket began to shake. Three, two, one, blast off! The rocket shot up into the sky. Soon the houses looked tiny and the clouds were below him. Then the sky turned dark and the stars came out. Dexter saw the Moon. It was grey and full of holes called craters. He flew past Mars, the red planet, and waved at it. Next he saw Jupiter. It was the biggest planet of all, with a big red spot like a storm. Then he came to Saturn and its shiny rings. "Wow," said Dexter. "I could fly round and round these rings all day." But his tummy began to rumble. It was time for tea. So he turned the rocket round and flew all the way back to Earth. He landed in the garden with a bump. Mum came out and smiled. "Where have you been?" she asked. "Space," said Dexter. "Can I have pancakes?"'},
+ cafe:{name:'The Busy Café',text:'On Saturday Dexter opened a café in the kitchen. He made a sign that said Open and put it on the door. He set out cups, plates and a little till full of coins. The first customer was Dad. "Can I have a cookie and a glass of milk, please?" he asked. "That will be thirty pence," said Dexter. Dad gave him a pound coin. Dexter counted on from thirty to one hundred and gave Dad seventy pence change. Next came Mrs Green from next door. She wanted a cupcake with pink icing and a cup of tea. Dexter put the cupcake on a plate and carried the tea very slowly so it did not spill. Then the dog came in and sat by the table. "Sorry," said Dexter, "we do not sell bones." The dog looked sad, so Dexter gave him a biscuit for free. By lunch time the cookies had all gone and the till was full. Dexter turned the sign round so it said Closed. "Running a café is hard work," he said, and he ate the last cupcake himself.'},
+ garden:{name:'Birds in the Garden',text:'It was a cold morning and the garden was white with frost. Dexter sat by the window with a pencil and a notebook. He wanted to count the birds. First a robin landed on the fence. It had a bright orange chest and it hopped up and down. Then two blue tits came to the feeder. They hung upside down and pecked at the seeds. A big fat pigeon walked across the grass. It was too heavy for the feeder, so it ate the seeds that fell on the ground. Next a black and white magpie flew down and the little birds flew away. "Go away, magpie," said Dexter. Then a grey squirrel ran along the fence. It jumped on to the feeder and swung round and round. Dexter laughed so much he nearly dropped his pencil. At the end he looked at his notebook. He had seen one robin, two blue tits, one pigeon, one magpie and one cheeky squirrel. That made six animals in all. "Tomorrow I will count again," he said, "and I bet I see even more."'}};
+
+const KEY='rr_runs',RKEY='rr_record',TKEY='rr_texts',SKEY='rr_setup';
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+/* the record starts at 101, Dexter's best before this game; a grown-up can change it */
+function record(){return load(RKEY,101);}
+function setRecord(v){save(RKEY,v);}
+let setup=load(SKEY,{race:'same',src:'list:everyday'});
+function now(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function sources(){const own=load(TKEY,[]);return [...Object.keys(LISTS).map(k=>({id:'list:'+k,name:LISTS[k].name,kind:'Word list'})),...Object.keys(PASSAGES).map(k=>({id:'pass:'+k,name:PASSAGES[k].name,kind:'Story'})),...own.map((t,i)=>({id:'own:'+i,name:t.name,kind:'Our text'}))];}
+function srcName(id){const s=sources().find(x=>x.id===id);return s?s.name:'?';}
+function wordsFor(id){const [k,v]=id.split(':');
+ if(k==='list'){let w=[];while(w.length<260)w=w.concat(shuffle(LISTS[v].words));return {list:true,words:w};}
+ const text=k==='pass'?PASSAGES[v].text:(load(TKEY,[])[+v]||{text:''}).text;return {list:false,words:text.split(/\s+/).filter(Boolean)};}
+
+let R=null,timer=null;
+function menuScreen(){clearInterval(timer);try{speechSynthesis.cancel();}catch(e){}
+ const src=sources();if(!src.find(s=>s.id===setup.src))setup.src='list:everyday';
+ app.innerHTML='<h1>🏁 Reading Race</h1><p class="sub">Read as many words as you can in one minute!</p>'+
+ '<div class="record">🏆 Record to beat <b>'+record()+'</b></div>'+
+ '<div class="panel"><h2>What kind of race?</h2><div class="choice"><button data-r="same" class="'+(setup.race==='same'?'on':'')+'">📖 Same book<small>A book or list he has read before</small></button><button data-r="new" class="'+(setup.race==='new'?'on':'')+'">✨ New text<small>Words he has not seen before</small></button></div></div>'+
+ '<div class="panel"><h2>What is he reading?</h2><div class="choice">'+src.map(s=>'<button data-s="'+s.id+'" class="'+(s.id===setup.src?'on':'')+'">'+esc(s.name)+'<small>'+s.kind+'</small></button>').join('')+'</div>'+
+ '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="add">➕ Add our own text</button><button class="btn small" id="grown" style="background:#6b4fbf">⚙️ Grown-ups</button></div></div>'+
+ '<button class="btn" id="go" style="background:var(--good);font-size:26px">🏁 Ready, steady...</button>'+
+ '<button class="btn" id="hist" style="background:#6b4fbf">📅 Race history</button>'+
+ '<p class="sub" style="font-size:15px">Grown-up: tap each word as he reads it correctly. Tap again to undo.</p>';
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{setup.race=b.dataset.r;save(SKEY,setup);menuScreen();});
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setup.src=b.dataset.s;save(SKEY,setup);menuScreen();});
+ document.getElementById('add').onclick=()=>addText();
+ document.getElementById('grown').onclick=grownScreen;
+ document.getElementById('hist').onclick=histScreen;
+ document.getElementById('go').onclick=()=>{audioInit();countdown();};}
+
+function addText(i){const own=load(TKEY,[]),t=i!=null?own[i]:{name:'',text:''};
+ app.innerHTML='<div class="top"><button class="btn home" id="back">⬅️ Back</button><span class="pill">Our own text</span></div><div class="panel"><h2>'+(i!=null?'Change':'Add')+' a text</h2>'+
+ '<label for="nm">Name (for example the book title and page)</label><input type="text" id="nm" maxlength="60" value="'+esc(t.name)+'">'+
+ '<label for="tx">Type or paste the words he will read</label><textarea id="tx">'+esc(t.text)+'</textarea>'+
+ '<div class="msg" id="msg" style="color:#c0392b"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="sv" style="background:var(--good)">💾 Save</button>'+(i!=null?'<button class="btn small" id="del" style="background:#c0392b">🗑️ Remove this text</button>':'')+'</div></div>';
+ document.getElementById('back').onclick=menuScreen;
+ document.getElementById('sv').onclick=()=>{const nm=document.getElementById('nm').value.trim(),tx=document.getElementById('tx').value.trim();
+  if(!nm||tx.split(/\s+/).length<10){document.getElementById('msg').textContent='Please add a name and at least 10 words.';return;}
+  const o=load(TKEY,[]);if(i!=null)o[i]={name:nm,text:tx};else o.push({name:nm,text:tx});save(TKEY,o);setup.src='own:'+(i!=null?i:o.length-1);save(SKEY,setup);menuScreen();};
+ if(i!=null)document.getElementById('del').onclick=()=>{const o=load(TKEY,[]);o.splice(i,1);save(TKEY,o);setup.src='list:everyday';save(SKEY,setup);grownScreen();};}
+
+function grownScreen(){const own=load(TKEY,[]);
+ app.innerHTML='<div class="top"><button class="btn home" id="back">⬅️ Back</button><span class="pill">Grown-ups</span></div>'+
+ '<div class="panel"><h2>Record to beat</h2><p style="margin:0 0 8px">Only change this to correct it. A new record is saved by itself when he beats it.</p><div style="display:flex;gap:8px"><input type="number" id="rec" min="0" max="400" value="'+record()+'" style="max-width:140px"><button class="btn small" id="sr" style="background:var(--good)">Save</button></div><div class="msg" id="m1"></div></div>'+
+ '<div class="panel"><h2>Our own texts</h2>'+(own.length?own.map((t,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span>'+esc(t.name)+' ('+t.text.split(/\s+/).length+' words)</span><button class="btn small" data-e="'+i+'">Change</button></div>').join(''):'<p style="margin:0">None yet.</p>')+'</div>';
+ document.getElementById('back').onclick=menuScreen;
+ document.getElementById('sr').onclick=()=>{const v=parseInt(document.getElementById('rec').value);if(isNaN(v)||v<0)return;setRecord(v);document.getElementById('m1').textContent='Saved: record to beat is '+v;};
+ app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>addText(+b.dataset.e));}
+
+function countdown(){let n=3;const tick=()=>{if(n===0){sBeep(true);race();return;}app.innerHTML='<div style="height:30vh"></div><div class="cd">'+n+'</div>';sBeep(false);say(String(n));n--;setTimeout(tick,1000);};
+ say('Ready, steady');setTimeout(tick,900);}
+function race(){const w=wordsFor(setup.src);R={src:setup.src,race:setup.race,list:w.list,words:w.words,ok:new Set(),left:60,done:false};
+ app.innerHTML='<div class="top"><button class="btn home" id="stop">✋ Stop</button><span class="timer" id="t">60</span><span class="count">✅ <span id="n">0</span></span></div><div class="bar"><i id="bar"></i></div>'+
+ '<div class="words '+(w.list?'list':'passage')+'" id="words">'+w.words.map((x,i)=>'<button class="w" data-i="'+i+'">'+esc(x)+'</button>').join('')+'</div>'+
+ '<div class="sub" style="font-size:15px">Tap each word he reads correctly. Tap again to undo.</div>';
+ const box=document.getElementById('words');
+ box.addEventListener('click',e=>{const b=e.target.closest('.w');if(!b||R.done)return;const i=+b.dataset.i;
+  if(R.ok.has(i)){R.ok.delete(i);b.classList.remove('ok');}else{R.ok.add(i);b.classList.add('ok');sTick();}
+  document.getElementById('n').textContent=R.ok.size;mark();});
+ mark();
+ document.getElementById('stop').onclick=()=>{clearInterval(timer);menuScreen();};
+ requestAnimationFrame(()=>{document.getElementById('bar').style.width='0%';document.getElementById('bar').style.transition='width 60s linear';});
+ const end=Date.now()+60000;clearInterval(timer);timer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));const t=document.getElementById('t');if(t)t.textContent=s;
+  if(s===10)say('Ten seconds!');if(s<=0){clearInterval(timer);finish();}},250);}
+/* outline the word after the last one tapped, and keep it in view */
+function mark(){const box=document.getElementById('words');if(!box)return;let last=-1;R.ok.forEach(i=>{if(i>last)last=i;});
+ box.querySelectorAll('.w.next').forEach(x=>x.classList.remove('next'));const nx=box.querySelector('[data-i="'+(last+1)+'"]');
+ if(nx){nx.classList.add('next');const r=nx.getBoundingClientRect(),br=box.getBoundingClientRect();if(r.bottom>br.bottom-30||r.top<br.top)box.scrollTop+=r.top-br.top-box.clientHeight*0.3;}}
+function finish(){R.done=true;const box=document.getElementById('words');if(box)box.classList.add('locked');
+ const n=R.ok.size,rec=record(),beat=n>rec;
+ const run={date:now(),race:R.race,src:srcName(R.src),words:n,record:beat};const runs=load(KEY,[]);runs.push(run);save(KEY,runs.slice(-200));if(beat)setRecord(n);
+ if(beat){sWin();confetti();say('New record! '+n+' words! Amazing reading, Dexter!');}else{sEnd();say(n+' words! '+(rec-n<=5?'So close to the record!':'Well done!'));}
+ setTimeout(()=>resultScreen(run,rec),beat?1600:900);}
+function label(r){return r==='same'?'📖 Same book':'✨ New text';}
+function resultScreen(run,old){const beat=run.record;
+ app.innerHTML='<h1>'+(beat?'🏆 NEW RECORD! 🏆':'Time\'s up! ⏱️')+'</h1><div class="result"><div class="big">'+run.words+'</div><div class="sub">words in one minute</div>'+
+ '<div><span class="tag">'+label(run.race)+'</span><span class="tag">'+esc(run.src)+'</span><span class="tag">'+esc(run.date)+'</span></div>'+
+ '<p class="sub">'+(beat?'The old record was '+old+'. The new record to beat is '+run.words+'!':'Record to beat: '+old+(old-run.words>0?' ('+(old-run.words)+' more next time)':''))+'</p></div>'+
+ '<button class="btn" id="again" style="background:var(--good)">🔁 Race again</button><button class="btn" id="send" style="background:#6b4fbf">📤 Send to Dad</button><button class="btn home" id="home" style="width:100%">🏠 Menu</button><div class="msg" id="msg"></div>';
+ if(beat)confetti();
+ document.getElementById('again').onclick=()=>{audioInit();countdown();};
+ document.getElementById('home').onclick=menuScreen;
+ document.getElementById('send').onclick=()=>send([run]);}
+function line(r){return r.date+': '+r.words+' words, '+(r.race==='same'?'same book':'new text')+', '+r.src+(r.record?' (NEW RECORD)':'');}
+function send(runs){const txt="Dexter's Reading Race\n"+runs.map(line).join('\n')+'\nRecord to beat: '+record();const m=document.getElementById('msg');
+ if(navigator.share){navigator.share({title:"Dexter's Reading Race",text:txt}).catch(()=>{});return;}
+ try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied. Paste it into a message to Dad.';},()=>{m.textContent=txt;});}catch(e){m.textContent=txt;}}
+function histScreen(){const runs=load(KEY,[]),bs=t=>Math.max(0,...runs.filter(r=>r.race===t).map(r=>r.words));
+ app.innerHTML='<div class="top"><button class="btn home" id="back">⬅️ Back</button><span class="pill">🏆 '+record()+'</span></div>'+
+ '<div class="panel"><h2>Race history</h2><p style="margin:0 0 8px">Best same-book race: <b>'+bs('same')+'</b> · Best new-text race: <b>'+bs('new')+'</b></p>'+
+ (runs.length?'<table class="hist"><tr><th>Date</th><th>Words</th><th>Race</th><th>Text</th></tr>'+runs.slice().reverse().map(r=>'<tr><td>'+esc(r.date)+'</td><td><b>'+r.words+'</b>'+(r.record?' 🏆':'')+'</td><td>'+(r.race==='same'?'Same book':'New text')+'</td><td>'+esc(r.src)+'</td></tr>').join('')+'</table>':'<p>No races yet.</p>')+'</div>'+
+ (runs.length?'<button class="btn" id="send" style="background:#6b4fbf">📤 Send all races to Dad</button>':'')+'<div class="msg" id="msg"></div>';
+ document.getElementById('back').onclick=menuScreen;if(runs.length)document.getElementById('send').onclick=()=>send(runs);}
+function confetti(){const e=['🎉','⭐','🏆','✨','🎊'];for(let i=0;i<30;i++){const d=document.createElement('div');d.className='confetti';d.textContent=e[i%e.length];d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*0.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400);}}
+menuScreen();
+</script>
+</body>
+</html>

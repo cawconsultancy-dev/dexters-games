@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script src="../voice.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dexter's Café</title>
+<style>
+:root{--bg1:#3b1f12;--bg2:#7a3e1d;--gold:#ffd400;--ink:#2a1a10;--card:#fff8ec;--good:#2bb24c;--bad:#ff6b6b;--blue:#3a86ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff;font-family:Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+#app{max-width:680px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{margin:6px 0 0;font-size:clamp(30px,7vw,46px);color:var(--gold);text-align:center}
+.sub{margin:0;text-align:center;font-size:clamp(16px,3.8vw,20px);opacity:.92}
+.btn{font:inherit;font-weight:700;font-size:clamp(18px,4.4vw,23px);color:#fff;background:var(--blue);border:none;border-radius:22px;padding:15px 18px;width:100%;cursor:pointer;box-shadow:0 5px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.modes{display:grid;gap:12px;width:100%}
+.mode{display:flex;align-items:center;gap:14px;text-align:left}
+.mode .em{font-size:36px}
+.mode small{display:block;font-weight:400;font-size:.7em;opacity:.92}
+.lv{display:flex;gap:8px;width:100%}
+.lv button{flex:1;font:inherit;font-weight:700;font-size:17px;border:none;border-radius:16px;padding:10px 6px;background:#ffffff22;color:#fff;cursor:pointer}
+.lv button.on{background:var(--gold);color:var(--ink)}
+.top{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:#ffffff22;border-radius:999px;padding:8px 14px;font-weight:700;font-size:18px}
+.home{background:#ff8c42;width:auto;padding:10px 16px;font-size:18px}
+.order{background:var(--card);color:var(--ink);border-radius:26px;padding:16px;width:100%;text-align:center;box-shadow:0 6px 0 #0003}
+.order .food{font-size:74px;line-height:1}
+.order .name{font-size:22px;font-weight:700;margin-top:4px}
+.tag{display:inline-block;margin-top:8px;background:#ffe27a;border:3px dashed #c58b00;border-radius:12px;padding:6px 16px;font-size:30px;font-weight:800}
+.q{font-size:clamp(20px,5vw,27px);font-weight:700;text-align:center}
+.tray{min-height:96px;width:100%;background:#ffffff18;border:3px dashed #ffffff55;border-radius:22px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px}
+.tray .hint{opacity:.7;font-size:18px}
+.coins{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.coin{border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+.coin:active{transform:scale(.92)}
+.total{font-size:26px;font-weight:800}
+.row{display:flex;gap:10px;width:100%}
+.row .btn{flex:1}
+.undo{background:#8a5a3a}.go{background:var(--good)}
+.msg{min-height:30px;font-size:21px;font-weight:700;text-align:center}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.mi{background:var(--card);color:var(--ink);border-radius:22px;padding:12px;text-align:center}
+.mi .food{font-size:52px}
+.mi .p{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.mi .p button{font:inherit;font-weight:800;font-size:24px;width:46px;height:46px;border-radius:50%;border:none;background:#ffcf8a;color:var(--ink);cursor:pointer}
+.mi .p b{font-size:26px;min-width:64px}
+.result{background:#ffffff18;border-radius:24px;padding:20px;width:100%;text-align:center}
+.big{font-size:56px;font-weight:800;color:var(--gold)}
+.stars{font-size:40px;letter-spacing:4px}
+.wrong{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+let AC=null;
+function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,vol,delay){if(!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}
+function sClink(){tone(1900,0.08,'triangle',0.08);tone(2600,0.12,'sine',0.05,0.03);}
+function sGood(){[523,659,784].forEach((f,i)=>tone(f,0.22,'triangle',0.15,i*0.08));}
+function sBad(){tone(220,0.25,'sawtooth',0.08);}
+function sTill(){[1568,2093].forEach((f,i)=>tone(f,0.25,'triangle',0.12,i*0.1));}
+function say(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';s.speak(u);}catch(e){}}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* money is kept in pence */
+function money(p){return p>=100?'£'+(p/100).toFixed(2):p+'p';}
+function spoken(p){if(p===100)return 'one pound';if(p>100){const l=Math.floor(p/100),r=p%100;return l+' pound'+(l>1?'s':'')+(r?' '+r:'');}return p+(p===1?' penny':' p');}
+
+/* UK coins drawn simply (not copies of the real designs): copper 1p and 2p, round silver 5p and 10p, seven-sided 20p and 50p, twelve-sided gold £1 */
+const COINS=[1,2,5,10,20,50,100];
+function coinSVG(v,s){s=s||({1:54,2:66,5:52,10:68,20:62,50:76,100:70}[v]);const c=s/2,r=s*0.47;
+ const lbl=v===100?'£1':v+'p',fs=s*(v===100?0.32:v>=10?0.3:0.34);
+ let shape,fill,edge,ink='#3a2408';
+ if(v<=2){fill='#d9874a';edge='#8a4a1c';shape='<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+s*0.05+'"/>';}
+ else if(v<=10){fill='#dfe3e8';edge='#8a929c';ink='#2c3440';shape='<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+s*0.05+'"/>';}
+ else{const n=v===100?12:7,pts=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*Math.PI*2;pts.push((c+Math.cos(a)*r).toFixed(1)+','+(c+Math.sin(a)*r).toFixed(1));}
+  if(v===100){fill='#f2c94c';edge='#9c7a12';shape='<polygon points="'+pts.join(' ')+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+s*0.05+'" stroke-linejoin="round"/><circle cx="'+c+'" cy="'+c+'" r="'+r*0.62+'" fill="#dfe3e8" stroke="#9c7a12" stroke-width="'+s*0.03+'"/>';ink='#2c3440';}
+  else{fill='#dfe3e8';edge='#8a929c';ink='#2c3440';shape='<polygon points="'+pts.join(' ')+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+s*0.05+'" stroke-linejoin="round"/>';}}
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" aria-label="'+lbl+' coin">'+shape+'<text x="'+c+'" y="'+c+'" font-family="Arial" font-weight="800" font-size="'+fs+'" fill="'+ink+'" text-anchor="middle" dominant-baseline="central">'+lbl+'</text></svg>';}
+
+const FOODS=[['🍪','cookie'],['🧁','cupcake'],['🍩','doughnut'],['🥐','croissant'],['🍰','slice of cake'],['🍓','strawberry'],['🍌','banana'],['🍎','apple'],['🥪','sandwich'],['🍕','slice of pizza'],['🥛','glass of milk'],['🧃','juice box'],['🍦','ice cream'],['🥕','carrot'],['🧀','piece of cheese'],['🍇','bunch of grapes'],['🥨','pretzel'],['🍫','chocolate bar'],['🍳','fried egg'],['🥞','pancakes']];
+const LEVELS={easy:{name:'Easy',max:20,coins:[1,2,5,10]},medium:{name:'Medium',max:50,coins:[1,2,5,10,20]},hard:{name:'Hard',max:99,coins:[1,2,5,10,20,50]}};
+let level='easy';try{level=localStorage.getItem('cafe_level')||'easy';}catch(e){}if(!LEVELS[level])level='easy';
+function getBest(m){try{return parseInt(localStorage.getItem('cafe_best_'+m+'_'+level))||0;}catch(e){return 0;}}
+function setBest(m,v){try{if(v>getBest(m))localStorage.setItem('cafe_best_'+m+'_'+level,v);}catch(e){}}
+
+let G=null;const ROUND=8;
+function menuScreen(){speechSynthesis&&speechSynthesis.cancel();
+ app.innerHTML='<h1>☕ Dexter\'s Café</h1><p class="sub">Price the food, take the coins, give the change</p>'+
+ '<div class="lv">'+Object.keys(LEVELS).map(k=>'<button data-lv="'+k+'" class="'+(k===level?'on':'')+'">'+LEVELS[k].name+'<br><small>up to '+LEVELS[k].max+'p</small></button>').join('')+'</div>'+
+ '<div class="modes">'+
+ '<button class="btn mode" data-m="pay"><span class="em">🪙</span><span>Pay for it<small>Tap the coins to pay the right amount</small></span></button>'+
+ '<button class="btn mode" data-m="change" style="background:#2bb24c"><span class="em">💷</span><span>Change from £1<small>The customer pays £1. Give the right change</small></span></button>'+
+ '<button class="btn mode" data-m="shop" style="background:#e0567a"><span class="em">🏷️</span><span>My café<small>You set the prices, then serve the customers</small></span></button>'+
+ '</div>';
+ app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('cafe_level',level);}catch(e){}menuScreen();});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audioInit();b.dataset.m==='shop'?priceScreen():start(b.dataset.m);});
+}
+
+/* prices people can pay with the coins at this level; change mode keeps prices under £1 */
+function makeOrders(mode,prices){const L=LEVELS[level],out=[];
+ for(let i=0;i<ROUND;i++){let f,p;
+  if(prices){const it=pick(prices);f=it.f;p=it.p;}
+  else{f=pick(FOODS);p=mode==='change'?(level==='easy'?100-rnd(1,20):level==='medium'?rnd(30,95):rnd(1,99)):rnd(level==='easy'?2:5,L.max);
+   if(mode==='change'&&level==='easy'&&Math.random()<0.5)p=pick([50,60,70,80,90,95]);}
+  out.push({f,p});}
+ return out;}
+function start(mode,prices){G={mode,orders:makeOrders(mode==='shop'?'change':mode,prices),i:0,score:0,tries:0,prices};next();}
+function coinsFor(mode){const L=LEVELS[level];return mode==='pay'?L.coins:[1,2,5,10,20,50];}
+function next(){if(G.i>=ROUND)return done();G.paid=[];G.tries=0;G.busy=false;draw(true);}
+function target(){const o=G.orders[G.i];return G.mode==='pay'?o.p:100-o.p;}
+function draw(first){const o=G.orders[G.i],pay=G.mode==='pay',sum=G.paid.reduce((a,b)=>a+b,0);
+ const q=pay?'Pay '+money(o.p)+' for the '+o.f[1]:'The customer gives you £1. What change do they get?';
+ app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">Order '+(G.i+1)+' of '+ROUND+'</span><span class="pill">⭐ '+G.score+'</span></div>'+
+ '<div class="order"><div class="food">'+o.f[0]+'</div><div class="name">'+o.f[1]+'</div><div class="tag">'+money(o.p)+'</div>'+(pay?'':'<div style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700">Customer pays '+coinSVG(100,58)+'</div>')+'</div>'+
+ '<div class="q">'+q+'</div>'+
+ '<div class="tray" id="tray">'+(G.paid.length?G.paid.map((v,i)=>'<button class="coin" data-rm="'+i+'">'+coinSVG(v)+'</button>').join(''):'<span class="hint">'+(pay?'Tap coins to put them here':'Put the change here')+'</span>')+'</div>'+
+ '<div class="total">'+(pay?'You have put in ':'Change so far: ')+money(sum)+'</div>'+
+ '<div class="coins">'+coinsFor(G.mode).map(v=>'<button class="coin" data-c="'+v+'">'+coinSVG(v)+'</button>').join('')+'</div>'+
+ '<div class="row"><button class="btn undo" id="undo">↩️ Take one back</button><button class="btn go" id="go">✅ '+(pay?'Pay':'Give change')+'</button></div>'+
+ '<div class="msg" id="msg"></div>';
+ document.getElementById('home').onclick=menuScreen;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{audioInit();if(G.busy||G.paid.length>=20)return;sClink();G.paid.push(+b.dataset.c);G.paid.sort((a,b)=>b-a);draw();});
+ app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{G.paid.splice(+b.dataset.rm,1);draw();});
+ document.getElementById('undo').onclick=()=>{G.paid.pop();draw();};
+ document.getElementById('go').onclick=check;
+ if(first)say(pay?'Pay '+spoken(o.p)+' for the '+o.f[1]:'The '+o.f[1]+' costs '+spoken(o.p)+'. The customer gives you one pound. How much change?');}
+function check(){if(G.busy)return;const sum=G.paid.reduce((a,b)=>a+b,0),t=target(),m=document.getElementById('msg');
+ if(sum===t){G.busy=true;sTill();G.score+=G.tries===0?2:1;const fewest=minCoins(t);
+  m.textContent='Yes! '+money(t)+(G.paid.length===fewest?' with the fewest coins! 🌟':'. Well done!');say('Yes! '+spoken(t)+'. Well done!');
+  G.i++;setTimeout(next,1700);}
+ else{sBad();G.tries++;const a=document.getElementById('tray');a.classList.remove('wrong');void a.offsetWidth;a.classList.add('wrong');
+  const tip=sum<t?'Not enough yet. You need '+money(t-sum)+' more.':'Too much! Take '+money(sum-t)+' back.';
+  m.textContent=G.mode==='change'&&G.tries>=2?tip+' Count on from '+money(G.orders[G.i].p)+' to £1.':tip;say(tip.replace(/(\d+)p/g,'$1 p'));}}
+function minCoins(t){let n=0;for(const c of [50,20,10,5,2,1]){n+=Math.floor(t/c);t%=c;}return n;}
+function done(){const mode=G.mode==='shop'?'shop':G.mode;const best=getBest(mode);setBest(mode,G.score);sGood();
+ const max=ROUND*2,st=G.score>=max-2?3:G.score>=max/2?2:1;
+ app.innerHTML='<h1>Café closed! 🎉</h1><div class="result"><div class="stars">'+'⭐'.repeat(st)+'</div><div class="big">'+G.score+'</div><div class="sub">points out of '+max+'</div><p class="sub">'+(G.score>best?'New best score!':'Best score: '+best)+'</p></div>'+
+ '<button class="btn go" id="again">🔁 Open the café again</button><button class="btn home" style="width:100%" id="home">🏠 Menu</button>';
+ say(G.score>best?'New best score! '+G.score+' points!':'Café closed! You scored '+G.score+' points.');
+ document.getElementById('again').onclick=()=>G.mode==='shop'?priceScreen():start(G.mode);document.getElementById('home').onclick=menuScreen;}
+
+/* My café: Dexter picks four foods and sets each price, then serves customers who pay with £1 */
+let shopItems=null;
+function priceScreen(){const L=LEVELS[level];
+ if(!shopItems){try{shopItems=JSON.parse(localStorage.getItem('cafe_shop')||'null');}catch(e){}}
+ if(!shopItems||shopItems.length!==4){const fs=FOODS.slice().sort(()=>Math.random()-0.5).slice(0,4);shopItems=fs.map(f=>({f,p:Math.min(L.max,rnd(2,Math.min(L.max,30)))}));}
+ shopItems.forEach(s=>{s.p=Math.max(1,Math.min(99,s.p));});
+ app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">My café</span></div><h1>🏷️ Set your prices</h1><p class="sub">Tap the food to swap it. Use − and + to change the price.</p>'+
+ '<div class="menu">'+shopItems.map((s,i)=>'<div class="mi"><div class="food" data-sw="'+i+'">'+s.f[0]+'</div><div>'+s.f[1]+'</div><div class="p"><button data-d="-'+(level==='hard'?5:1)+'" data-i="'+i+'">−</button><b>'+money(s.p)+'</b><button data-d="'+(level==='hard'?5:1)+'" data-i="'+i+'">+</button></div></div>').join('')+'</div>'+
+ '<button class="btn go" id="open">🔔 Open the café</button>';
+ document.getElementById('home').onclick=menuScreen;
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{audioInit();const s=shopItems[+b.dataset.i];s.p=Math.max(1,Math.min(99,s.p+ +b.dataset.d));tone(700,0.06,'triangle',0.08);save();priceScreen();});
+ app.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const used=shopItems.map(s=>s.f[1]);const opts=FOODS.filter(f=>!used.includes(f[1]));shopItems[+b.dataset.sw].f=pick(opts);save();priceScreen();});
+ document.getElementById('open').onclick=()=>{audioInit();say('The café is open! Here come the customers. Each one pays with one pound.');start('shop',shopItems.map(s=>({f:s.f,p:s.p})));};
+ function save(){try{localStorage.setItem('cafe_shop',JSON.stringify(shopItems));}catch(e){}}}
+menuScreen();
+</script>
+</body>
+</html>

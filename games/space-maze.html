@@ -127,8 +127,8 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 
 const G={title:'Space Maze',icon:'🧑‍🚀',sub:'Guide the astronaut through the maze to the rocket. Later mazes have locked doors, so find the key first!',hint:'Drag the astronaut, swipe, or use the arrow keys.',unit:'mazes',scoreIcon:'🚀'};
-const LV=[[4,3,0],[5,4,0],[6,4,0],[6,5,0],[7,5,1],[7,6,1],[8,6,1],[8,6,2],[9,7,2],[10,7,2]],NL=LV.length;
-const KC=['#ffd23f','#ff6b9a'];
+const LV=[[4,3,0],[5,4,0],[6,4,0],[6,5,0],[7,5,1],[7,6,1],[8,6,1],[8,6,2],[9,7,2],[10,7,2],[11,7,2],[11,8,2],[12,8,3],[12,8,3],[13,9,3],[14,9,3],[15,10,3],[16,10,3]],NL=LV.length;
+const KC=['#ffd23f','#ff6b9a','#7dff9a'];
 let mc,mr,walls,me,goal,keys,doors,have,cell,ox,oy,trail,dragging=false,seed;
 function carve(){walls=[];for(let y=0;y<mr;y++){walls.push([]);for(let x=0;x<mc;x++)walls[y].push({n:1,e:1,s:1,w:1});}
  const seen=new Set(['0,0']),st=[[0,0]];while(st.length){const [x,y]=st[st.length-1];const opts=[[0,-1,'n','s'],[1,0,'e','w'],[0,1,'s','n'],[-1,0,'w','e']].filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<mc&&ny<mr&&!seen.has(nx+','+ny);});
@@ -138,12 +138,12 @@ function path(a,b,blocked){const k=(x,y)=>x+','+y,par={[k(...a)]:null},q=[a];whi
  if(par[k(...b)]===undefined)return null;const out=[];let c=b;while(c){out.unshift(c);c=par[k(...c)];}return out;}
 function reach(a,blocked){const k=(x,y)=>x+','+y,seen=new Map([[k(...a),0]]),q=[a];while(q.length){const [x,y]=q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=mc||ny>=mr||!opn(x,y,dx,dy)||seen.has(k(nx,ny))||blocked.has(k(nx,ny)))continue;seen.set(k(nx,ny),seen.get(k(x,y))+1);q.push([nx,ny]);}}return seen;}
 function gen(){[mc,mr]=LV[lvl];if(H>W*1.15)[mc,mr]=[mr,mc];const nk=LV[lvl][2];for(let tries=0;tries<60;tries++){carve();goal=[mc-1,mr-1];const p=path([0,0],goal);keys=[];doors=[];
-  const blocked=new Set();let ok=true;for(let i=0;i<nk;i++){const di=Math.floor(p.length*(0.35+i*0.3));const d=p[di];const dk=d[0]+','+d[1];blocked.add(dk);
+  const blocked=new Set();let ok=true;for(let i=0;i<nk;i++){const di=Math.floor(p.length*(nk>2?0.24+i*0.25:0.35+i*0.3));const d=p[di];const dk=d[0]+','+d[1];blocked.add(dk);
    const r=reach([0,0],blocked);const used=new Set(p.map(q=>q.join(',')));let best=null,bd=-1;r.forEach((dd,kk)=>{if(!used.has(kk)&&!keys.some(q=>q.join(',')===kk)&&dd>bd){bd=dd;best=kk;}});
    if(!best){ok=false;break;}keys.push(best.split(',').map(Number));doors.push(d);blocked.delete(dk);}
   if(ok)break;}
  me={x:0,y:0,px:0,py:0};have=[];trail=[[0,0]];layout();}
-function layout(){if(!walls)return;const top=W<560?120:90;cell=Math.floor(Math.min((W-30)/mc,(H-top-30)/mr,110));ox=(W-mc*cell)/2;oy=top+Math.max(0,(H-top-20-mr*cell)/2);}
+function layout(){if(!walls)return;const top=W<560?120:90;cell=Math.floor(Math.min((W-30)/mc,(H-top-30)/mr,150));ox=(W-mc*cell)/2;oy=top+Math.max(0,(H-top-20-mr*cell)/2);}
 function doorAt(x,y){return doors.findIndex((d,i)=>d[0]===x&&d[1]===y&&!have.includes(i));}
 function stepTo(dx,dy){if(solved)return false;if(!opn(me.x,me.y,dx,dy)){return false;}const nx=me.x+dx,ny=me.y+dy;const di=doorAt(nx,ny);if(di>=0){tone(180,0.1,'square',0.05);floatText('Find the key! 🔑',ox+(nx+0.5)*cell,oy+ny*cell,KC[di],24);return false;}
  me.x=nx;me.y=ny;trail.push([nx,ny]);tone(500+Math.random()*80,0.04,'sine',0.05);
@@ -179,5 +179,8 @@ function hudRedo(fn){const b=$('redo');if(b)b.onclick=()=>{if(state==='play'&&!s
 
 boot();
 </script>
+<script>window.SPLUS={scene:'space',tint:0.35,was:10,rate:()=>{let a=[0,0],s=0;for(const b of have.map(i=>keys[i]).concat([goal])){s+=path(a,b).length-1;a=b;}const n=trail.length-1;return n<=s*1.15?3:n<=s*1.7?2:1;}};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

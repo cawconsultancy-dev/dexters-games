@@ -179,8 +179,8 @@ function drawTitle(){const fs=uiFs();shadeScreen();
  button(voiceOn?'Voice: on':'Voice: off',W/2-bw/2,by+bh*1.1+fs,bw,bh*0.85,'#3a86ff',()=>{voiceOn=!voiceOn;},fs*0.95);}
 function drawOver(){const fs=uiFs(),p=PL[maxK];shadeScreen();
  title('The box is full!',H*0.14,fs*2);title('You made '+p.label+'!',H*0.14+fs*2.3,fs*1.1,'#fff');title(p.cat,H*0.14+fs*3.6,fs*0.85,'#cfe0ff');
- const r=Math.min(W,H)*0.11;drawPlanet(W/2,H*0.43,Math.pow(2,maxK),r,'held',1,1,0);
- title(merges+' merges',H*0.43+r*1.6,fs*0.85,'#fff');
+ const r=Math.min(W,H)*0.08;drawPlanet(W/2,H*0.48,Math.pow(2,maxK),r,'held',1,1,0);
+ title(merges+' merges',H*0.48+r*1.55,fs*0.85,'#fff');
  const bw=fs*11,bh=fs*2.6;
  button('Play again',W/2-bw/2,H*0.64,bw,bh,'#2bb24c',()=>{startGame();},fs*1.1);
  button('Menu',W/2-bw/2,H*0.64+bh+fs,bw,bh,'#6a4c93',()=>{state='title';},fs*1.1);}
@@ -211,5 +211,7 @@ function loop(t){const dt=Math.min(0.033,(t-last)/1000);last=t;update(dt);draw()
 requestAnimationFrame(loop);
 
 </script>
+<script>window.RPLUS={theme:'garage'};</script>
+<script src="lib/runner-plus.js"></script>
 </body>
 </html>

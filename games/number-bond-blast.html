@@ -56,7 +56,9 @@ function setBest(m,v){try{const b=getBest(m);if(!b||v<b)localStorage.setItem('bo
 const MODES=[
  {id:'10',em:'🔟',name:'Make 10',desc:'Pairs that add to 10',target:()=>10,step:1},
  {id:'20',em:'2️⃣0️⃣',name:'Make 20',desc:'Pairs that add to 20',target:()=>20,step:1},
+ {id:'50',em:'5️⃣0️⃣',name:'Make 50',desc:'Fives that add to 50',target:()=>50,step:5},
  {id:'100',em:'💯',name:'Make 100',desc:'Tens that add to 100',target:()=>100,step:10},
+ {id:'1000',em:'🚀',name:'Make 1,000',desc:'Hundreds that add to 1,000',target:()=>1000,step:100},
  {id:'mix',em:'🎲',name:'Mystery target',desc:'A new target every wave: 6 to 20',target:()=>6+Math.floor(Math.random()*15),step:1}];
 let st=null;
 function menu(){st=null;app.innerHTML='<img src="../img/logo-192.png" alt="" style="width:110px;height:110px;margin-top:6px" onerror="this.remove()"><h1>Number Bond Blast</h1><p class="sub">Tap two asteroids that add up to the target to blast them!</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
@@ -68,19 +70,21 @@ function makePairs(T,step){const pairs=[],used=new Set();let guard=0;
  while(pairs.length<4&&guard++<200){const a=step*(1+Math.floor(Math.random()*(T/step-1)));const b=T-a;const key=Math.min(a,b)+'-'+Math.max(a,b);if(used.has(key)&&guard<150)continue;used.add(key);pairs.push([a,b]);}
  return pairs;}
 function wave(){const md=st.md,T=md.target();st.T=T;st.sel=null;st.left=8;
- app.innerHTML='<div class="top"><button class="btn home" id="home">⌂ Menu</button><span class="pill">Wave '+(st.wave+1)+' of 3</span><span class="pill">💥 '+st.blasts+'</span></div><div class="target">Make <b>'+T+'</b></div><div id="field"></div><div class="msg" id="msg"></div>';
+ app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">Wave '+(st.wave+1)+' of 3</span><span class="pill">💥 '+st.blasts+'</span></div><div class="target">Make <b>'+T+'</b></div><div id="field"><div class="gun" id="gun">🚀</div></div><div class="msg" id="msg"></div>';
  document.getElementById('home').onclick=menu;say('Make '+T);
  const f=document.getElementById('field'),vals=makePairs(T,md.step).flat().sort(()=>Math.random()-0.5);
- const W=f.clientWidth,H=f.clientHeight,s=Math.max(64,Math.min(110,Math.min(W/4.2,H/3.4)));
+ const W=f.clientWidth,H=f.clientHeight,s=Math.max(64,Math.min(176,Math.min(W/4.4,H/2.7)));
  /* place 8 asteroids on a jittered 4 x 2 grid so they never overlap */
  vals.forEach((v,i)=>{const c=i%4,r=Math.floor(i/4);const x=(W/4)*c+(W/4-s)/2+(Math.random()-0.5)*(W/4-s)*0.6,y=(H/2)*r+(H/2-s)/2+(Math.random()-0.5)*(H/2-s)*0.6;
-  const el=document.createElement('div');el.className='rock';el.style.setProperty('--s',s+'px');el.style.setProperty('--d',(1.6+Math.random()*1.4)+'s');el.style.left=x+'px';el.style.top=y+'px';el.innerHTML='<span>'+v+'</span>';el.dataset.v=v;
+  const el=document.createElement('div');el.className='rock';el.style.setProperty('--s',s+'px');el.style.setProperty('--d',(1.6+Math.random()*1.4)+'s');el.style.left=x+'px';el.style.top=y+'px';el.innerHTML='<span'+(v>99?' style="font-size:.72em"':'')+'>'+v+'</span>';el.dataset.v=v;el.classList.add('rk'+(i%4));
   el.onpointerdown=e=>{e.preventDefault();tap(el);};f.appendChild(el);});}
+/* a laser from the rocket to each rock, then a burst where it was */
+function zap(el){const g=document.getElementById('gun'),fl=document.getElementById('field');if(!g||!fl)return;const F=fl.getBoundingClientRect(),a=g.getBoundingClientRect(),b=el.getBoundingClientRect(),x0=a.left+a.width/2-F.left,y0=a.top+a.height*.2-F.top,x1=b.left+b.width/2-F.left,y1=b.top+b.height/2-F.top,L=document.createElement('i');L.className='beam2';L.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+Math.hypot(x1-x0,y1-y0)+'px;transform:rotate('+Math.atan2(y1-y0,x1-x0)+'rad)';fl.appendChild(L);setTimeout(()=>L.remove(),380);if(window.Stage)Stage.sparks(b.left+b.width/2,b.top+b.height/2,24,['#ffd400','#ff9e3d','#fff','#b0a496'],380);}
 function tap(el){if(el.classList.contains('boom'))return;const msg=document.getElementById('msg');
  if(!st.sel){st.sel=el;el.classList.add('sel');sTap();return;}
  if(st.sel===el){el.classList.remove('sel');st.sel=null;return;}
  const a=+st.sel.dataset.v,b=+el.dataset.v,first=st.sel;st.sel=null;first.classList.remove('sel');
- if(a+b===st.T){first.classList.add('boom');el.classList.add('boom');sBoom();st.blasts++;st.left-=2;msg.textContent=a+' + '+b+' = '+st.T+' 💥';say(a+' and '+b+' make '+st.T);
+ if(a+b===st.T){zap(first);zap(el);first.classList.add('boom');el.classList.add('boom');sBoom();st.blasts++;st.left-=2;msg.textContent=a+' + '+b+' = '+st.T+' 💥';say(a+' and '+b+' make '+st.T);
   if(st.left<=0){st.wave++;setTimeout(()=>{if(!st)return;if(st.wave<3)wave();else result();},1200);}}
  else{sBad();[first,el].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');});msg.textContent=a+' + '+b+' = '+(a+b)+'. We need '+st.T+'!';say(a+' and '+b+' make '+(a+b)+'. Try again');}}
 function result(){const secs=Math.round((Date.now()-st.t0)/1000),md=st.md;const prev=getBest(md.id);setBest(md.id,secs);sWin();
@@ -90,5 +94,7 @@ function result(){const secs=Math.round((Date.now()-st.t0)/1000),md=st.md;const 
  document.getElementById('again').onclick=()=>start(md);document.getElementById('menu').onclick=menu;}
 menu();
 </script>
+<script>window.STAGE={scene:'space',css:'\nhtml,body.stg{overflow-x:hidden}body.stg:has(#field){overflow:hidden}body.stg #app:has(#field){max-width:1100px;height:100dvh;justify-content:flex-start}\n.target{font-size:clamp(26px,4.6vw,42px);background:#0d0f33a8;border-radius:999px;padding:4px 34px;box-shadow:inset 0 0 0 3px #ffffff2e}.target b{font-size:1.5em}\n.rock{border:none;font-family:Fredoka,sans-serif;font-weight:700;box-shadow:inset -.14em -.18em 0 #0003,inset .1em .12em 0 #ffffff40,0 14px 22px #0006}.rock span{padding:.05em .34em;box-shadow:0 4px 0 #0002;color:#231f55}\n.rk0{background:radial-gradient(circle at 32% 26%,#fff0dc,#c9a98a 55%,#7d5f48)}.rk1{background:radial-gradient(circle at 32% 26%,#e4e8ff,#9aa3d8 55%,#575f9a)}.rk2{background:radial-gradient(circle at 32% 26%,#ffe3ee,#d895b4 55%,#94536f)}.rk3{background:radial-gradient(circle at 32% 26%,#dcfff2,#8cc9b4 55%,#4a8270)}\n.rock.sel{outline:none;box-shadow:0 0 0 7px #ffd400,0 0 44px 12px #ffd400a0;transform:scale(1.1)}\n.gun{position:absolute;left:50%;bottom:-8px;translate:-50% 0;rotate:-45deg;font-size:clamp(54px,8vw,92px);line-height:1;pointer-events:none;filter:drop-shadow(0 8px 10px #0006)}.beam2{position:absolute;height:9px;border-radius:9px;transform-origin:0 50%;background:linear-gradient(90deg,#fff,#7df9ff 60%,#fff);box-shadow:0 0 22px 7px #4de1ff;pointer-events:none;animation:bm .38s forwards;z-index:4}@keyframes bm{0%{opacity:0;clip-path:inset(-30px 100% -30px 0)}35%{opacity:1;clip-path:inset(-30px 0 -30px 0)}100%{opacity:0}}\nbody.stg #app:has(#field) .msg{padding-bottom:6px}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

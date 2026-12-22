@@ -77,7 +77,7 @@ function $(id){return document.getElementById(id);}
 function confetti(set){const b=document.createElement('div');b.className='burst';const em=set||['⭐','🎉','✨','🌟','🎈'];for(let i=0;i<34;i++){const s=document.createElement('span');s.textContent=rand(em);s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*0.8+'s';b.appendChild(s);}document.body.appendChild(b);setTimeout(()=>b.remove(),3600);}
 function praise(){return rand(['Brilliant!','Well done!','Amazing!','Super!','Fantastic!','You did it!','Great job!']);}
 let onHome=null;
-function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">⌂ Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
+function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
 function wireHome(){const h=$('home');if(h)h.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}if(onHome)onHome();showMenu();};}
 function menuScreen(cfg){GEN++;app.innerHTML='<div class="hero">'+cfg.hero+'</div><h1>'+cfg.title+'</h1><p class="sub">'+cfg.sub+'</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
  const m=$('modes');cfg.modes.forEach(md=>{const b=document.createElement('button');b.className='btn mode';b.style.background=md.col||'#3a86ff';b.innerHTML='<span class="em">'+md.em+'</span><span>'+md.name+'<small>'+md.desc+(cfg.best?cfg.best(md):'')+'</small></span>';b.onclick=()=>{audioInit();cfg.start(md);};m.appendChild(b);});
@@ -90,35 +90,38 @@ voiceOn=store.get('voice',true);
 const MODES=[
  {id:'1',em:'🍪',name:'Cookie hunt',desc:'Short trips, no rocks',n:4,rocks:0,min:2,max:4,col:'#2bb24c'},
  {id:'2',em:'🍩',name:'Rocky road',desc:'Steer round the rocks',n:5,rocks:4,min:4,max:6,col:'#3a86ff'},
- {id:'3',em:'🍰',name:'Robot maze',desc:'Long code, lots of rocks',n:6,rocks:9,min:6,max:9,col:'#9b5de5'}];
+ {id:'3',em:'🍰',name:'Robot maze',desc:'Long code, lots of rocks',n:6,rocks:9,min:6,max:9,col:'#9b5de5'},
+ {id:'4',em:'🔑',name:'Key quest',desc:'Pick up the key first, then get the snack',n:6,rocks:8,min:7,max:12,key:true,col:'#ff5a8a'}];
 const DIRS={'⬆️':[0,-1],'⬇️':[0,1],'⬅️':[-1,0],'➡️':[1,0]};
 let G=null;
 function showMenu(){G=null;menuScreen({hero:'🤖🍪',title:'Robo Snack',sub:'Tell the robot which way to go, then press GO to get the snack!',modes:MODES,start,best:m=>{const b=store.get('stars_'+m.id,0);return b?' · ⭐ '+b:'';}});}
 function bfs(n,rocks,s,g){const k=(x,y)=>x+','+y,seen={[k(...s)]:0},q=[s];while(q.length){const [x,y]=q.shift();if(x===g[0]&&y===g[1])return seen[k(x,y)];for(const d of Object.values(DIRS)){const nx=x+d[0],ny=y+d[1];if(nx<0||ny<0||nx>=n||ny>=n||rocks.has(k(nx,ny))||k(nx,ny) in seen)continue;seen[k(nx,ny)]=seen[k(x,y)]+1;q.push([nx,ny]);}}return -1;}
 function makeLevel(m){for(let t=0;t<500;t++){const n=m.n,s=[rint(0,n-1),rint(0,n-1)],g=[rint(0,n-1),rint(0,n-1)];const rocks=new Set();
   while(rocks.size<m.rocks){const x=rint(0,n-1),y=rint(0,n-1);if((x===s[0]&&y===s[1])||(x===g[0]&&y===g[1]))continue;rocks.add(x+','+y);}
+  if(m.key){const k=[rint(0,n-1),rint(0,n-1)],kk=k.join(',');if(rocks.has(kk)||kk===s.join(',')||kk===g.join(','))continue;const a=bfs(n,rocks,s,k),b=bfs(n,rocks,k,g);if(a<2||b<2||a+b<m.min||a+b>m.max||a+b<=bfs(n,rocks,s,g))continue;return{n,s,g,rocks,key:k,best:a+b};}
   const d=bfs(n,rocks,s,g);if(d>=m.min&&d<=m.max)return{n,s,g,rocks,best:d};}
  return{n:m.n,s:[0,0],g:[m.n-1,0],rocks:new Set(),best:m.n-1};}
 function start(m){GEN++;G={m,q:0,stars:0};level();}
-function level(){G.L=makeLevel(G.m);G.prog=[];G.running=false;G.pos=G.L.s.slice();G.snack=rand(['🍪','🍩','🍰','🍎','🧁','🍌']);draw();say('Help the robot get the snack!');}
+function level(){G.L=makeLevel(G.m);G.prog=[];G.running=false;G.pos=G.L.s.slice();G.snack=rand(['🍪','🍩','🍰','🍎','🧁','🍌']);G.got=false;draw();say(G.L.key?'Get the key first, then the snack!':'Help the robot get the snack!');}
 function draw(path,bump){const L=G.L;let h=topBar('Level '+(G.q+1)+' of 5','⭐ '+G.stars)+'<div class="grid" style="grid-template-columns:repeat('+L.n+',1fr)">';
  for(let y=0;y<L.n;y++)for(let x=0;x<L.n;x++){const k=x+','+y;let c='cell'+((x+y)%2?' alt':'');if(path&&path.has(k))c+=' path';if(bump&&bump===k)c+=' bump';
-  let e='';if(L.rocks.has(k))e='🪨';if(x===L.g[0]&&y===L.g[1])e=G.snack;if(x===G.pos[0]&&y===G.pos[1])e='🤖';h+='<div class="'+c+'">'+e+'</div>';}
+  let e='';if(L.rocks.has(k))e='🪨';if(x===L.g[0]&&y===L.g[1])e=G.snack;if(L.key&&!G.got&&x===L.key[0]&&y===L.key[1])e='<span class="ky">🔑</span>';if(L.key&&!G.got&&x===L.g[0]&&y===L.g[1])e+='<span class="lk">🔒</span>';
+  if(x===G.pos[0]&&y===G.pos[1])e='<span class="rb"'+(G.slide?' style="--dx:'+G.slide[0]+';--dy:'+G.slide[1]+';animation:rbSlide .36s ease-out"':'')+'>🤖</span>';h+='<div class="'+c+'">'+e+'</div>';}
  h+='</div><div class="prog" id="prog">'+(G.prog.length?G.prog.map((c,i)=>'<span class="cmd" id="c'+i+'">'+c+'</span>').join(''):'<span class="hint">Tap the arrows to write your code</span>')+'</div>'+
  '<div class="pad"><span></span><button class="arrow" data-d="⬆️">⬆️</button><span></span><button class="arrow" data-d="⬅️">⬅️</button><button class="arrow" data-d="⬇️">⬇️</button><button class="arrow" data-d="➡️">➡️</button></div>'+
  '<div class="row2"><button class="btn" id="undo" style="background:#ff8c42">↩️ Undo</button><button class="btn" id="go" style="background:#2bb24c">▶️ GO!</button></div><div class="msg" id="msg"></div>';
  app.innerHTML=h;wireHome();
- document.querySelectorAll('.arrow').forEach(b=>b.onclick=()=>{if(G.running||G.prog.length>=12)return;sTap();G.prog.push(b.dataset.d);draw();});
+ document.querySelectorAll('.arrow').forEach(b=>b.onclick=()=>{if(G.running||G.prog.length>=16)return;sTap();G.prog.push(b.dataset.d);draw();});
  $('undo').onclick=()=>{if(G.running)return;G.prog.pop();draw();};$('go').onclick=run;}
-function run(){if(G.running||!G.prog.length)return;G.running=true;G.pos=G.L.s.slice();const path=new Set([G.pos.join(',')]);let i=0;
+function run(){if(G.running||!G.prog.length)return;G.running=true;G.got=false;G.pos=G.L.s.slice();const path=new Set([G.pos.join(',')]);let i=0;
  const step=()=>{if(!G)return;if(i>=G.prog.length){return finish(false);}
   const d=DIRS[G.prog[i]],nx=G.pos[0]+d[0],ny=G.pos[1]+d[1],L=G.L;
-  if(nx<0||ny<0||nx>=L.n||ny>=L.n||L.rocks.has(nx+','+ny)){draw(path,nx+','+ny);const c=$('c'+i);if(c)c.classList.add('run');tone(120,0.3,'square',0.08);$('msg').textContent='Bump! Step '+(i+1)+' crashed. Fix your code!';say('Bump! Fix your code');G.running=false;G.pos=L.s.slice();after(()=>{if(G&&!G.running)draw();},1600);return;}
-  G.pos=[nx,ny];path.add(nx+','+ny);tone(440+i*40,0.1,'square',0.05);draw(path);const c=$('c'+i);if(c)c.classList.add('run');
-  if(nx===L.g[0]&&ny===L.g[1])return after(()=>finish(true),300);i++;after(step,450);};
+  if(nx<0||ny<0||nx>=L.n||ny>=L.n||L.rocks.has(nx+','+ny)){G.slide=null;draw(path,nx+','+ny);const c=$('c'+i);if(c)c.classList.add('run');tone(120,0.3,'square',0.08);$('msg').textContent='Bump! Step '+(i+1)+' crashed. Fix your code!';say('Bump! Fix your code');G.running=false;G.pos=L.s.slice();G.got=false;after(()=>{if(G&&!G.running)draw();},1600);return;}
+  G.pos=[nx,ny];path.add(nx+','+ny);tone(440+i*40,0.1,'square',0.05);G.slide=[-d[0],-d[1]];const gotNow=L.key&&!G.got&&nx===L.key[0]&&ny===L.key[1];if(gotNow)G.got=true;draw(path);G.slide=null;if(gotNow){tone(988,0.1,'triangle',0.12);tone(1319,0.2,'triangle',0.12,0.09);$('msg').textContent='You have the key! Now the snack.';}const c=$('c'+i);if(c)c.classList.add('run');
+  if(nx===L.g[0]&&ny===L.g[1]&&(!L.key||G.got))return after(()=>finish(true),300);i++;after(step,450);};
  step();}
 function finish(ok){if(!G)return;G.running=false;
- if(!ok){$('msg').textContent='The robot stopped before the snack. Add more steps!';say('Not there yet. Add more steps');G.pos=G.L.s.slice();after(()=>{if(G&&!G.running)draw();},1600);return;}
+ if(!ok){const nk=G.L.key&&!G.got;$('msg').textContent=nk?'The snack is locked. Go to the key first!':'The robot stopped before the snack. Add more steps!';say(nk?'Get the key first':'Not there yet. Add more steps');G.pos=G.L.s.slice();G.got=false;after(()=>{if(G&&!G.running)draw();},1600);return;}
  const used=G.prog.length,stars=used<=G.L.best?3:used<=G.L.best+2?2:1;G.stars+=stars;sGood();confetti([G.snack,'⭐','🤖']);
  $('msg').textContent='Yum! '+'⭐'.repeat(stars)+(stars<3?' (the shortest code is '+G.L.best+' steps)':' Perfect code!');say(stars===3?'Yum! Perfect code!':'Yum! You did it!');
  after(()=>{if(!G)return;G.q++;if(G.q<5)level();else end();},2400);}
@@ -128,5 +131,7 @@ onHome=()=>{G=null;};
 showMenu();
 
 </script>
+<script>window.STAGE={scene:'lab',css:'\n.grid{max-width:none;width:min(100%,calc(100dvh - 465px));min-width:280px;background:#12163cb8;padding:12px;gap:7px;border-radius:26px;box-shadow:0 18px 44px #0006,inset 0 0 0 3px #ffffff26}\n.cell{border-radius:16px;background:linear-gradient(#e2fff0,#a9ecc6);box-shadow:inset 0 -6px 0 #0000001a;font-size:clamp(28px,5.4vw,58px)}.cell.alt{background:linear-gradient(#d2fbea,#8fdcc0)}.cell.path{background:linear-gradient(#fff8c9,#ffdf6b)}.cell.bump{background:linear-gradient(#ffd6d6,#ff8a8a);animation:shake .35s}\n.rb{display:inline-block;filter:drop-shadow(0 6px 5px #0005);z-index:3}@keyframes rbSlide{from{transform:translate(calc(var(--dx)*115%),calc(var(--dy)*115%))}}\n.ky{display:inline-block;animation:stgFloat 1.4s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffd400)}.lk{position:absolute;right:4px;bottom:2px;font-size:.5em}\n.prog{background:#12163cb8;border-radius:22px;box-shadow:inset 0 0 0 3px #ffffff26}.prog .hint{opacity:1;font-size:19px}.prog .cmd{border-radius:14px;background:linear-gradient(#ffe27a,#ffb52e);box-shadow:0 4px 0 #b8740f}\n.arrow{border-radius:24px;box-shadow:0 7px 0 #1f58b8,0 14px 24px #0005,inset 0 0 0 3px #ffffff38}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.pad){display:grid;max-width:1140px;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto auto;align-content:center;column-gap:30px}#app:has(.pad) .top{grid-column:1/-1}#app:has(.pad) .grid{grid-column:1;grid-row:2/6;width:min(100%,calc(100dvh - 120px));align-self:center;justify-self:center}#app:has(.pad) .pad,#app:has(.pad) .row2{justify-self:center;max-width:360px}#app:has(.pad) .arrow{height:92px}}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

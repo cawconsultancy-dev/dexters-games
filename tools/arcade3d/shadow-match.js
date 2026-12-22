@@ -54,7 +54,7 @@
         c.position.copy(p); c.scale.setScalar(size);
         c.rotation.y = it === drag ? Math.sin(K.time * 6) * 0.15 : it.done ? 0 : Math.sin(K.time * 1.5 + it.hx * 0.01) * 0.25; c.rotation.x = it === drag ? -0.15 : 0; });
       cards.forEach((c, it) => { if (!seenC.has(it)) { K.scene.remove(c); cards.delete(it); } });
-      lvLabel(); if (state === 'play') text('Match the shadows', W / 2, W < 560 ? 118 : 78, 22, '#3a2a00', 'center', '#ffffffcc');
+      lvLabel(); if (state === 'play') text('Match the shadows', W / 2, W < 560 ? 132 : 92, 22, '#fff', 'center', '#2a1260');
     },
     /* sparkles appear where they were in the flat game */
     map(x, y) { return at(x, y, 0.8).toArray(); },

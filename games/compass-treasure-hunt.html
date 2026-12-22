@@ -64,21 +64,26 @@ function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-const DIRS={N:{dx:0,dy:-1,w:'north'},S:{dx:0,dy:1,w:'south'},E:{dx:1,dy:0,w:'east'},W:{dx:-1,dy:0,w:'west'}};
+const DIRS={N:{dx:0,dy:-1,w:'north'},S:{dx:0,dy:1,w:'south'},E:{dx:1,dy:0,w:'east'},W:{dx:-1,dy:0,w:'west'},
+ NE:{dx:1,dy:-1,w:'north-east',diag:1},SE:{dx:1,dy:1,w:'south-east',diag:1},SW:{dx:-1,dy:1,w:'south-west',diag:1},NW:{dx:-1,dy:-1,w:'north-west',diag:1}};
+/* the in-between directions are only used on Expert */
+function dirKeys(){return Object.keys(DIRS).filter(d=>!DIRS[d].diag||LEVELS[level].diag);}
 const LANDMARKS=[['🌴','palm tree'],['⛰️','mountain'],['🏠','hut'],['🗿','stone head'],['🌋','volcano'],['🦜','parrot'],['🪨','big rock'],['🐢','turtle'],['🏕️','tent'],['🌲','pine tree'],['🦀','crab'],['🛶','canoe']];
 /* Easy: one step type per clue. Medium: two parts. Hard: three parts on a bigger map */
-const LEVELS={easy:{name:'Easy',n:6,parts:1,max:3},medium:{name:'Medium',n:7,parts:2,max:3},hard:{name:'Hard',n:8,parts:3,max:4}};
+const LEVELS={easy:{name:'Easy',n:6,parts:1,max:3},medium:{name:'Medium',n:7,parts:2,max:3},hard:{name:'Hard',n:8,parts:3,max:4},expert:{name:'Expert',n:8,parts:2,max:4,diag:true}};
 let level='easy';try{level=localStorage.getItem('cth_level')||'easy';}catch(e){}if(!LEVELS[level])level='easy';
 function getBest(){try{return parseInt(localStorage.getItem('cth_best_'+level))||0;}catch(e){return 0;}}
 function setBest(v){try{if(v>getBest())localStorage.setItem('cth_best_'+level,v);}catch(e){}}
 
 const compassSVG='<svg class="compass" viewBox="0 0 100 100" aria-label="compass: north is up"><circle cx="50" cy="50" r="46" fill="#fff8e6" stroke="#8a5a1c" stroke-width="4"/>'+
  '<polygon points="50,22 56,50 44,50" fill="#e0402f"/><polygon points="50,78 56,50 44,50" fill="#2a1a10"/><polygon points="22,50 50,44 50,56" fill="#2a1a10"/><polygon points="78,50 50,44 50,56" fill="#2a1a10"/><circle cx="50" cy="50" r="4" fill="#ffd400"/>'+
- '<text x="50" y="13" font-family="Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#e0402f">N</text>'+
- '<text x="50" y="87" font-family="Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#2a1a10">S</text>'+
- '<text x="87" y="50" font-family="Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#2a1a10">E</text>'+
- '<text x="13" y="50" font-family="Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#2a1a10">W</text></svg>';
+ '<text x="50" y="13" font-family="Fredoka,Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#e0402f">N</text>'+
+ '<text x="50" y="87" font-family="Fredoka,Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#2a1a10">S</text>'+
+ '<text x="87" y="50" font-family="Fredoka,Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#2a1a10">E</text>'+
+ '<text x="13" y="50" font-family="Fredoka,Arial" font-weight="800" font-size="14" text-anchor="middle" dominant-baseline="central" fill="#2a1a10">W</text></svg>';
 
+/* on Expert the compass also shows the four in-between points */
+function compass(){if(!LEVELS[level].diag)return compassSVG;const t=[['NE',73,27],['SE',73,73],['SW',27,73],['NW',27,27]].map(([l,x,y])=>'<text x="'+x+'" y="'+y+'" font-family="Fredoka,Arial" font-weight="700" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#8a5a1c">'+l+'</text>').join('');return compassSVG.replace('</svg>',t+'</svg>');}
 let G=null;const ROUND=5;
 function menuScreen(){try{speechSynthesis.cancel();}catch(e){}
  app.innerHTML='<h1>🧭 Compass Treasure Hunt</h1><p class="sub">Follow the clues: north, south, east and west</p>'+
@@ -98,7 +103,7 @@ function cellAt(m,x,y){return m.cells[y*m.n+x];}
 function inside(m,x,y){return x>=0&&y>=0&&x<m.n&&y<m.n;}
 /* a clue is a list of moves like {d:'N',k:3}; each part uses a different direction than the one before */
 function makeClue(m,sx,sy){const L=LEVELS[level];for(let tries=0;tries<200;tries++){let x=sx,y=sy,last=null,parts=[];
-  for(let p=0;p<L.parts;p++){const opts=Object.keys(DIRS).filter(d=>d!==last&&!(last&&DIRS[d].dx===-DIRS[last].dx&&DIRS[d].dy===-DIRS[last].dy));
+  for(let p=0;p<L.parts;p++){const opts=dirKeys().filter(d=>d!==last&&!(last&&DIRS[d].dx===-DIRS[last].dx&&DIRS[d].dy===-DIRS[last].dy));
    const d=pick(opts),k=rnd(1,L.max),nx=x+DIRS[d].dx*k,ny=y+DIRS[d].dy*k;if(!inside(m,nx,ny)){parts=null;break;}x=nx;y=ny;last=d;parts.push({d,k});}
   if(parts&&(x!==sx||y!==sy))return {parts,x,y};}
  return null;}
@@ -106,7 +111,7 @@ function clueText(c){return c.parts.map((p,i)=>(i===0?'Go ':'then ')+p.k+' squar
 function start(mode){G={mode,map:newMap(),i:0,score:0};
  const m=G.map;let s;do{s=pick(m.cells);}while(s.lm);G.x=s.x;G.y=s.y;next();}
 function next(){if(G.i>=ROUND)return done();G.tries=0;G.busy=false;G.trail=[];G.sx=G.x;G.sy=G.y;
- if(G.mode==='look'){let tries=0;do{const a=pick(G.map.cells.filter(c=>c.lm)),d=pick(Object.keys(DIRS)),bx=a.x+DIRS[d].dx,by=a.y+DIRS[d].dy;
+ if(G.mode==='look'){let tries=0;do{const a=pick(G.map.cells.filter(c=>c.lm)),d=pick(dirKeys()),bx=a.x+DIRS[d].dx,by=a.y+DIRS[d].dy;
    if(inside(G.map,bx,by)&&cellAt(G.map,bx,by).lm){G.q={a,d,b:cellAt(G.map,bx,by)};break;}}while(++tries<400);
   if(!G.q||tries>=400){G.map=newMap();return next();}}
  else{G.clue=makeClue(G.map,G.x,G.y);if(!G.clue){G.map=newMap();return next();}}
@@ -118,8 +123,8 @@ function draw(first){const m=G.map,n=m.n;
  app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">Treasure '+(G.i+1)+' of '+ROUND+'</span><span class="pill">💰 '+G.score+'</span></div>'+
  '<div class="clue">'+clue+'</div>'+
  '<div class="mapwrap"><div class="map" id="map" style="grid-template-columns:repeat('+n+',1fr)">'+m.cells.map(c=>{const here=G.mode!=='look'&&c.x===G.x&&c.y===G.y,tr=G.trail.some(t=>t[0]===c.x&&t[1]===c.y);
-  return '<button class="cell'+(tr?' trail':'')+(here?' here':'')+'" data-x="'+c.x+'" data-y="'+c.y+'" aria-label="square">'+(here?'🏴‍☠️':(c.lm?c.lm[0]:''))+'</button>';}).join('')+'</div>'+compassSVG+'</div>'+
- (G.mode==='walk'?'<div class="dpad"><button class="n" data-d="N">⬆️ N</button><button class="w" data-d="W">⬅️ W</button><button class="dig" id="dig">⛏️ Dig</button><button class="e" data-d="E">E ➡️</button><button class="s" data-d="S">⬇️ S</button></div><button class="btn" id="reset" style="background:#8a5a3a;width:min(100%,300px);font-size:17px;padding:10px">↩️ Back to the start</button>':'')+
+  return '<button class="cell'+(tr?' trail':'')+(here?' here':'')+'" data-x="'+c.x+'" data-y="'+c.y+'" aria-label="square">'+(here?'🏴‍☠️':(c.lm?c.lm[0]:''))+'</button>';}).join('')+'</div>'+compass()+'</div>'+
+ (G.mode==='walk'?'<div class="dpad">'+(LEVELS[level].diag?'<button class="nw" data-d="NW">↖️ NW</button><button class="ne" data-d="NE">NE ↗️</button><button class="sw" data-d="SW">↙️ SW</button><button class="se" data-d="SE">SE ↘️</button>':'')+'<button class="n" data-d="N">⬆️ N</button><button class="w" data-d="W">⬅️ W</button><button class="dig" id="dig">⛏️ Dig</button><button class="e" data-d="E">E ➡️</button><button class="s" data-d="S">⬇️ S</button></div><button class="btn" id="reset" style="background:#8a5a3a;width:min(100%,300px);font-size:17px;padding:10px">↩️ Back to the start</button>':'')+
  '<div class="msg" id="msg"></div>';
  document.getElementById('home').onclick=menuScreen;
  if(G.mode==='walk'){app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(b.dataset.d));document.getElementById('dig').onclick=dig;
@@ -147,5 +152,7 @@ function done(){const best=getBest();setBest(G.score);const max=ROUND*2,st=G.sco
  document.getElementById('again').onclick=()=>start(G.mode);document.getElementById('home').onclick=menuScreen;}
 menuScreen();
 </script>
+<script>window.STAGE={scene:'island',css:'\n.dpad .nw{grid-column:1;grid-row:1}.dpad .ne{grid-column:3;grid-row:1}.dpad .sw{grid-column:1;grid-row:3}.dpad .se{grid-column:3;grid-row:3}.dpad .n{grid-row:1}\n.lv button{border-radius:999px;font-weight:600;background:#0b3c5cb8;box-shadow:inset 0 0 0 2px #ffffff35;font-size:19px;padding:12px 6px}.lv button.on{background:linear-gradient(#ffe88a,#ffbe33);box-shadow:0 5px 0 #b8740f}\n.clue{border:none;border-radius:28px;background:linear-gradient(#fffaf0,#ffe9bd);box-shadow:0 12px 30px #0005,inset 0 0 0 5px #c98d3c;font-weight:600;padding:18px}.clue small{font-size:18px}\n.map{border:none;padding:14px;border-radius:30px;background:#c9955a;box-shadow:0 20px 44px #0006,inset 0 0 0 7px #8a5a2a;gap:5px;width:min(100%,560px)}.map{grid-auto-rows:minmax(0,1fr)}.cell{min-width:0;min-height:0;overflow:hidden;line-height:1;border-radius:12px;background:linear-gradient(#fff0c4,#f2d490);box-shadow:inset 0 -4px 0 #00000014;font-size:clamp(20px,4.6vw,44px)}.cell:nth-child(3n+1){background:linear-gradient(#fbe8b6,#ecca82)}.cell:nth-child(7n+2){background:linear-gradient(#e4f0b4,#c2dc86)}\n.cell.trail{background:linear-gradient(#fff6d0,#ffe08a)}.cell.trail::after{background:#e0443a}.cell.here{outline:none;box-shadow:0 0 0 5px #e0567a,0 0 24px #e0567a90;z-index:2}.cell.right{background:linear-gradient(#a7f0b8,#3fc463)}.cell.wrongc{background:linear-gradient(#ffd6d6,#ff8a8a)}\n.compass{width:clamp(96px,17vw,190px);filter:drop-shadow(0 10px 14px #0005)}.dpad{gap:12px;width:min(100%,380px)}.dpad button{border-radius:22px;font-weight:700;font-size:23px;padding:18px 4px;background:linear-gradient(#fff,#d9efff);box-shadow:0 6px 0 #0b4a7099,0 12px 20px #0004}.dpad .dig{background:linear-gradient(#ffe88a,#ffbe33);box-shadow:0 6px 0 #b8740f}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.map){display:grid;max-width:1140px;grid-template-columns:auto minmax(320px,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:32px;align-content:center;min-height:0;margin:auto;padding-top:calc(max(14px,(100dvh - 760px)/2))}#app:has(.map) .top{grid-column:1/-1}.mapwrap{display:contents}#app:has(.map) .map{grid-column:1;grid-row:2/7;width:calc(100dvh - 120px);max-width:640px;align-self:start}#app:has(.map) .clue{grid-column:2;grid-row:2}#app:has(.map) .compass{grid-column:2;grid-row:3;justify-self:center;width:min(190px,22dvh)}#app:has(.map) .dpad{grid-column:2;justify-self:center}#app:has(.map) #reset{justify-self:center}#app:has(.map) .msg{grid-column:2}}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

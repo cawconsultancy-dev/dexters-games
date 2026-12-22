@@ -127,12 +127,12 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 
 const G={title:'Laser Mirrors',icon:'🔦',sub:'Tap the mirrors to turn them. Bounce the laser all the way to the target!',hint:'Tap a mirror to flip it. Rocks stop the laser.',unit:'puzzles',scoreIcon:'💎'};
-const LV=[[5,4,1,0,0],[5,4,1,1,0],[6,4,2,0,1],[6,5,2,1,2],[6,5,3,1,2],[7,5,3,2,2],[7,6,4,2,3],[7,6,4,3,3],[8,6,5,3,3],[8,6,6,3,4]],NL=LV.length;
+const LV=[[5,4,1,0,0],[5,4,1,1,0],[6,4,2,0,1],[6,5,2,1,2],[6,5,3,1,2],[7,5,3,2,2],[7,6,4,2,3],[7,6,4,3,3],[8,6,5,3,3],[8,6,6,3,4],[8,7,6,4,4],[9,7,6,4,5],[9,7,7,4,5],[9,7,7,5,6],[10,7,7,5,6],[10,7,8,5,6],[10,8,8,6,7],[11,8,8,6,7],[11,8,9,6,8],[11,8,10,6,8]],NL=LV.length;
 const D4=[[1,0],[0,1],[-1,0],[0,-1]];
 let cols,rows,r0,grid,target,cell,ox,oy,beam,hit,startGrid,flipA={};
 function refl(m,dx,dy){return m==='/'?[-dy,-dx]:[dy,dx];}
 function gen(){const [c,r,nm,nd,nr]=LV[lvl];cols=c;rows=r;
- for(let tries=0;tries<500;tries++){r0=rint(0,rows-1);grid=Array.from({length:rows},()=>Array(cols).fill(null));const used=new Set();let x=0,y=r0,d=[1,0],ok=true;used.add('0,'+r0);
+ for(let tries=0;tries<20000;tries++){r0=rint(0,rows-1);grid=Array.from({length:rows},()=>Array(cols).fill(null));const used=new Set();let x=0,y=r0,d=[1,0],ok=true;used.add('0,'+r0);
   for(let m=0;m<nm&&ok;m++){const L=rint(1,3);for(let i=0;i<L;i++){x+=d[0];y+=d[1];if(x<0||y<0||x>=cols||y>=rows||used.has(x+','+y)){ok=false;break;}used.add(x+','+y);}if(!ok)break;
    const nd2=pick([[d[1],d[0]],[-d[1],-d[0]]]);const type=(refl('/',d[0],d[1])[0]===nd2[0]&&refl('/',d[0],d[1])[1]===nd2[1])?'/':'\\';grid[y][x]={m:type,sol:type};d=nd2;}
   if(!ok)continue;const L=rint(1,3);for(let i=0;i<L;i++){x+=d[0];y+=d[1];if(x<0||y<0||x>=cols||y>=rows||used.has(x+','+y)){ok=false;break;}used.add(x+','+y);}if(!ok)continue;
@@ -146,7 +146,7 @@ function gen(){const [c,r,nm,nd,nr]=LV[lvl];cols=c;rows=r;
 function trace(){beam=[[-0.5,r0]];let x=0,y=r0,d=[1,0];hit=false;for(let k=0;k<200;k++){if(x<0||y<0||x>=cols||y>=rows){beam.push([x-d[0]*0.5,y-d[1]*0.5]);break;}
  if(x===target[0]&&y===target[1]){beam.push([x,y]);hit=true;break;}const g=grid[y][x];if(g&&g.rock){beam.push([x-d[0]*0.35,y-d[1]*0.35]);break;}
  if(g&&g.m){beam.push([x,y]);d=refl(g.m,d[0],d[1]);}x+=d[0];y+=d[1];}}
-function layout(){if(!grid)return;const top=W<560?120:90;cell=Math.floor(Math.min((W-80)/cols,(H-top-30)/rows,110));ox=(W-cols*cell)/2+cell*0.3;oy=top+Math.max(0,(H-top-20-rows*cell)/2);}
+function layout(){if(!grid)return;const top=W<560?120:122;cell=Math.floor(Math.min((W-80)/cols,(H-top-30)/rows,150));ox=(W-cols*cell)/2+cell*0.3;oy=top+Math.max(0,(H-top-20-rows*cell)/2);}
 G.resize=layout;G.init=()=>{lvStart();gen();hudRedo(()=>{grid=startGrid.map(r=>r.map(g=>g?{...g}:null));trace();});};
 G.down=(x,y)=>{if(solved)return;const cx=Math.floor((x-ox)/cell),cy=Math.floor((y-oy)/cell);if(cx<0||cy<0||cx>=cols||cy>=rows)return;const g=grid[cy][cx];if(!g||!g.m){tone(200,0.05,'sine',0.04);return;}
  g.m=g.m==='/'?'\\':'/';flipA[cx+','+cy]=1;tone(700,0.06,'triangle',0.08);trace();if(hit){sfx.good();levelWin(pick(['Laser locked on!','Bullseye!','Great bouncing!']),gen);}};
@@ -173,5 +173,8 @@ function hudRedo(fn){const b=$('redo');if(b)b.onclick=()=>{if(state==='play'&&!s
 
 boot();
 </script>
+<script>window.SPLUS={scene:'magic',tint:0.55,was:10,rate:()=>3};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

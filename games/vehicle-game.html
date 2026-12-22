@@ -5,9 +5,6 @@
 <script src="../voice.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Vehicle Game</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --cream:#FFFCF5; --ink:#232538; --card:#FFFFFF;
@@ -21,7 +18,7 @@
   }
   :root[data-theme="dark"]{ --bg:#1B1C2B; --fg:#FDF9EE; --card-bg:#262840; --card-border:#FDF9EE; }
   html,body{height:100%;} *{box-sizing:border-box;}
-  body{ margin:0; background:var(--bg); color:var(--fg); font-family:'Baloo 2', ui-rounded, 'Segoe UI', sans-serif; min-height:100%; display:flex; justify-content:center; overflow-x:hidden; }
+  body{ margin:0; background:var(--bg); color:var(--fg); font-family:Fredoka, ui-rounded, 'Segoe UI', sans-serif; min-height:100%; display:flex; justify-content:center; overflow-x:hidden; }
   #app{ width:100%; max-width:520px; padding:22px 18px calc(28px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:18px; scroll-padding-top:env(safe-area-inset-top,0px); }
 
   .pill-btn{ font-family:inherit; font-weight:700; font-size:1rem; color:var(--ink); border:3px solid var(--card-border); border-radius:999px; padding:12px 20px; cursor:pointer; background:var(--card-bg); box-shadow:5px 5px 0 var(--card-border); transition:transform .08s ease, box-shadow .08s ease; }
@@ -132,7 +129,7 @@
     {id:'skateboard', name:'Skateboard', wheels:4, type:'Land', color:'#43B75D'},
     {id:'tractor', name:'Tractor', wheels:4, type:'Land', color:'#43B75D'},
     {id:'monsterTruck', name:'Monster truck', wheels:4, type:'Land', color:'#7B61FF'},
-    {id:'raceCar', name:'Race car', wheels:4, type:'Land', color:'#E63946'},
+    {id:'raceCar', name:'Racing car', wheels:4, type:'Land', color:'#E63946'},
     {id:'dumpTruck', name:'Dump truck', wheels:6, type:'Land', color:'#FFB627'},
     {id:'digger', name:'Digger', wheels:0, type:'Land', color:'#FFB627'},
     {id:'bulldozer', name:'Bulldozer', wheels:0, type:'Land', color:'#FF9F45'},
@@ -143,7 +140,7 @@
     {id:'submarine', name:'Submarine', wheels:0, type:'Water', color:'#43708A'},
     {id:'cruiseShip', name:'Cruise ship', wheels:0, type:'Water', color:'#F5F5F0'},
     {id:'jetski', name:'Jet ski', wheels:0, type:'Water', color:'#FFB627'},
-    {id:'airplane', name:'Airplane', wheels:null, type:'Air', color:'#9CA3AF'},
+    {id:'airplane', name:'Aeroplane', wheels:null, type:'Air', color:'#9CA3AF'},
     {id:'helicopter', name:'Helicopter', wheels:null, type:'Air', color:'#FF6B5B'},
     {id:'hotAirBalloon', name:'Hot air balloon', wheels:0, type:'Air', color:'#FF8FB1'},
     {id:'rocket', name:'Rocket', wheels:0, type:'Space', color:'#F5F5F0'},
@@ -398,8 +395,8 @@
       });
     }catch(e){}
   }
-  function playCorrect(){ tone([523.25,659.25,783.99],0.16); }
-  function playWrong(){ tone([180],0.28); }
+  function playCorrect(){ tone([523.25,659.25,783.99],0.16); if(window.Stage){ Stage.good(); } }
+  function playWrong(){ tone([180],0.28); if(window.Stage) Stage.bad(); }
 
   /* ================= questions ================= */
   function makeNameQuestion(v){
@@ -475,7 +472,7 @@
       </div>
       <div class="title-wrap">
         <h1>Dexter's Vehicle Game</h1>
-        <p>From bicycles to rockets — how many can you spot?</p>
+        <p>From bicycles to rockets. How many can you spot?</p>
       </div>
       <div class="mode-grid">
         ${['name','wheels','type'].map(m=>`
@@ -587,10 +584,10 @@
   function renderResult(){
     setBestFor(state.mode, state.score);
     const pct = state.score/state.round.length;
-    let stars='⭐', msg='Nice try — let\u2019s spot some more vehicles!';
+    let stars='⭐', msg='Nice try, let\u2019s spot some more vehicles!';
     if(pct===1){ stars='⭐⭐⭐'; msg='Perfect score! You know every vehicle!'; }
     else if(pct>=0.7){ stars='⭐⭐⭐'; msg='Brilliant vehicle spotting!'; }
-    else if(pct>=0.4){ stars='⭐⭐'; msg='Great effort — getting sharper!'; }
+    else if(pct>=0.4){ stars='⭐⭐'; msg='Great effort, getting sharper!'; }
 
     const app = document.getElementById('app');
     app.innerHTML = `
@@ -611,7 +608,7 @@
     `;
     document.getElementById('againBtn').addEventListener('click', ()=>startMode(state.mode));
     document.getElementById('menuBtn').addEventListener('click', ()=>{ state.screen='menu'; renderMenu(); });
-    if(pct===1) burstConfetti();
+    if(pct >= 0.7 && window.Stage) Stage.party(); else if(pct === 1) burstConfetti();
   }
 
   function burstConfetti(){
@@ -634,5 +631,7 @@
   renderMenu();
 })();
 </script>
+<script>window.STAGE={scene:'railway',css:'\n:root{--fg:#232538!important;--card-bg:#fff!important;--card-border:#232538!important;--muted:#5b5d78!important}\nbody.stg{display:block}body.stg #app{margin:0 auto;gap:16px}\n.menu-hero{height:clamp(80px,13dvh,170px)}.drift.d1{width:92px;left:12%}.drift.d2{width:84px;right:14%}.drift.d3{width:74px;left:28%}.drift.d4{width:86px;right:29%}.menu-hero .drift{filter:drop-shadow(0 8px 8px #0004)}\nbody.stg .title-wrap h1{font-size:clamp(38px,6.4vw,64px)}.title-wrap p{color:#fff;font-size:22px;font-weight:500;text-shadow:0 2px 6px #0008}\n.mode-card{border:none;border-radius:32px;padding:20px 22px;box-shadow:0 8px 0 #0003,0 18px 30px #0004,inset 0 0 0 4px #fff;background:linear-gradient(#fff,#eaf1ff);transition:transform .12s}.mode-card:active{transform:translateY(6px);box-shadow:0 2px 0 #0003,inset 0 0 0 4px #fff}.mode-card .emoji{font-size:46px;line-height:1}.mode-card .label{font-size:24px;font-weight:700}.mode-card .sub{font-size:17px;font-weight:500;text-shadow:none!important;color:#5b5d78}\n.best-row{background:#0d0f33b8;border-radius:999px;padding:8px 22px;align-self:center;font-size:17px;color:#fff}.best-row span b{color:#ffd45c}\n.stat{border:none;background:#0d0f33b8;color:#fff;font-size:22px;padding:8px 22px;box-shadow:0 5px 14px #0004}.icon-btn{border:none;width:60px;height:60px;font-size:28px;box-shadow:0 6px 0 #0003,0 12px 20px #0004}.icon-btn:active{transform:translateY(5px);box-shadow:none}\n.progress-dots span{width:16px;height:16px;background:#fff;opacity:.45;box-shadow:0 2px 4px #0004}.progress-dots span.done{background:#5fe08a}.progress-dots span.current{background:#ffd45c}\n.shape-card{border:none;border-radius:44px;background:linear-gradient(#fff,#eef4ff);box-shadow:0 24px 50px #0005,inset 0 -10px 0 #0000000d;transform:none;width:min(80vw,38dvh,380px);height:min(80vw,38dvh,380px)}.shape-card svg{width:84%;height:84%;filter:drop-shadow(0 10px 8px #0002)}@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}\n.prompt{font-size:clamp(24px,3.6vw,38px);font-weight:700;color:#fff;text-shadow:0 3px 8px #0008}\n.options{gap:18px}.opt-btn{border:none;border-radius:28px;min-height:clamp(74px,11dvh,104px);font-size:clamp(22px,2.9vw,32px);font-weight:700;color:#fff;text-shadow:0 2px 3px #0005;box-shadow:0 8px 0 #0004,0 16px 26px #0004,inset 0 0 0 4px #ffffff45}.opt-btn:active:not(.locked){transform:translateY(6px);box-shadow:0 2px 0 #0004}\n.opt-btn.c0{background:linear-gradient(#ff8f82,#f0503f)}.opt-btn.c1{background:linear-gradient(#45dccd,#16a597)}.opt-btn.c2{background:linear-gradient(#ffc95c,#f39a12)}.opt-btn.c3{background:linear-gradient(#a18cff,#6a4cf0)}.opt-btn.correct{background:linear-gradient(#7be895,#2bb24c);outline:none;animation:stgPop .4s}.opt-btn.incorrect{background:linear-gradient(#ff9b9b,#d83a3a)}\n.next-btn{border:none;background:linear-gradient(#ffe88a,#ffbe33);color:#5a2c00;font-size:28px;font-weight:700;padding:16px 46px;box-shadow:0 7px 0 #b8740f,0 16px 26px #0004}.next-btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b8740f}.next-wrap{min-height:76px}\n.result-card{border:none;border-radius:44px;box-shadow:0 26px 60px #0006;padding:38px}.stars{font-size:62px}.score-big{font-size:84px;line-height:1;font-weight:700;color:#f08a00}.result-msg{font-size:23px;font-weight:600}.pill-btn{border:none;font-size:22px;padding:16px 30px;background:linear-gradient(#5fb0ff,#2f7de1);color:#fff;box-shadow:0 6px 0 #1b58a8}\n.fact{background:#fffffff0;color:#3b2f66;border-radius:24px;padding:14px 20px;font-size:21px;font-weight:600;text-align:center;box-shadow:0 10px 24px #0003;animation:stgPop .35s}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.shape-card){display:grid;max-width:1120px;grid-template-columns:auto minmax(320px,1fr);align-content:center;column-gap:44px}#app:has(.shape-card) .topbar,#app:has(.shape-card) .progress-dots{grid-column:1/-1}#app:has(.shape-card) .shape-card{grid-column:1;grid-row:3/7;width:min(44vw,62dvh);height:min(44vw,62dvh);max-width:none}#app:has(.shape-card) .prompt{align-self:end}body.stg #app:has(.mode-grid){max-width:900px}}\n'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

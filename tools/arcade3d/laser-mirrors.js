@@ -44,7 +44,7 @@
       const span = Math.max(cols + 1.6, (rows + 0.6) * 1.15), d = span / 2 / Math.tan(Math.min(K.cam.fov, Math.atan(Math.tan(K.cam.fov * Math.PI / 360) * K.cam.aspect) * 360 / Math.PI) * Math.PI / 360) * 1.05;
       K.cam.position.set(-0.3, d * 0.88, d * 0.5 + 0.3); K.cam.lookAt(-0.3, 0, 0.2);
       K.sunLight.position.set(3, 12, 6);
-      lvLabel('#1d1b3a'); if (state === 'play') text('Tap mirrors to bounce the laser to the 💎', W / 2, W < 560 ? 92 : 62, 19, '#fff', 'center', '#0008');
+      lvLabel('#1d1b3a'); if (state === 'play') text('Tap mirrors to bounce the laser to the 💎', W / 2, W < 560 ? 132 : 92, 19, '#fff', 'center', '#0008');
     },
     map(x, y) { return [(x - ox) / cell - cols / 2, 0.6, (y - oy) / cell - rows / 2]; },
     /* a tap on a 3D mirror counts as a tap on its square */

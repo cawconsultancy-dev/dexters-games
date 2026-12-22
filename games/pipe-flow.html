@@ -125,10 +125,10 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
  if(G.noPause)$('pauseBtn').hidden=true;
  fit();G.init();show('title');requestAnimationFrame(frame);}
 
-const G={title:'Pipe Flow',icon:'🚰',sub:'Turn the pipes so the water can reach the thirsty flower!',hint:'Tap a pipe to turn it. Fill all 10 gardens.',unit:'gardens',scoreIcon:'🌻'};
+const G={title:'Pipe Flow',icon:'🚰',sub:'Turn the pipes so the water can reach the thirsty flower!',hint:'Tap a pipe to turn it. Water every garden.',unit:'gardens',scoreIcon:'🌻'};
 const N=1,E=2,S=4,Wd=8,DIRS=[[N,0,-1,S],[E,1,0,Wd],[S,0,1,N],[Wd,-1,0,E]];
-const LV=[[3,3],[4,3],[4,4],[5,4],[5,5],[6,5],[6,6],[7,6],[7,7],[8,7]];
-const FLOWERS=['🌻','🌷','🌹','🌼','🌸','🪴','🌺','🍓','🥕','🌳'];
+const LV=[[3,3],[4,3],[4,4],[5,4],[5,5],[6,5],[6,6],[7,6],[7,7],[8,7],[8,7],[9,7],[9,7],[10,7],[10,8],[11,8]];
+const FLOWERS=['🌻','🌷','🌹','🌼','🌸','🪴','🌺','🍓','🥕','🌳','🍎','🌵','🍉','🌾','🍄','🎄'];
 let lvl,grid,cols,rows,srcR,dstR,cell,ox,oy,wet,won,moves,minMoves,flowT,bloom,spin;
 function rot(b){return((b<<1)|(b>>3))&15;}
 function gen(){[cols,rows]=LV[lvl];srcR=rint(0,rows-1);dstR=rint(0,rows-1);
@@ -151,9 +151,9 @@ function compute(){wet=Array.from({length:rows},()=>Array(cols).fill(0));const q
  if(reach&&!won){won=true;flowT=0;sfx.good();setTimeout(levelDone,1300);}}
 function levelDone(){if(state!=='play')return;addScore(1);bloom=1;sfx.win();const fx=ox+cols*cell+cell*0.5,fy=oy+dstR*cell+cell/2;burst(fx,fy,['#ffd27a','#ff8fb1','#7be0a0','#fff'],30,320,6,300);
  floatText(moves<=Math.max(3,cols*rows*0.6)?'Super plumbing! ⭐⭐⭐':'The flower is happy! ⭐⭐',W/2,H*0.2,'#fff',32);
- setTimeout(()=>{if(state!=='play')return;lvl++;if(lvl>=LV.length){gameOver({title:'All gardens watered!'});return;}gen();floatText('Garden '+(lvl+1),W/2,H*0.25,'#fff',40);},1900);}
-function layout(){if(!grid)return;const top=90,side=Math.min(90,W*0.12);cell=Math.floor(Math.min((W-side*2-10)/cols,(H-top-30)/rows,120));ox=(W-cols*cell)/2;oy=top+(H-top-30-rows*cell)/2;}
-G.resize=layout;G.init=()=>{lvl=0;spin=[];gen();};
+ setTimeout(()=>{if(state!=='play')return;lvl++;store.set('lvl',lvl>=LV.length?0:lvl);if(lvl>=LV.length){gameOver({title:'All gardens watered!'});return;}gen();floatText('Garden '+(lvl+1),W/2,H*0.25,'#fff',40);},1900);}
+function layout(){if(!grid)return;const top=90,side=Math.min(90,W*0.12);cell=Math.floor(Math.min((W-side*2-10)/cols,(H-top-30)/rows,150));ox=(W-cols*cell)/2;oy=top+(H-top-30-rows*cell)/2;}
+G.resize=layout;G.init=()=>{lvl=store.get('lvl',0);if(!(lvl<LV.length))lvl=0;spin=[];gen();};
 G.down=(x,y)=>{if(won)return;const cx=Math.floor((x-ox)/cell),cy=Math.floor((y-oy)/cell);if(cx<0||cy<0||cx>=cols||cy>=rows)return;const c=grid[cy][cx];if(c.b===15){tone(300,0.05,'sine',0.04);return;}
  c.b=rot(c.b);c.ang-=Math.PI/2;moves++;tone(520+Math.random()*80,0.06,'triangle',0.07);noise(0.04,0.06,2500);compute();if(!won&&wet[cy][cx])tone(880,0.05,'sine',0.04);};
 G.update=dt=>{if(!grid)return;grid.forEach(r=>r.forEach(c=>{c.ang=lerp(c.ang,0,Math.min(1,dt*16));}));flowT+=dt;bloom=Math.max(0,bloom-dt*0.6);};
@@ -181,5 +181,8 @@ G.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9be7ff'
 
 boot();
 </script>
+<script>window.SPLUS={was:10,levels:1,rate:()=>moves<=Math.max(3,cols*rows*0.6)?3:moves<=cols*rows*1.2?2:1};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

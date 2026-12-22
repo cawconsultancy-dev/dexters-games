@@ -141,7 +141,7 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 
 const G={title:'Block Copy 3D',icon:'🧊',sub:'Look at the shape, then build the same one with blocks. Drag to spin it round and see every side!',hint:'Tap a square to add a block. Use Take away to remove one.',unit:'shapes',scoreIcon:'🧊'};
-const LV=[[1,1,0,0,0,0,0,0,0],[1,1,1,0,0,0,0,0,0],[2,1,0,0,0,0,0,0,0],[1,1,0,1,1,0,0,0,0],[2,1,0,1,0,0,0,0,0],[3,2,1,0,0,0,0,0,0],[1,0,1,0,2,0,1,0,1],[2,2,2,1,1,1,0,0,0],[3,0,3,0,0,0,3,0,3],[1,2,3,2,3,2,3,2,1]],NL=LV.length;
+const LV=[[1,1,0,0,0,0,0,0,0],[1,1,1,0,0,0,0,0,0],[2,1,0,0,0,0,0,0,0],[1,1,0,1,1,0,0,0,0],[2,1,0,1,0,0,0,0,0],[3,2,1,0,0,0,0,0,0],[1,0,1,0,2,0,1,0,1],[2,2,2,1,1,1,0,0,0],[3,0,3,0,0,0,3,0,3],[1,2,3,2,3,2,3,2,1],[0,1,0,1,3,1,0,1,0],[3,2,1,2,0,0,1,0,0],[1,0,2,0,3,0,2,0,1],[2,2,2,2,0,2,2,2,2],[3,3,0,3,0,0,1,1,1],[0,2,0,2,3,2,1,2,1],[1,2,3,1,2,3,0,0,3],[3,1,3,1,0,1,3,1,3],[2,3,1,0,2,3,1,0,2],[3,2,3,1,3,0,2,1,3]],NL=LV.length;
 const COLS=['#ff6b6b','#ffd23f','#4cc9f0'];
 let renderer=null,sT,sB,cam,gT,gB,boxGeo,mats,tileMat,tileGeo,goal,mine,yaw=0.7,remove=false,tR,bR,press=null,ray,pop=0;
 function initGL(){if(renderer||!window.THREE)return;try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -189,5 +189,8 @@ function hudRedo(fn){const b=$('redo');if(b)b.onclick=()=>{if(state==='play'&&!s
 
 boot();
 </script>
+<script>window.SPLUS={was:10,rate:()=>3};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

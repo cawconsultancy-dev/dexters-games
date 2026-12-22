@@ -69,7 +69,7 @@ function $(id){return document.getElementById(id);}
 function confetti(set){const b=document.createElement('div');b.className='burst';const em=set||['⭐','🎉','✨','🌟','🎈'];for(let i=0;i<34;i++){const s=document.createElement('span');s.textContent=rand(em);s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*0.8+'s';b.appendChild(s);}document.body.appendChild(b);setTimeout(()=>b.remove(),3600);}
 function praise(){return rand(['Brilliant!','Well done!','Amazing!','Super!','Fantastic!','You did it!','Great job!']);}
 let onHome=null;
-function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">⌂ Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
+function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
 function wireHome(){const h=$('home');if(h)h.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}if(onHome)onHome();showMenu();};}
 function menuScreen(cfg){GEN++;app.innerHTML='<div class="hero">'+cfg.hero+'</div><h1>'+cfg.title+'</h1><p class="sub">'+cfg.sub+'</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
  const m=$('modes');cfg.modes.forEach(md=>{const b=document.createElement('button');b.className='btn mode';b.style.background=md.col||'#3a86ff';b.innerHTML='<span class="em">'+md.em+'</span><span>'+md.name+'<small>'+md.desc+(cfg.best?cfg.best(md):'')+'</small></span>';b.onclick=()=>{audioInit();cfg.start(md);};m.appendChild(b);});
@@ -81,7 +81,27 @@ voiceOn=store.get('voice',true);
 
 /* Letters drawn as strokes in a 60 x 115 box: ascender y=10, middle line y=40, baseline y=80, tail y=105 */
 function arc(cx,cy,r,a0,a1){const p=[],n=Math.max(6,Math.round(Math.abs(a1-a0)/15));for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;p.push([cx+r*Math.cos(a),cy-r*Math.sin(a)]);}return p;}
+/* the same for ovals, used by the numbers */
+function ell(cx,cy,rx,ry,a0,a1){const p=[],n=Math.max(6,Math.round(Math.abs(a1-a0)/15));for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;p.push([cx+rx*Math.cos(a),cy-ry*Math.sin(a)]);}return p;}
 const L={
+ f:[[[46,17],[39,10],[31,13],[27,24],[27,80]],[[13,42],[43,42]]],
+ j:[[[34,42],[34,93],[29,102],[17,102]],[[34,27]]],
+ q:[arc(30,60,20,30,390).concat([[50,40],[50,104],[57,98]])],
+ v:[[[12,40],[30,80],[48,40]]],
+ w:[[[6,40],[18,80],[30,46],[42,80],[54,40]]],
+ x:[[[14,40],[46,80]],[[46,40],[14,80]]],
+ y:[[[12,40],[12,66],[18,77],[30,80],[42,76],[48,66],[48,40],[48,93],[42,103],[30,106],[20,101]]],
+ z:[[[14,40],[46,40],[14,80],[46,80]]],
+ 0:[ell(30,45,18,35,80,440)],
+ 1:[[[30,10],[30,80]]],
+ 2:[ell(30,28,17,18,160,-30).concat([[13,80],[47,80]])],
+ 3:[ell(28,27,16,17,150,-90).concat(ell(28,62,18,18,90,-150))],
+ 4:[[[34,10],[12,56],[50,56]],[[38,36],[38,80]]],
+ 5:[[[18,10],[16,41]].concat(ell(28,58,19,22,130,-140)),[[18,10],[46,10]]],
+ 6:[[[43,12],[25,27],[14,50]].concat(ell(30,60,17,20,175,535))],
+ 7:[[[12,10],[48,10],[24,80]]],
+ 8:[ell(30,27,15,17,30,270).concat(ell(30,62,18,18,90,-270),ell(30,27,15,17,-90,30))],
+ 9:[ell(30,30,16,20,30,390).concat([[46,30],[44,80]])],
  c:[arc(30,60,20,40,320)],
  o:[arc(30,60,20,80,440)],
  a:[arc(30,60,20,30,390).concat([[50,40],[50,80]])],
@@ -104,14 +124,17 @@ const MODES=[
  {id:'round',em:'🌀',name:'Round and round',desc:'c o a d g e s',set:'coadges',col:'#ff6b9d'},
  {id:'tall',em:'🗼',name:'Tall towers',desc:'l t i h k b',set:'ltihkb',col:'#3a86ff'},
  {id:'bounce',em:'🦘',name:'Bouncy humps',desc:'n m r p u',set:'nmrpu',col:'#2bb24c'},
- {id:'bdp',em:'🪄',name:'Tricky twins',desc:'b d p: which way?',set:'bdpbdp',col:'#ff8c42'}];
+ {id:'bdp',em:'🪄',name:'Tricky twins',desc:'b d p: which way?',set:'bdpbdp',col:'#ff8c42'},
+ {id:'curly',em:'🪝',name:'Curly tails',desc:'f j q y',set:'fjqy',col:'#9b5de5'},
+ {id:'zig',em:'⚡',name:'Zig-zags',desc:'v w x z',set:'vwxz',col:'#00a8a8'},
+ {id:'num',em:'🔢',name:'Numbers',desc:'0 to 9',set:'0123456789',col:'#e0508f'}];
 let G=null;
 function showMenu(){G=null;menuScreen({hero:'🪄✨',title:'Magic Letter Trails',sub:'Follow the sparkly trail with your finger or pencil to make magic letters!',modes:MODES,start,best:m=>{const d=store.get('done_'+m.id,0);return d?' · finished '+d+' times':'';}});}
 /* resample a stroke into evenly spaced checkpoints */
 function resample(pts,step){const out=[pts[0]];let carry=0;for(let i=1;i<pts.length;i++){let [x0,y0]=pts[i-1];const [x1,y1]=pts[i];let seg=Math.hypot(x1-x0,y1-y0);while(carry+seg>=step){const t=(step-carry)/seg;x0=x0+(x1-x0)*t;y0=y0+(y1-y0)*t;out.push([x0,y0]);seg=Math.hypot(x1-x0,y1-y0);carry=0;}carry+=seg;}const last=pts[pts.length-1];const o=out[out.length-1];if(Math.hypot(o[0]-last[0],o[1]-last[1])>1)out.push(last);return out;}
 function start(m){GEN++;G={m,list:m.set.split(''),i:0};letter();}
-function letter(){const ch=G.list[G.i];G.ch=ch;G.strokes=L[ch].map(s=>resample(s,5));G.s=0;G.k=0;G.trail=[];G.down=false;
- app.innerHTML=topBar('Letter '+(G.i+1)+' of '+G.list.length,'✨')+'<svg id="pad" viewBox="-12 0 84 115"></svg><div class="msg" id="msg">Start at the green dot</div><div class="picker">'+G.list.map((c,j)=>'<span class="lt'+(j<G.i?' done':'')+(j===G.i?' cur':'')+'">'+c+'</span>').join('')+'</div>';
+function letter(){const ch=G.list[G.i];G.ch=ch;G.strokes=L[ch].map(s=>resample(s,5));G.s=0;G.k=0;G.trail=[];G.down=false;G.off=0;G.cnt=0;const isN=G.m.id==='num';
+ app.innerHTML=topBar((isN?'Number ':'Letter ')+(G.i+1)+' of '+G.list.length,'✨')+'<svg id="pad" viewBox="-12 0 84 115"></svg><div class="msg" id="msg">Start at the green dot</div><div class="picker">'+G.list.map((c,j)=>'<span class="lt'+(j<G.i?' done':'')+(j===G.i?' cur':'')+'">'+c+'</span>').join('')+'</div>';
  wireHome();render();say('Let\'s write '+ch+'. Start at the green dot.');
  const pad=$('pad');
  const pt=e=>{const r=pad.getBoundingClientRect();return[-12+(e.clientX-r.left)/r.width*84,(e.clientY-r.top)/r.height*115];};
@@ -119,6 +142,8 @@ function letter(){const ch=G.list[G.i];G.ch=ch;G.strokes=L[ch].map(s=>resample(s
  pad.onpointermove=e=>{if(!G||!G.down)return;e.preventDefault();const p=pt(e);G.trail.push(p);check(p);render();};
  pad.onpointerup=()=>{if(G)G.down=false;};}
 function check(p){const st=G.strokes[G.s];if(!st)return;const tol=8;
+ /* how close to the middle of the trail he is, for the neat writing stars */
+ let near=99;for(const q of st)near=Math.min(near,Math.hypot(p[0]-q[0],p[1]-q[1]));G.off+=Math.min(near,12);G.cnt++;
  /* only advance along the trail in order; a dot is a single checkpoint you just tap */
  let moved=false;while(G.k<st.length&&Math.hypot(p[0]-st[G.k][0],p[1]-st[G.k][1])<tol){G.k++;moved=true;}
  if(moved&&G.k%4===0)tone(500+G.k*15,0.05,'sine',0.05);
@@ -139,11 +164,13 @@ function render(){const pad=$('pad');if(!pad)return;let h='';
   if(st.length>1){const a=st[Math.min(k,st.length-2)],b2=st[Math.min(k+1,st.length-1)],ang=Math.atan2(b2[1]-a[1],b2[0]-a[0])*180/Math.PI;h+='<g transform="translate('+a[0]+' '+a[1]+') rotate('+ang+')"><path d="M6 -3 L11 0 L6 3" fill="none" stroke="#2bb24c" stroke-width="1.6" stroke-linecap="round"/></g>';}}
  if(G.trail.length>1)h+='<path d="M'+G.trail.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')+'" fill="none" stroke="#7b61ff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>';
  pad.innerHTML='<defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".33" stop-color="#ffd400"/><stop offset=".66" stop-color="#2bb24c"/><stop offset="1" stop-color="#3a86ff"/></linearGradient></defs>'+h;}
-function done(){const pad=$('pad');render();confetti(['✨','⭐','🪄']);$('msg').textContent=praise()+' A magic '+G.ch+'!';say(praise()+' That is '+G.ch);
+function done(){const pad=$('pad');render();confetti(['✨','⭐','🪄']);const av=G.cnt?G.off/G.cnt:0,ns=av<2.6?3:av<4.2?2:1;$('msg').textContent=['','A magic '+G.ch+'! ⭐','Neat '+G.ch+'! ⭐⭐','Super neat '+G.ch+'! ⭐⭐⭐'][ns];say(praise()+' That is '+G.ch);
  after(()=>{if(!G)return;G.i++;if(G.i<G.list.length)letter();else{const m=G.m;store.set('done_'+m.id,store.get('done_'+m.id,0)+1);resultScreen({title:'Magic done!',emoji:'🪄✨',big:G.list.length+' letters',line:'You followed every trail!',good:true,again:()=>start(m)});G=null;}},1600);}
 onHome=()=>{G=null;};
 showMenu();
 
 </script>
+<script>window.STAGE={scene:'magic',css:'#pad{max-width:none;width:min(100%,calc((100dvh - 250px)*.73));min-width:260px;aspect-ratio:84/115;border-radius:34px;box-shadow:0 18px 44px #0006,0 0 0 8px #ffffff45}\n.lt{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;font-weight:600;background:#1d0b4299;box-shadow:inset 0 0 0 2px #ffffff30}.lt.done{background:linear-gradient(#6fe08a,#2bb24c)}.lt.cur{outline:none;box-shadow:0 0 0 5px #ffd400;background:#ffffff40}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(#pad){display:grid;max-width:1000px;grid-template-columns:auto 260px;justify-content:center;align-content:center;column-gap:34px}#app:has(#pad) .top{grid-column:1/-1}#app:has(#pad) #pad{grid-column:1;grid-row:2/4;width:calc((100dvh - 130px)*.73)}#app:has(#pad) .msg{align-self:end;font-size:28px}#app:has(#pad) .picker{align-self:start}}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

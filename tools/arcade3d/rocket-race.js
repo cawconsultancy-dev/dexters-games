@@ -28,9 +28,10 @@
   }
   function faceTex(i, kind) {
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-    g.fillStyle = kind === 'goal' ? '#ffd400' : kind === 'star' ? '#fff3b0' : kind === 'alt' ? '#e8f0ff' : '#ffffff'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = kind === 'hole' ? '#1a0f3d' : kind === 'goal' ? '#ffd400' : kind === 'star' ? '#fff3b0' : kind === 'alt' ? '#e8f0ff' : '#ffffff'; g.fillRect(0, 0, 128, 128);
     if (kind === 'goal') { for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) if ((a + b) % 2) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(a * 32, b * 32, 32, 32); } }
-    g.fillStyle = '#1a1a2e'; g.font = 'bold ' + (i >= 100 ? 52 : 64) + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), 64, kind === 'plain' || kind === 'alt' ? 68 : 76);
+    if (kind === 'hole') { const rg = g.createRadialGradient(64, 64, 8, 64, 64, 66); rg.addColorStop(0, '#05030f'); rg.addColorStop(0.55, '#3a1c78'); rg.addColorStop(0.8, '#a06bff'); rg.addColorStop(1, '#2a1560'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); }
+    g.fillStyle = kind === 'hole' ? '#fff' : '#1a1a2e'; g.font = '700 ' + (lab(i) >= 100 ? 56 : 72) + 'px Fredoka, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(lab(i)), 64, kind === 'star' || kind === 'goal' ? 78 : 68);
     if (kind === 'star' || kind === 'goal') { g.font = '34px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(kind === 'star' ? '⭐' : '🏁', 64, 24); }
     return srgb(new T.CanvasTexture(c));
   }
@@ -50,21 +51,22 @@
     for (let i = 0; i < 6; i++) { const l = new T.Mesh(new T.SphereGeometry(0.035, 6, 4), mat('#ffd400', { emissive: '#ffb000', emissiveIntensity: 0.8 })); const a = i * Math.PI / 3; l.position.set(Math.cos(a) * 0.3, 0.3, Math.sin(a) * 0.3); g.add(l); }
     g.traverse(m => { if (m.isMesh) m.castShadow = true; }); return g;
   }
+  const key = () => G.m.id + '|' + [...G.stars].join(',') + '|' + [...G.holes].join(',');
   function build(m) {
     tiles.forEach(t => scene.remove(t)); tiles = []; tileMap.clear(); if (slab) scene.remove(slab); if (pad) scene.remove(pad);
     rows = Math.ceil(m.n / 10); nSq = m.n;
     slab = new T.Mesh(new T.BoxGeometry(10 * SP + 2.2, 0.3, rows * SP + 0.7), mat('#3a2f7a')); slab.position.set(-0.6, -0.17, 0); slab.receiveShadow = true; scene.add(slab);
     pad = new T.Mesh(new T.CylinderGeometry(0.45, 0.5, 0.12, 24), mat('#ff8c42')); pad.position.copy(tilePos(0)); pad.position.y = 0.06; pad.receiveShadow = true; scene.add(pad);
     for (let i = 1; i <= m.n; i++) {
-      const row = Math.floor((i - 1) / 10), kind = i === m.n ? 'goal' : G.stars.has(i) ? 'star' : row % 2 ? 'alt' : 'plain';
-      const top = new T.MeshStandardMaterial({ map: faceTex(i, kind), roughness: 0.6 }), side = mat(kind === 'goal' ? '#e0b800' : kind === 'star' ? '#e8cf6a' : '#c9d3ee');
+      const row = Math.floor((i - 1) / 10), kind = i === m.n ? 'goal' : G.stars.has(i) ? 'star' : G.holes.has(i) ? 'hole' : row % 2 ? 'alt' : 'plain';
+      const top = new T.MeshStandardMaterial({ map: faceTex(i, kind), roughness: 0.6 }), side = mat(kind === 'goal' ? '#e0b800' : kind === 'star' ? '#e8cf6a' : kind === 'hole' ? '#2a1560' : '#c9d3ee');
       const t = new T.Mesh(new T.BoxGeometry(SP * 0.9, 0.2, SP * 0.9), [side, side, top, side, side, side]); t.position.copy(tilePos(i)); t.position.y = 0.1; t.receiveShadow = true; t.castShadow = true;
       t.userData = { n: i, top, base: top.color.clone() }; scene.add(t); tiles.push(t); tileMap.set(i, t);
     }
-    if (!me3) { me3 = makeRocket(); al3 = makeUfo(); me3.scale.setScalar(1.6); al3.scale.setScalar(1.6); scene.add(me3, al3); }
+    if (!me3) { me3 = makeRocket(); al3 = makeUfo(); me3.scale.setScalar(1.7); al3.scale.setScalar(1.7); scene.add(me3, al3); }
     tok.me = { at: G.me, from: G.me, to: G.me, t: 1 }; tok.al = { at: G.al, from: G.al, to: G.al, t: 1 };
     hints.clear(); wrongT.clear(); shakeT.clear();
-    built = m.id + '|' + [...G.stars].join(',');
+    built = key();
   }
   function fit(box) {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
@@ -77,13 +79,13 @@
 
   /* the screen, with the 3D board where the grid of squares was */
   window.draw = function () {
-    const m = G.m; let h = topBar('🚀 ' + (G.me || 'Start'), '🛸 ' + (G.al || 'Start'));
+    const m = G.m; let h = topBar('🚀 ' + (G.me ? lab(G.me) : (m.back ? m.n : 'Start')), '🛸 ' + (G.al ? lab(G.al) : (m.back ? m.n : 'Start')));
     const r = Math.ceil(m.n / 10);
-    h += '<div id="b3" style="width:100%;height:' + Math.round(Math.min(innerHeight * 0.66, Math.min(innerWidth - 28, 760) * (0.45 + r * 0.075))) + 'px"></div>';
+    h += '<div id="b3" style="width:100%;height:' + Math.round(innerWidth >= 900 && innerWidth > innerHeight * 1.1 ? innerHeight - 140 : Math.min(innerHeight * 0.68, Math.min(innerWidth - 28, 1100) * (0.42 + r * 0.075))) + 'px"></div>';
     h += '<div class="row"><div class="spin" id="spin">' + (G.waiting ? G.waiting.roll : '?') + '</div><div class="msg" id="msg" style="flex:1;text-align:left">' + (G.turn === 'me' ? (G.waiting ? 'Tap the square you will land on!' : 'Your turn: tap the wheel!') : 'Alien is having a go...') + '</div></div>';
     app.innerHTML = h; wireHome();
     const box = $('b3'); box.appendChild(cvs);
-    if (built !== m.id + '|' + [...G.stars].join(',')) build(m);
+    if (built !== key()) build(m);
     for (const who of ['me', 'al']) { const t = tok[who]; if (G[who] !== t.to) { t.from = t.at; t.to = G[who]; t.t = 0; } }
     fit(box);
     $('spin').onclick = () => { if (G.turn !== 'me' || G.busy || G.waiting) return; spin('me'); };
@@ -94,13 +96,14 @@
     if (n === w.target) { sGood(); G.waiting = null; move('me', w.roll); return; }
     sBad(); wrongT.set(n, 1.2); shakeT.set(n, 0.4); const from = G.me;
     for (let k = 1; k <= w.roll; k++) { const q = Math.min(G.m.n, from + k); after(() => hints.set(q, 1), k * 250); }
-    $('msg').textContent = 'Count on ' + w.roll + ' from ' + (from || 'the start') + '. Follow the green squares!'; say('Count on ' + w.roll + ' from ' + (from || 'the start'));
+    const cw = (G.m.back ? 'Count back ' : 'Count on ') + w.roll + ' from ' + labFrom(from); $('msg').textContent = cw + '. Follow the green squares!'; say(cw);
   };
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   cvs.addEventListener('pointerdown', e => {
     audioInit(); const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(tiles, false)[0]; if (hit) window.pick(hit.object.userData.n);
   });
+  if (document.fonts && document.fonts.load) document.fonts.load('700 72px Fredoka').then(() => { built = ''; if (document.getElementById('b3') && G) window.draw(); }).catch(() => {});
   addEventListener('resize', () => { const b = document.getElementById('b3'); if (b && G) window.draw(); });
 
   let last = performance.now();

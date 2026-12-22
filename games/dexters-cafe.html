@@ -82,9 +82,11 @@ function coinSVG(v,s){s=s||({1:54,2:66,5:52,10:68,20:62,50:76,100:70}[v]);const 
  else{const n=v===100?12:7,pts=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*Math.PI*2;pts.push((c+Math.cos(a)*r).toFixed(1)+','+(c+Math.sin(a)*r).toFixed(1));}
   if(v===100){fill='#f2c94c';edge='#9c7a12';shape='<polygon points="'+pts.join(' ')+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+s*0.05+'" stroke-linejoin="round"/><circle cx="'+c+'" cy="'+c+'" r="'+r*0.62+'" fill="#dfe3e8" stroke="#9c7a12" stroke-width="'+s*0.03+'"/>';ink='#2c3440';}
   else{fill='#dfe3e8';edge='#8a929c';ink='#2c3440';shape='<polygon points="'+pts.join(' ')+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+s*0.05+'" stroke-linejoin="round"/>';}}
- return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" aria-label="'+lbl+' coin">'+shape+'<text x="'+c+'" y="'+c+'" font-family="Arial" font-weight="800" font-size="'+fs+'" fill="'+ink+'" text-anchor="middle" dominant-baseline="central">'+lbl+'</text></svg>';}
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" aria-label="'+lbl+' coin">'+shape+'<text x="'+c+'" y="'+c+'" font-family="Fredoka,Arial" font-weight="800" font-size="'+fs+'" fill="'+ink+'" text-anchor="middle" dominant-baseline="central">'+lbl+'</text></svg>';}
 
 const FOODS=[['🍪','cookie'],['🧁','cupcake'],['🍩','doughnut'],['🥐','croissant'],['🍰','slice of cake'],['🍓','strawberry'],['🍌','banana'],['🍎','apple'],['🥪','sandwich'],['🍕','slice of pizza'],['🥛','glass of milk'],['🧃','juice box'],['🍦','ice cream'],['🥕','carrot'],['🧀','piece of cheese'],['🍇','bunch of grapes'],['🥨','pretzel'],['🍫','chocolate bar'],['🍳','fried egg'],['🥞','pancakes']];
+/* the customers */
+const PEOPLE=['👩','👨','👵','👴','👧','👦','🧔','👩‍🚀','👨‍🍳','👽','🤖','🧑‍🎤','🦸','🧙','🐶','🐱'];
 const LEVELS={easy:{name:'Easy',max:20,coins:[1,2,5,10]},medium:{name:'Medium',max:50,coins:[1,2,5,10,20]},hard:{name:'Hard',max:99,coins:[1,2,5,10,20,50]}};
 let level='easy';try{level=localStorage.getItem('cafe_level')||'easy';}catch(e){}if(!LEVELS[level])level='easy';
 function getBest(m){try{return parseInt(localStorage.getItem('cafe_best_'+m+'_'+level))||0;}catch(e){return 0;}}
@@ -97,6 +99,7 @@ function menuScreen(){speechSynthesis&&speechSynthesis.cancel();
  '<div class="modes">'+
  '<button class="btn mode" data-m="pay"><span class="em">🪙</span><span>Pay for it<small>Tap the coins to pay the right amount</small></span></button>'+
  '<button class="btn mode" data-m="change" style="background:#2bb24c"><span class="em">💷</span><span>Change from £1<small>The customer pays £1. Give the right change</small></span></button>'+
+ '<button class="btn mode" data-m="two" style="background:#8a5ae0"><span class="em">🧺</span><span>Two things<small>Add the prices together, then pay</small></span></button>'+
  '<button class="btn mode" data-m="shop" style="background:#e0567a"><span class="em">🏷️</span><span>My café<small>You set the prices, then serve the customers</small></span></button>'+
  '</div>';
  app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{level=b.dataset.lv;try{localStorage.setItem('cafe_level',level);}catch(e){}menuScreen();});
@@ -109,16 +112,17 @@ function makeOrders(mode,prices){const L=LEVELS[level],out=[];
   if(prices){const it=pick(prices);f=it.f;p=it.p;}
   else{f=pick(FOODS);p=mode==='change'?(level==='easy'?100-rnd(1,20):level==='medium'?rnd(30,95):rnd(1,99)):rnd(level==='easy'?2:5,L.max);
    if(mode==='change'&&level==='easy'&&Math.random()<0.5)p=pick([50,60,70,80,90,95]);}
-  out.push({f,p});}
+  if(mode==='two'){const a=rnd(level==='easy'?1:4,Math.floor(L.max*0.6)),b=rnd(level==='easy'?1:3,Math.max(3,L.max-a));let f2;do{f2=pick(FOODS);}while(f2===f);out.push({f,f2,p1:a,p2:b,p:a+b,who:pick(PEOPLE)});continue;}
+  out.push({f,p,who:pick(PEOPLE)});}
  return out;}
 function start(mode,prices){G={mode,orders:makeOrders(mode==='shop'?'change':mode,prices),i:0,score:0,tries:0,prices};next();}
-function coinsFor(mode){const L=LEVELS[level];return mode==='pay'?L.coins:[1,2,5,10,20,50];}
+function coinsFor(mode){const L=LEVELS[level];return mode==='pay'||mode==='two'?L.coins:[1,2,5,10,20,50];}
 function next(){if(G.i>=ROUND)return done();G.paid=[];G.tries=0;G.busy=false;draw(true);}
-function target(){const o=G.orders[G.i];return G.mode==='pay'?o.p:100-o.p;}
-function draw(first){const o=G.orders[G.i],pay=G.mode==='pay',sum=G.paid.reduce((a,b)=>a+b,0);
- const q=pay?'Pay '+money(o.p)+' for the '+o.f[1]:'The customer gives you £1. What change do they get?';
+function target(){const o=G.orders[G.i];return G.mode==='pay'||G.mode==='two'?o.p:100-o.p;}
+function draw(first){const o=G.orders[G.i],two=G.mode==='two',pay=G.mode==='pay'||two,sum=G.paid.reduce((a,b)=>a+b,0);
+ const q=two?'Pay for both: '+money(o.p1)+' + '+money(o.p2):pay?'Pay '+money(o.p)+' for the '+o.f[1]:'The customer gives you £1. What change do they get?';
  app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">Order '+(G.i+1)+' of '+ROUND+'</span><span class="pill">⭐ '+G.score+'</span></div>'+
- '<div class="order"><div class="food">'+o.f[0]+'</div><div class="name">'+o.f[1]+'</div><div class="tag">'+money(o.p)+'</div>'+(pay?'':'<div style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700">Customer pays '+coinSVG(100,58)+'</div>')+'</div>'+
+ '<div class="order'+(first?' new':'')+'"><div class="who">'+(o.who||'🙂')+'</div>'+(two?'<div class="pair"><div><div class="food">'+o.f[0]+'</div><div class="tag">'+money(o.p1)+'</div></div><b>+</b><div><div class="food">'+o.f2[0]+'</div><div class="tag">'+money(o.p2)+'</div></div></div>':'<div class="food">'+o.f[0]+'</div><div class="name">'+o.f[1]+'</div><div class="tag">'+money(o.p)+'</div>')+(pay?'':'<div style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700">Customer pays '+coinSVG(100,58)+'</div>')+'</div>'+
  '<div class="q">'+q+'</div>'+
  '<div class="tray" id="tray">'+(G.paid.length?G.paid.map((v,i)=>'<button class="coin" data-rm="'+i+'">'+coinSVG(v)+'</button>').join(''):'<span class="hint">'+(pay?'Tap coins to put them here':'Put the change here')+'</span>')+'</div>'+
  '<div class="total">'+(pay?'You have put in ':'Change so far: ')+money(sum)+'</div>'+
@@ -130,10 +134,10 @@ function draw(first){const o=G.orders[G.i],pay=G.mode==='pay',sum=G.paid.reduce(
  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{G.paid.splice(+b.dataset.rm,1);draw();});
  document.getElementById('undo').onclick=()=>{G.paid.pop();draw();};
  document.getElementById('go').onclick=check;
- if(first)say(pay?'Pay '+spoken(o.p)+' for the '+o.f[1]:'The '+o.f[1]+' costs '+spoken(o.p)+'. The customer gives you one pound. How much change?');}
+ if(first)say(two?'The '+o.f[1]+' costs '+spoken(o.p1)+' and the '+o.f2[1]+' costs '+spoken(o.p2)+'. How much for both?':pay?'Pay '+spoken(o.p)+' for the '+o.f[1]:'The '+o.f[1]+' costs '+spoken(o.p)+'. The customer gives you one pound. How much change?');}
 function check(){if(G.busy)return;const sum=G.paid.reduce((a,b)=>a+b,0),t=target(),m=document.getElementById('msg');
- if(sum===t){G.busy=true;sTill();G.score+=G.tries===0?2:1;const fewest=minCoins(t);
-  m.textContent='Yes! '+money(t)+(G.paid.length===fewest?' with the fewest coins! 🌟':'. Well done!');say('Yes! '+spoken(t)+'. Well done!');
+ if(sum===t){G.busy=true;sTill();const wh=document.querySelector('.who');if(wh)wh.classList.add('happy');G.score+=G.tries===0?2:1;const fewest=minCoins(t);
+  m.textContent=(G.mode==='two'?'Yes! '+money(G.orders[G.i].p1)+' + '+money(G.orders[G.i].p2)+' = '+money(t):'Yes! '+money(t))+(G.paid.length===fewest?' with the fewest coins! 🌟':'. Well done!');say('Yes! '+spoken(t)+'. Well done!');
   G.i++;setTimeout(next,1700);}
  else{sBad();G.tries++;const a=document.getElementById('tray');a.classList.remove('wrong');void a.offsetWidth;a.classList.add('wrong');
   const tip=sum<t?'Not enough yet. You need '+money(t-sum)+' more.':'Too much! Take '+money(sum-t)+' back.';
@@ -162,5 +166,7 @@ function priceScreen(){const L=LEVELS[level];
  function save(){try{localStorage.setItem('cafe_shop',JSON.stringify(shopItems));}catch(e){}}}
 menuScreen();
 </script>
+<script>window.STAGE={scene:'cafe',css:'\nbody.stg h1{color:#7a2f12;text-shadow:0 3px 0 #fff8}body.stg #app>.sub{color:#5a2a12;text-shadow:none;font-weight:600}body.stg .msg,.total,.q{color:#5a2412;text-shadow:0 2px 0 #fff9!important}\n.lv button{border-radius:999px;font-weight:600;font-size:19px;background:#ffffffc9;color:#6b3418;box-shadow:0 5px 0 #c98f5c80}.lv button.on{background:linear-gradient(#ffe88a,#ffbe33);box-shadow:0 5px 0 #b8740f}\n.order{border-radius:36px;position:relative;padding:26px 20px 22px;box-shadow:0 18px 40px #0004,inset 0 -9px 0 #0000000d}.order.new{animation:stgPop .45s cubic-bezier(.2,1.5,.4,1) both}.order .food{font-size:clamp(80px,13vw,150px);filter:drop-shadow(0 10px 8px #0003)}.order .name{font-size:27px;font-weight:600}\n.who{position:absolute;left:-14px;top:-22px;font-size:clamp(56px,8vw,96px);line-height:1;filter:drop-shadow(0 8px 8px #0004);animation:stgFloat 2.6s ease-in-out infinite;z-index:2}.who.happy{animation:stgJump .4s infinite}\n.pair{display:flex;align-items:center;justify-content:center;gap:20px}.pair b{font-size:58px;color:#e0508f}.tag{font-weight:700;font-size:36px;border-radius:16px;transform:rotate(-2deg)}\n.tray{background:linear-gradient(#fff,#ffeeda);border:none;border-radius:30px;box-shadow:inset 0 5px 16px #0003,0 0 0 7px #a8663a;min-height:120px;color:#7a4a26}.tray .hint{opacity:1;font-size:22px;font-weight:500}.coin{filter:drop-shadow(0 5px 3px #0004);transition:transform .12s}.tray .coin{animation:stgPop .22s both}.coins{gap:14px}.coins .coin svg{width:auto;height:clamp(58px,8.4vw,88px)}\n.total{font-weight:700;font-size:30px}.q{font-weight:700;font-size:clamp(22px,3.4vw,32px)}.mi{border-radius:30px;box-shadow:0 10px 24px #0003}.mi .food{font-size:clamp(60px,8vw,96px)}.mi .p button{width:58px;height:58px;box-shadow:0 4px 0 #c98f3c}.mi .p b{font-size:32px}\n@media (min-width:900px) and (min-aspect-ratio:11/10){.menu{grid-template-columns:repeat(4,1fr)}body.stg #app:has(.menu){max-width:1080px}body.stg #app:has(.order){display:grid;max-width:1120px;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);column-gap:38px;align-content:center}#app:has(.order) .top{grid-column:1/-1}#app:has(.order) .order{grid-column:1;grid-row:2/8;align-self:center}#app:has(.order)>:not(.top):not(.order){grid-column:2}}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

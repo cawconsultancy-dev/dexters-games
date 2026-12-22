@@ -5,9 +5,6 @@
 <script src="../voice.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Cosmic Quiz</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg-1: #0b0f2e;
@@ -35,7 +32,7 @@
   *, *::before, *::after { box-sizing: inherit; }
   html, body { height: 100%; margin: 0; scroll-padding-top: var(--safe-top); }
   body {
-    font-family: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+    font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif;
     background: radial-gradient(ellipse at 50% -10%, #1a2154 0%, var(--bg-1) 45%, var(--bg-2) 100%);
     color: var(--text-primary);
     min-height: 100%;
@@ -352,6 +349,11 @@
     }
   ];
 
+  /* extra questions: each round picks 8 from the whole set, so no two games are the same. The first answer listed is the right one. */
+  var MORE = {"solar": [{"q": "Which planet spins on its side?", "options": ["Uranus", "Mars", "Venus", "Jupiter"], "answer": 0, "fact": "Something huge may have crashed into Uranus long ago and tipped it over."}, {"q": "Where is the main asteroid belt?", "options": ["Between Mars and Jupiter", "Between Earth and Mars", "Past Neptune", "Next to the Sun"], "answer": 0, "fact": "The asteroid belt has millions of rocks in it, but they are very spread out."}, {"q": "Which planet has the fastest winds?", "options": ["Neptune", "Earth", "Mercury", "Mars"], "answer": 0, "fact": "Neptune's winds can blow at about 2,000 kilometres an hour."}, {"q": "On which planet is a day longer than a year?", "options": ["Venus", "Jupiter", "Mars", "Saturn"], "answer": 0, "fact": "Venus takes 243 Earth days to spin once, but only 225 to go round the Sun."}, {"q": "Which planet has the tallest volcano, Olympus Mons?", "options": ["Mars", "Venus", "Earth", "Mercury"], "answer": 0, "fact": "Olympus Mons is more than twice as tall as Mount Everest."}, {"q": "Which dwarf planet is in the asteroid belt?", "options": ["Ceres", "Pluto", "Eris", "Makemake"], "answer": 0, "fact": "Ceres is the biggest object in the asteroid belt."}, {"q": "Which planet is so light for its size that it could float in water?", "options": ["Saturn", "Earth", "Mars", "Venus"], "answer": 0, "fact": "You would need a very, very big bath!"}, {"q": "Which planet is furthest from the Sun?", "options": ["Neptune", "Uranus", "Saturn", "Jupiter"], "answer": 0, "fact": "Neptune takes about 165 Earth years to go round the Sun once."}], "stars": [{"q": "What colour are the hottest stars?", "options": ["Blue", "Red", "Orange", "Yellow"], "answer": 0, "fact": "Blue stars are the hottest. Red stars are the coolest, but still very hot!"}, {"q": "Where are new stars born?", "options": ["In a nebula", "In a black hole", "On a planet", "In a comet"], "answer": 0, "fact": "A nebula is a giant cloud of gas and dust."}, {"q": "Which red supergiant star is in Orion?", "options": ["Betelgeuse", "Sirius", "The Sun", "Vega"], "answer": 0, "fact": "If Betelgeuse were in place of the Sun, it would swallow Mars."}, {"q": "What will our Sun turn into at the very end of its life?", "options": ["A white dwarf", "A black hole", "A planet", "A comet"], "answer": 0, "fact": "That will not happen for billions of years."}, {"q": "What does a light year measure?", "options": ["Distance", "Time", "Weight", "Heat"], "answer": 0, "fact": "A light year is how far light travels in one year, about 9.5 trillion kilometres."}, {"q": "Which is the brightest star in the night sky?", "options": ["Sirius", "Polaris", "Rigel", "Betelgeuse"], "answer": 0, "fact": "Sirius is nicknamed the Dog Star."}, {"q": "Which big galaxy is our nearest neighbour?", "options": ["Andromeda", "The Whirlpool", "The Sombrero", "The Cartwheel"], "answer": 0, "fact": "The light we see from Andromeda left it about 2.5 million years ago."}, {"q": "What do we call a huge group of stars held together in a ball or a cloud?", "options": ["A star cluster", "A comet", "An asteroid", "A moon"], "answer": 0, "fact": "The Pleiades, or Seven Sisters, is a star cluster you can see without a telescope."}], "exo": [{"q": "What is a hot Jupiter?", "options": ["A giant planet very close to its star", "A volcano on Jupiter", "A small moon", "A kind of comet"], "answer": 0, "fact": "Some hot Jupiters go all the way round their star in just a few days."}, {"q": "What do scientists think covers much of 55 Cancri e?", "options": ["Lava", "Grass", "Snow", "Sand"], "answer": 0, "fact": "A year on 55 Cancri e lasts less than one Earth day."}, {"q": "Which planet has two suns in its sky?", "options": ["Kepler-16b", "Earth", "Mars", "51 Pegasi b"], "answer": 0, "fact": "On Kepler-16b you could have two shadows!"}, {"q": "What is a rogue planet?", "options": ["A planet with no star", "A planet with rings", "A planet made of ice", "A planet with two moons"], "answer": 0, "fact": "Rogue planets drift through space in the dark on their own."}, {"q": "What was the first planet found going round a star like our Sun?", "options": ["51 Pegasi b", "Proxima Centauri b", "Kepler-22b", "K2-18 b"], "answer": 0, "fact": "It was found in 1995."}, {"q": "When a planet passes in front of its star, what does the star do?", "options": ["Gets a tiny bit dimmer", "Turns green", "Explodes", "Gets bigger"], "answer": 0, "fact": "This is called a transit, and it is how most exoplanets were found."}, {"q": "Which telescope, launched in 2021, can study the air on exoplanets?", "options": ["James Webb", "Galileo's telescope", "A periscope", "Voyager 1"], "answer": 0, "fact": "The James Webb Space Telescope looks at heat light, called infrared."}, {"q": "Which is the closest exoplanet to Earth?", "options": ["Proxima Centauri b", "TRAPPIST-1 e", "Kepler-22b", "55 Cancri e"], "answer": 0, "fact": "It is about 4 light years away. That is close for space, but still very far!"}, {"q": "What do we call a rocky planet bigger than Earth but smaller than Neptune?", "options": ["A super-Earth", "A mini-moon", "A gas giant", "A dwarf star"], "answer": 0, "fact": "There is no super-Earth in our own solar system."}], "explorers": [{"q": "Who was the first person in space?", "options": ["Yuri Gagarin", "Neil Armstrong", "Tim Peake", "Helen Sharman"], "answer": 0, "fact": "Yuri Gagarin went once round the Earth in 1961."}, {"q": "Who was the first British person in space?", "options": ["Helen Sharman", "Tim Peake", "Yuri Gagarin", "Sally Ride"], "answer": 0, "fact": "Helen Sharman flew to the Mir space station in 1991."}, {"q": "What was the first satellite called?", "options": ["Sputnik 1", "Apollo 11", "Voyager 1", "Hubble"], "answer": 0, "fact": "Sputnik 1 was launched in 1957. It went beep, beep, beep!"}, {"q": "Which spacecraft has travelled the furthest from Earth?", "options": ["Voyager 1", "Apollo 11", "New Horizons", "Sputnik 1"], "answer": 0, "fact": "Voyager 1 was launched in 1977 and is now outside the Sun's bubble."}, {"q": "What was the name of the little helicopter that flew on Mars?", "options": ["Ingenuity", "Curiosity", "Perseverance", "Opportunity"], "answer": 0, "fact": "Ingenuity was the first aircraft to fly on another planet."}, {"q": "Which spacecraft flew past Pluto in 2015?", "options": ["New Horizons", "Voyager 1", "Apollo 13", "Cassini"], "answer": 0, "fact": "It sent back pictures of Pluto's big heart of ice."}, {"q": "What kind of animal was Laika, who orbited Earth in 1957?", "options": ["A dog", "A cat", "A monkey", "A mouse"], "answer": 0, "fact": "Laika was the first animal to orbit the Earth."}, {"q": "Which Moon mission first landed people on the Moon?", "options": ["Apollo 11", "Apollo 8", "Vostok 1", "Skylab"], "answer": 0, "fact": "Three astronauts flew on Apollo 11, and two of them walked on the Moon."}], "moons": [{"q": "Which is the biggest moon in the solar system?", "options": ["Ganymede", "Titan", "The Moon", "Europa"], "answer": 0, "fact": "Ganymede goes round Jupiter, and it is bigger than the planet Mercury."}, {"q": "Which moon has the most active volcanoes?", "options": ["Io", "Europa", "Titan", "Phobos"], "answer": 0, "fact": "Io has hundreds of volcanoes and looks a bit like a pizza."}, {"q": "Which icy moon of Saturn sprays water into space?", "options": ["Enceladus", "Io", "Triton", "Callisto"], "answer": 0, "fact": "The water comes from an ocean hidden under the ice."}, {"q": "Which big moon goes round its planet backwards?", "options": ["Triton", "Titan", "Ganymede", "Europa"], "answer": 0, "fact": "Triton goes round Neptune the opposite way to Neptune's spin."}, {"q": "Which two planets have no moons?", "options": ["Mercury and Venus", "Mars and Earth", "Saturn and Jupiter", "Uranus and Neptune"], "answer": 0, "fact": "They are the two planets closest to the Sun."}, {"q": "Charon is a moon of which dwarf planet?", "options": ["Pluto", "Ceres", "Eris", "Haumea"], "answer": 0, "fact": "Charon is about half as wide as Pluto."}, {"q": "What are the dark patches on our Moon made of?", "options": ["Old, cold lava", "Water", "Shadows", "Ice cream"], "answer": 0, "fact": "People long ago thought they were seas, so they are still called maria, which means seas."}, {"q": "Why do we always see the same side of the Moon?", "options": ["It spins once each time it goes round Earth", "It does not spin", "The other side is invisible", "Earth holds it with a rope"], "answer": 0, "fact": "Spacecraft had to fly round the back to see the far side."}], "blackholes": [{"q": "What would happen to you if you fell into a black hole feet first?", "options": ["You would be stretched like spaghetti", "You would bounce out", "You would freeze", "Nothing"], "answer": 0, "fact": "Scientists really do call it spaghettification!"}, {"q": "Will our Sun turn into a black hole?", "options": ["No, it is too small", "Yes, tomorrow", "Yes, in 100 years", "It already is one"], "answer": 0, "fact": "Only stars much heavier than the Sun can make black holes."}, {"q": "What do we call the glowing ring of hot gas round a black hole?", "options": ["An accretion disc", "A rainbow", "A planet ring", "A halo"], "answer": 0, "fact": "The gas gets so hot that it shines brightly."}, {"q": "The first picture of a black hole was in which galaxy?", "options": ["M87", "The Milky Way", "Andromeda", "Triangulum"], "answer": 0, "fact": "That black hole is billions of times heavier than the Sun."}, {"q": "What do two crashing black holes send through space?", "options": ["Gravitational waves", "Water waves", "Snow", "Moons"], "answer": 0, "fact": "Scientists first detected these ripples in 2015."}, {"q": "What happens to stars that stay a safe distance from a black hole?", "options": ["They orbit round it", "They always fall in", "They turn into moons", "They disappear"], "answer": 0, "fact": "A black hole is not a giant vacuum cleaner. Things far away just go round it."}, {"q": "What do we call the tiny point in the middle of a black hole?", "options": ["The singularity", "The bullseye", "The core apple", "The crater"], "answer": 0, "fact": "Our science cannot yet explain what happens there."}, {"q": "What is a spinning dead star that is not quite heavy enough to be a black hole?", "options": ["A neutron star", "A comet", "A moon", "A nebula"], "answer": 0, "fact": "One teaspoon of neutron star would weigh billions of tonnes."}]};
+  WORLDS.forEach(function (w) { w.questions = w.questions.concat(MORE[w.id] || []); });
+  var ROUND = 8;
+
   var CHEERS = ["Brilliant! 🎉", "You got it! ⭐", "Amazing! 🚀", "Super smart! 🌟", "That's it! 🎈", "Way to go! ✨"];
 
   function shuffleArray(arr) {
@@ -426,7 +428,7 @@
         '<span class="emoji">' + w.emoji + '</span>' +
         '<h3 style="color: var(--text-primary);">' + w.name + '</h3>' +
         '<p>' + w.blurb + '</p>' +
-        (prog ? '<span class="badge done">' + prog.best + '/' + w.questions.length + ' ⭐</span>' : '<span class="badge">New</span>');
+        (prog ? '<span class="badge done">' + prog.best + '/' + ROUND + ' ⭐</span>' : '<span class="badge">New</span>');
       card.addEventListener("click", function () { startWorld(idx); });
       list.appendChild(card);
     });
@@ -436,7 +438,7 @@
     state.worldIndex = idx;
     state.qIndex = 0;
     state.roundStars = 0;
-    state.sessionQuestions = shuffleArray(WORLDS[idx].questions.map(shuffledQuestion));
+    state.sessionQuestions = shuffleArray(WORLDS[idx].questions.map(shuffledQuestion)).slice(0, ROUND);
     showScreen("screen-question");
     renderQuestion();
   }
@@ -541,13 +543,19 @@
       var fact = document.getElementById("fun-fact");
       fact.textContent = "💡 " + q.fact;
       fact.classList.add("show");
-      setTimeout(nextQuestion, 1700);
+      /* long enough to read the fact; Next moves on straight away */
+      speak(q.fact);
+      var nb = document.createElement("button"); nb.className = "next-fact"; nb.textContent = "Next ➜"; fact.appendChild(nb);
+      var went = false, move = function () { if (went) return; went = true; clearTimeout(tm); nextQuestion(); }, tm = setTimeout(move, 9000);
+      nb.addEventListener("click", move);
+      document.getElementById("btn-back").addEventListener("click", function () { went = true; clearTimeout(tm); }, { once: true });
+      if (window.Stage) Stage[state.wrongOnThis ? "mood" : "good"](state.wrongOnThis ? "yay" : undefined);
     } else {
       btn.classList.add("wrong");
       btn.classList.add("disabled");
       state.wrongOnThis = true;
       var m = document.getElementById("feedback-msg");
-      m.textContent = "Not quite — try again!";
+      m.textContent = "Not quite, try again!"; if (window.Stage) Stage.bad();
       m.classList.add("wrong");
       playTone([220]);
     }
@@ -578,7 +586,7 @@
       pct === 1 ? "You got every single one right." : "Nice exploring out there.";
     document.getElementById("complete-score").textContent = state.roundStars + " / " + total + " ⭐";
     showScreen("screen-complete");
-    spawnConfetti(w.colorHex, 26);
+    if (window.Stage && pct >= 0.6) Stage.party(); else spawnConfetti(w.colorHex, 26);
   }
 
   function spawnConfetti(color, count) {
@@ -650,5 +658,7 @@
   cheer(){cheerT=1;}};
 })();
 </script>
+<script>window.STAGE={scene:'space',css:'body.stg #app{max-width:940px;display:block;min-height:0;padding:20px 20px 40px}\n.screen.active{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 60px)}\nbody.stg h1{-webkit-text-fill-color:#fff;background:none!important}.home-header p{color:#fff!important;font-size:22px!important}\n.btn-primary{background:linear-gradient(#ffe27a,#ff9e3d)!important;color:#4a2200!important;text-shadow:none!important}body.stg .btn{font-size:clamp(20px,2.6vw,26px);padding:16px 38px;border-radius:999px;align-self:center}\n.speak-btn,.back-btn{background:#ffffff26;border-color:#ffffff55;color:#fff;font-size:18px;padding:10px 20px}.topbar{background:none}.star-count,.total-stars{font-size:22px;background:#0d0f33b8;border-radius:999px;padding:8px 22px}\n.option-btn{background:#0d0f33a8;border:3px solid #ffffff40;border-radius:26px;font-size:clamp(19px,2.5vw,26px);padding:18px 22px;box-shadow:0 7px 0 #0005,0 16px 26px #0004}.option-btn .letter{width:46px;height:46px;font-size:22px;background:linear-gradient(#ffe27a,#ff9e3d);color:#4a2200}.option-btn.correct{background:linear-gradient(#3fd57a,#1f9e52)}.option-btn.wrong{background:linear-gradient(#ff8a8a,#c93a4a)}\n.feedback-msg{font-size:26px;min-height:36px}.progress-dots span{width:14px;height:14px}\n@media (min-width:760px){.options{display:grid;grid-template-columns:1fr 1fr;gap:16px}}\n.worlds{gap:18px}.world-card{border:none;border-radius:32px;padding:24px;background:linear-gradient(#ffffff30,#ffffff12);box-shadow:0 10px 26px #0005,inset 0 0 0 3px #ffffff38}.world-card .emoji{font-size:66px}.world-card h3{font-size:27px}.world-card p{font-size:18px;color:#e3e6ff}.world-card .badge{font-size:17px;padding:6px 14px}@media (min-width:900px){.worlds{grid-template-columns:1fr 1fr 1fr}}\n.question-card{border:none;border-radius:36px;background:#0d0f3399;box-shadow:0 18px 44px #0006,inset 0 0 0 3px #ffffff26}.question-text{font-size:clamp(24px,3.6vw,38px)}.world-tag{font-size:20px}#cq3d{width:min(210px,24dvh)!important;height:min(210px,24dvh)!important}\n.question-card{padding:18px 24px}@media (max-width:600px){#cq3d{width:110px!important;height:110px!important}.question-card{padding:12px 16px}.option-btn{padding:10px 14px}.option-btn .letter{width:38px;height:38px}.options{gap:10px}}.fun-fact{font-size:22px;color:#3b2f66;background:#fffffff0;border-radius:26px;padding:16px 22px;text-align:center}.fun-fact.show{position:fixed;z-index:30;left:50%;bottom:max(18px,env(safe-area-inset-bottom));margin:0 0 0 calc(min(920px,94vw)/-2);width:min(920px,94vw);box-shadow:0 18px 50px #000a;display:flex;align-items:center;justify-content:space-between;gap:18px;animation:stgPop .35s}.next-fact{flex:none;border:none;border-radius:999px;padding:14px 30px;font:700 24px Fredoka,sans-serif;background:linear-gradient(#ffe88a,#ffbe33);color:#5a2c00;box-shadow:0 6px 0 #b8740f}\n.complete-emoji{font-size:120px}.complete-card h2{font-size:46px}.complete-card p{font-size:24px;color:#e3e6ff}.score-big{font-size:64px}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

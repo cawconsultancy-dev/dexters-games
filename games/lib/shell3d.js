@@ -44,8 +44,8 @@
       emojiTex(e, size) { size = size || 128; return K.canvasTex(size, size, (g) => { g.font = (size * 0.8) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, size / 2, size * 0.55); }); },
       time: 0
     };
-    const hemi = new THREE.HemisphereLight(0xffffff, cfg.groundLight || 0x8a7a66, cfg.hemi === undefined ? 0.75 : cfg.hemi); scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xffffff, cfg.sun === undefined ? 0.95 : cfg.sun); sun.position.set(6, 14, 8); scene.add(sun); scene.add(sun.target);
+    const hemi = new THREE.HemisphereLight(0xffffff, cfg.groundLight || 0x8a7a66, (cfg.hemi === undefined ? 0.75 : cfg.hemi) * 0.8); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffffff, (cfg.sun === undefined ? 0.95 : cfg.sun) * 0.78); sun.position.set(6, 14, 8); scene.add(sun); scene.add(sun.target);
     if (cfg.shadows) { sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 }); sun.shadow.bias = -0.0008; }
     K.sunLight = sun; K.hemi = hemi;
     cfg.build(K);

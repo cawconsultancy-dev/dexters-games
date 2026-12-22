@@ -127,20 +127,23 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 
 const G={title:'Picture Sudoku',icon:'🍓',sub:'Fill the grid so every row and every column has each picture once. On the big grids, each coloured box needs one of each too!',hint:'Tap an empty square, then tap a picture.',unit:'puzzles',scoreIcon:'🍓'};
-const PICS=[['🍎','🍌','🍇','🍊'],['🐶','🐱','🐰','🐸'],['🚗','🚀','🚂','⛵'],['⭐','🌙','☀️','🪐'],['🦋','🐞','🐝','🐌']];
-const LV=[[3,2],[3,3],[3,4],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9],[4,10]],NL=LV.length;
+const PICS=[['🍎','🍌','🍇','🍊'],['🐶','🐱','🐰','🐸'],['🚗','🚀','🚂','⛵'],['⭐','🌙','☀️','🪐'],['🦋','🐞','🐝','🐌']],
+ PICS6=[['🐘','🦁','🐼','🐸','🦊','🐧'],['🍎','🍌','🍇','🍓','🥕','🍍'],['🚗','🚀','🚂','⛵','🚁','🚲'],['🔴','🟡','🟢','🔵','🟣','🟠']],BW=()=>n===6?3:2;
+const LV=[[3,2],[3,3],[3,4],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9],[4,10],[4,11],[4,12],[6,8],[6,12],[6,15],[6,18],[6,20],[6,22]],NL=LV.length;
 let n,grid,fixed,sol,sel,pics,cell,ox,oy,trayY,trayHit=[],bad=new Set(),pop={};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function gen(){const [N,blanks]=LV[lvl];n=N;pics=PICS[lvl%PICS.length].slice(0,n);let base;
+function gen(){const [N,blanks]=LV[lvl];n=N;pics=n===6?PICS6[lvl%PICS6.length]:PICS[lvl%PICS.length].slice(0,n);let base;
  if(n===3){const p=shuffle([0,1,2]);base=[0,1,2].map(r=>[0,1,2].map(c=>p[(r+c)%3]));shuffle(base);const cp=shuffle([0,1,2]);base=base.map(r=>cp.map(c=>r[c]));}
+ else if(n===6){const p=shuffle([0,1,2,3,4,5]);base=[0,1,2,3,4,5].map(r=>[0,1,2,3,4,5].map(c=>p[(3*(r%2)+(r>>1)+c)%6]));
+  const bands=shuffle([0,1,2]).flatMap(b=>shuffle([0,1]).map(r=>b*2+r));base=bands.map(r=>base[r]);const st=shuffle([0,1]).flatMap(b=>shuffle([0,1,2]).map(c=>b*3+c));base=base.map(r=>st.map(c=>r[c]));}
  else{base=[[0,1,2,3],[2,3,0,1],[1,0,3,2],[3,2,1,0]];const p=shuffle([0,1,2,3]);base=base.map(r=>r.map(v=>p[v]));
   const bands=shuffle([0,1]).flatMap(b=>shuffle([0,1]).map(r=>b*2+r));base=bands.map(r=>base[r]);const st=shuffle([0,1]).flatMap(b=>shuffle([0,1]).map(c=>b*2+c));base=base.map(r=>st.map(c=>r[c]));}
  sol=base;grid=base.map(r=>r.slice());fixed=base.map(r=>r.map(()=>true));const cells=shuffle([...Array(n*n).keys()]).slice(0,blanks);cells.forEach(k=>{grid[Math.floor(k/n)][k%n]=-1;fixed[Math.floor(k/n)][k%n]=false;});
  sel=cells.length?[Math.floor(cells[0]/n),cells[0]%n]:null;bad=new Set();pop={};layout();}
-function layout(){if(!grid)return;const top=W<560?130:96,trayH=110;cell=Math.floor(Math.min((W-30)/n,(H-top-trayH-40)/n,140));ox=(W-n*cell)/2;oy=top+Math.max(0,(H-top-trayH-30-n*cell)/2);trayY=Math.min(H-60,oy+n*cell+70);}
+function layout(){if(!grid)return;const top=W<560?130:96,trayH=110;cell=Math.floor(Math.min((W-30)/n,(H-top-trayH-40)/n,165));ox=(W-n*cell)/2;oy=top+Math.max(0,(H-top-trayH-30-n*cell)/2);trayY=Math.min(H-60,oy+n*cell+70);}
 function check(){bad=new Set();for(let r=0;r<n;r++)for(let c=0;c<n;c++){const v=grid[r][c];if(v<0)continue;
  for(let k=0;k<n;k++){if(k!==c&&grid[r][k]===v)bad.add(r+','+c);if(k!==r&&grid[k][c]===v)bad.add(r+','+c);}
- if(n===4){const br=r-r%2,bc=c-c%2;for(let i=br;i<br+2;i++)for(let j=bc;j<bc+2;j++)if((i!==r||j!==c)&&grid[i][j]===v)bad.add(r+','+c);}}
+ if(n>3){const w=BW(),br=r-r%2,bc=c-c%w;for(let i=br;i<br+2;i++)for(let j=bc;j<bc+w;j++)if((i!==r||j!==c)&&grid[i][j]===v)bad.add(r+','+c);}}
  if(!bad.size&&grid.every(r=>r.every(v=>v>=0)))levelWin(pick(['Super sudoku!','Every row is right!','Brilliant thinking!']),gen);}
 function place(v){if(!sel||solved)return;const [r,c]=sel;if(fixed[r][c])return;grid[r][c]=v;pop[r+','+c]=1;tone(500+v*90,0.08,'triangle',0.09);check();
  if(bad.has(r+','+c)){sfx.hit();say('Oops, that picture is already in this line.');}
@@ -151,14 +154,14 @@ G.down=(x,y)=>{for(const h of trayHit)if(Math.hypot(x-h.x,y-h.y)<h.r){place(h.v)
  if(sel&&sel[0]===r&&sel[1]===c&&grid[r][c]>=0){grid[r][c]=-1;check();sfx.whoosh();return;}sel=[r,c];sfx.tap();};
 G.update=dt=>{for(const k in pop){pop[k]-=dt*4;if(pop[k]<=0)delete pop[k];}};
 G.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bfe9ff');g.addColorStop(1,'#5aa9e6');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);if(!grid)return;
- const boxCol=['#fff3c4','#ffd9e8','#d6f5d6','#dbe8ff'];
+ const boxCol=['#fff3c4','#ffd9e8','#d6f5d6','#dbe8ff','#ffe3cc','#ece0ff'];
  ctx.fillStyle='#1d3a6a';rr(ox-8,oy-8,n*cell+16,n*cell+16,18);ctx.fill();
- for(let r=0;r<n;r++)for(let c=0;c<n;c++){const X=ox+c*cell,Y=oy+r*cell;ctx.fillStyle=n===4?boxCol[(r>>1)*2+(c>>1)]:'#fff8e6';rr(X+3,Y+3,cell-6,cell-6,12);ctx.fill();
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){const X=ox+c*cell,Y=oy+r*cell;ctx.fillStyle=n>3?boxCol[(r>>1)*2+Math.floor(c/BW())]:'#fff8e6';rr(X+3,Y+3,cell-6,cell-6,12);ctx.fill();
   if(sel&&sel[0]===r&&sel[1]===c){ctx.strokeStyle='#ff8c1a';ctx.lineWidth=6;rr(X+5,Y+5,cell-10,cell-10,10);ctx.stroke();}
   if(bad.has(r+','+c)&&!fixed[r][c]){ctx.fillStyle='rgba(229,36,59,0.35)';rr(X+3,Y+3,cell-6,cell-6,12);ctx.fill();ctx.strokeStyle='#e5243b';ctx.lineWidth=4;rr(X+7,Y+7,cell-14,cell-14,9);ctx.stroke();}
   const v=grid[r][c];if(v>=0){ctx.fillStyle='#000';emoji(pics[v],X+cell/2,Y+cell/2,cell*0.62*(1+(pop[r+','+c]||0)*0.25),0,fixed[r][c]?1:0.95);if(!fixed[r][c]){circ(X+cell-14,Y+14,5,'#2bb673');}}
   else{ctx.fillStyle='rgba(0,0,0,0.15)';text('?',X+cell/2,Y+cell/2,cell*0.35,'rgba(29,27,58,0.25)');}}
- if(n===4){ctx.strokeStyle='#1d3a6a';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(ox+2*cell,oy);ctx.lineTo(ox+2*cell,oy+4*cell);ctx.moveTo(ox,oy+2*cell);ctx.lineTo(ox+4*cell,oy+2*cell);ctx.stroke();}
+ if(n>3){ctx.strokeStyle='#1d3a6a';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(ox+BW()*cell,oy);ctx.lineTo(ox+BW()*cell,oy+n*cell);for(let k=2;k<n;k+=2){ctx.moveTo(ox,oy+k*cell);ctx.lineTo(ox+n*cell,oy+k*cell);}ctx.stroke();}
  trayHit=[];const r0=Math.min(44,W/(n*2.8));pics.forEach((p,i)=>{const x=W/2+(i-(n-1)/2)*r0*2.6;circ(x,trayY,r0,'#fff');ctx.strokeStyle='#1d3a6a';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#000';emoji(p,x,trayY,r0*1.25);trayHit.push({x,y:trayY,r:r0*1.2,v:i});});
  lvLabel();};
 /* ---------- shared puzzle helpers ---------- */
@@ -173,5 +176,8 @@ function hudRedo(fn){const b=$('redo');if(b)b.onclick=()=>{if(state==='play'&&!s
 
 boot();
 </script>
+<script>window.SPLUS={scene:'kitchen',tint:0.25,was:10};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

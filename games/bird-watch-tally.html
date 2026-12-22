@@ -19,7 +19,7 @@ h1{margin:6px 0 0;font-size:clamp(28px,7vw,44px);color:var(--gold);text-align:ce
 .pill{background:#ffffff22;border-radius:999px;padding:8px 12px;font-weight:700;font-size:17px}
 .home{background:#ff8c42;width:auto;padding:10px 14px;font-size:17px}
 .timers{display:flex;gap:8px;width:100%}
-.timers button{flex:1;font:inherit;font-weight:700;font-size:17px;border:none;border-radius:16px;padding:12px 4px;background:#ffffff22;color:#fff;cursor:pointer}
+.timers button{flex:1;font:inherit;font-weight:700;font-size:17px;border:none;border-radius:16px;padding:12px 4px;background:#dcebd6;color:var(--ink);cursor:pointer}
 .timers button.on{background:var(--gold);color:var(--ink)}
 .birds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%}
 .bird{background:#fffdf4;color:var(--ink);border:none;border-radius:20px;padding:8px 8px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 #0003;position:relative;touch-action:manipulation}
@@ -90,7 +90,7 @@ function birdSVG(b){
  h+='<circle cx="26" cy="30" r="2.6" fill="#111"/><circle cx="25.2" cy="29.2" r=".8" fill="#fff"/>';
  h+='<path d="M17 32 L8 34 L17 36Z" fill="'+(b.beak||'#3a3a3a')+'"/>';
  h+='<path d="M44 64 L42 72 M54 64 L56 72" stroke="#a57a3a" stroke-width="2.5" stroke-linecap="round"/>';
- if(b.q)h+='<text x="50" y="52" font-family="Arial" font-weight="800" font-size="20" text-anchor="middle" fill="#fff">?</text>';
+ if(b.q)h+='<text x="50" y="52" font-family="Fredoka,Arial" font-weight="800" font-size="20" text-anchor="middle" fill="#fff">?</text>';
  return h+'</g></svg>';}
 /* tally marks drawn in gates of five */
 function tallySVG(n,big){if(!n)return '<span style="opacity:.4;font-size:14px">none yet</span>';const gates=Math.floor(n/5),rest=n%5,gw=big?38:30,hgt=big?30:24;let w=gates*gw+rest*7+6,h='<svg width="'+Math.min(w,big?900:150)+'" height="'+hgt+'" viewBox="0 0 '+w+' '+hgt+'" preserveAspectRatio="xMinYMid meet">';
@@ -136,7 +136,7 @@ function plural(b){const n=b.name.toLowerCase();return /ch$/.test(n)?n+'es':n+'s
 function seen(){return BIRDS.filter(b=>(W.counts[b.id]||0)>0).map(b=>({b,n:W.counts[b.id]}));}
 /* bar chart with a numbered axis */
 function chartSVG(){const rows=seen(),max=Math.max(...rows.map(r=>r.n)),step=max<=10?1:max<=20?2:5,top=Math.ceil(max/step)*step,W0=640,H=330,L=44,B=80,T=16,cw=(W0-L-10)/rows.length;
- let h='<svg viewBox="0 0 '+W0+' '+H+'" font-family="Arial">';
+ let h='<svg viewBox="0 0 '+W0+' '+H+'" font-family="Fredoka,Arial">';
  for(let v=0;v<=top;v+=step){const y=H-B-(v/top)*(H-B-T);h+='<line x1="'+L+'" y1="'+y+'" x2="'+(W0-6)+'" y2="'+y+'" stroke="#ddd"/><text x="'+(L-6)+'" y="'+y+'" font-size="13" text-anchor="end" dominant-baseline="central" fill="#333">'+v+'</text>';}
  const cols=['#e8662a','#2f7fd1','#2bb24c','#c2447a','#e9a52c','#6b4fbf','#17707e','#d0271d','#8a6a4a','#3a86ff','#ff5d8f','#1f9e8f','#7a5ae0','#c98b3a'];
  rows.forEach((r,i)=>{const x=L+i*cw+cw*0.15,bw=cw*0.7,bh=(r.n/top)*(H-B-T),y=H-B-bh;
@@ -169,5 +169,7 @@ function share(){const rows=seen(),txt="Dexter's bird watch, "+W.date+(W.mins?' 
  try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied. Paste it into a message to Dad.';},()=>{m.textContent=txt;});}catch(e){m.textContent=txt;}}
 menuScreen();
 </script>
+<script>window.STAGE={scene:'meadow',buddy:false,streak:false,css:'\nbody.stg h1{text-shadow:0 3px 0 #0b5a8a80,0 8px 22px #0b5a8a80}.panel{border-radius:32px;box-shadow:0 16px 36px #0004,inset 0 -7px 0 #0000000d;padding:20px 24px}.panel h2{font-weight:600;font-size:26px}\n.timers{gap:12px;flex-wrap:wrap}.timers button{border-radius:22px;font-weight:600;font-size:21px;padding:16px 8px;box-shadow:0 5px 0 #a9c8a0}.timers button.on{background:linear-gradient(#ffe88a,#ffbe33);box-shadow:0 5px 0 #b8740f}\n.birds{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}.bird{border-radius:28px;font-weight:600;background:linear-gradient(#fff,#eaf7e2);box-shadow:0 7px 0 #2f7a3a80,0 14px 24px #0003;padding:10px 8px 12px}.bird svg:first-of-type{width:clamp(80px,11vw,118px);height:auto}.bird b{font-weight:600;font-size:18px}.bird .n{font-size:30px;font-weight:700}.bird .tally svg{width:auto!important;height:auto!important;max-height:28px}.minus{width:40px;height:40px;font-size:26px;display:grid;place-items:center}\n.clock{font-size:28px!important}.q{font-size:clamp(24px,3.6vw,34px);font-weight:700;text-shadow:0 2px 6px #0007}body.stg .answers .btn{background:linear-gradient(#fff,#eaf7e2);color:#1d2a1a;text-shadow:none;font-size:23px}body.stg .answers .btn.right{background:#5fd67e}body.stg .answers .btn.wrong{background:#ff9b9b}\nbody.stg #app:has(.birds){max-width:1120px}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ GAMES = {
     'animal-number-run': dict(name='Animal Number Run', draw='drawPlanet', obstacle='comet', obsDraw='drawComet', obsK=0.62, tags=True,
         theme=dict(LAND, track='#c9a46a', edge='#ffffff', ground='#5cb85c', scenery='trees')),
     'country-number-run': dict(name='Country Number Run', draw='drawPlanet', obstacle='comet', obsDraw='drawComet', obsK=0.62, tags=True,
-        theme=dict(LAND, track='#bfb49c', edge='#ffd400', ground='#5cb85c', scenery='trees')),
+        theme=dict(LAND, track='#c98d55', edge='#8a5426', ground='#2aa5dd', scenery='coast', coast=True)),
     'uk-town-run': dict(name='UK Town Run', draw='drawPlanet', obstacle='comet', obsDraw='drawComet', obsK=0.62, tags=True,
         theme=dict(LAND, track='#5a5f68', edge='#ffffff', ground='#6cbf5f', scenery='mixed')),
 }

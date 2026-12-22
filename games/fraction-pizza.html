@@ -70,16 +70,27 @@ function foodSVG(food,cuts,opt){opt=opt||{};const S=200,c=100,R=88;let h='<svg v
  (opt.uneven?[opt.uneven]:cuts).forEach(cut=>{h+=cutLine(food,cut);});
  if(opt.guide)h+=opt.guide;
  return h+'</svg>';}
-function base(f){return {pizza:'#f4b942',pie:'#d9963a',cake:'#f7c6d9',sandwich:'#f3e2b3'}[f.k];}
-function edge(f){if(f.k==='pizza')return '<circle cx="100" cy="100" r="88" fill="none" stroke="#c9822b" stroke-width="10"/>';if(f.k==='pie')return '<circle cx="100" cy="100" r="88" fill="none" stroke="#a8641f" stroke-width="9" stroke-dasharray="6 5"/>';
- if(f.k==='cake')return '<rect x="14" y="14" width="172" height="172" rx="14" fill="none" stroke="#c2447a" stroke-width="8"/>';return '<rect x="14" y="14" width="172" height="172" rx="14" fill="none" stroke="#b38a4a" stroke-width="9"/>';}
+function base(f){return {pizza:'#ffc94d',pie:'#eba84a',cake:'#ffd3e4',sandwich:'#fff0c9'}[f.k];}
+function edge(f){const gl='<path d="M34 62Q58 26 104 22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>';
+ if(f.k==='pizza')return '<circle cx="100" cy="100" r="87" fill="none" stroke="#b86a24" stroke-width="15"/><circle cx="100" cy="100" r="88" fill="none" stroke="#e39a45" stroke-width="10"/><circle cx="100" cy="100" r="80" fill="none" stroke="#d9402f" stroke-width="3" opacity=".7"/>'+gl;
+ if(f.k==='pie')return '<circle cx="100" cy="100" r="87" fill="none" stroke="#9c5a1c" stroke-width="15"/><circle cx="100" cy="100" r="88" fill="none" stroke="#dd9440" stroke-width="12" stroke-dasharray="15 8" stroke-linecap="round"/>'+gl;
+ if(f.k==='cake')return '<rect x="16" y="16" width="168" height="168" rx="16" fill="none" stroke="#e0508f" stroke-width="10"/><rect x="16" y="16" width="168" height="168" rx="16" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray=".1 15" stroke-linecap="round"/>';
+ return '<rect x="16" y="16" width="168" height="168" rx="16" fill="none" stroke="#9c6430" stroke-width="13"/><rect x="16" y="16" width="168" height="168" rx="16" fill="none" stroke="#cf9450" stroke-width="7"/>';}
 /* toppings are laid out the same way in every piece so pieces look fair */
-function topping(f,p){let h='';const cx=p.x+p.w/2,cy=p.y+p.h/2;
- if(f.k==='pizza'){[[-.22,-.2],[.2,.15],[-.12,.25],[.22,-.22]].forEach(([dx,dy])=>{h+='<circle cx="'+(cx+dx*p.w)+'" cy="'+(cy+dy*p.h)+'" r="7" fill="#c0392b"/>';});}
- else if(f.k==='cake'){[[-.2,-.2],[.2,.2],[.2,-.2],[-.2,.2]].forEach(([dx,dy])=>{h+='<circle cx="'+(cx+dx*p.w)+'" cy="'+(cy+dy*p.h)+'" r="5" fill="#e74c3c"/>';});}
- else if(f.k==='pie'){h+='<path d="M'+(cx-14)+' '+(cy)+' q14 -10 28 0" stroke="#a8641f" stroke-width="4" fill="none"/>';}
- else{h+='<rect x="'+(cx-10)+'" y="'+(cy-3)+'" width="20" height="6" rx="3" fill="#7bc96f"/>';}
+function topping(f,p){let h='';const cx=p.x+p.w/2,cy=p.y+p.h/2,at=(dx,dy)=>[cx+dx*p.w,cy+dy*p.h];
+ if(f.k==='pizza'){[[-.22,-.2],[.2,.15],[-.12,.25],[.22,-.22]].forEach(([dx,dy])=>{const [x,y]=at(dx,dy);h+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#a82318"/><circle cx="'+x+'" cy="'+y+'" r="8.4" fill="#e0483a"/><circle cx="'+(x-2.5)+'" cy="'+(y-3)+'" r="2.2" fill="#ff9a86"/>';});[[0,-.05],[.05,.32]].forEach(([dx,dy])=>{const [x,y]=at(dx,dy);h+='<path d="M'+(x-7)+' '+y+'q7 -9 14 0q-7 9 -14 0z" fill="#3f9e4a"/>';});}
+ else if(f.k==='cake'){[[-.2,-.2],[.2,.2],[.2,-.2],[-.2,.2]].forEach(([dx,dy])=>{const [x,y]=at(dx,dy);h+='<circle cx="'+x+'" cy="'+(y+2)+'" r="10" fill="#fff"/><path d="M'+(x-7)+' '+(y-3)+'q7 -7 14 0q-1 12 -7 14q-6 -2 -7 -14z" fill="#e8344e"/><path d="M'+(x-4)+' '+(y-6)+'l4 3l4 -3" stroke="#3f9e4a" stroke-width="3" fill="none"/>';});}
+ else if(f.k==='pie'){[[-.18,-.18],[.18,.18],[.18,-.18],[-.18,.18]].forEach(([dx,dy])=>{const [x,y]=at(dx,dy);h+='<path d="M'+(x-9)+' '+y+'q9 -11 18 0q-9 11 -18 0z" fill="#c9782a"/>';});}
+ else{[[-.2,-.16],[.2,.16]].forEach(([dx,dy])=>{const [x,y]=at(dx,dy);h+='<path d="M'+(x-15)+' '+y+'q5 -9 10 0t10 0t10 0" fill="none" stroke="#5cb85c" stroke-width="7" stroke-linecap="round"/>';});[[.2,-.18],[-.2,.18]].forEach(([dx,dy])=>{const [x,y]=at(dx,dy);h+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#e0483a"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#ff8a78"/>';});}
  return h;}
+/* a round pizza in equal slices with some of them on the plate, for "What fraction?" */
+function wedgeSVG(n,k){let h='<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#fff"/><circle cx="100" cy="100" r="86" fill="none" stroke="#dfe3ee" stroke-width="4"/>';
+ for(let i=0;i<n;i++){const a0=-Math.PI/2+i/n*Math.PI*2,a1=-Math.PI/2+(i+1)/n*Math.PI*2,am=(a0+a1)/2,on=i<k,P=(a,r)=>(100+Math.cos(a)*r).toFixed(1)+' '+(100+Math.sin(a)*r).toFixed(1);
+  const d='M100 100L'+P(a0,90)+'A90 90 0 '+(1/n>.5?1:0)+' 1 '+P(a1,90)+'Z';
+  if(!on){h+='<path d="'+d+'" fill="none" stroke="#c3cadd" stroke-width="2.5" stroke-dasharray="6 5"/>';continue;}
+  h+='<path d="'+d+'" fill="#ffc94d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M'+P(a0+.05,84)+'A84 84 0 '+(1/n>.5?1:0)+' 1 '+P(a1-.05,84)+'" fill="none" stroke="#d98a38" stroke-width="12"/>';
+  [[am,62],[am,34]].slice(0,n>6?1:2).forEach(([a,r])=>{const x=100+Math.cos(a)*r,y=100+Math.sin(a)*r;h+='<circle cx="'+x+'" cy="'+y+'" r="8.5" fill="#d93a2c"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="2.4" fill="#ff9a86"/>';});}
+ return h+'</svg>';}
 function pieceList(cuts){const v=cuts.includes('v'),hz=cuts.includes('h'),xs=v?[[0,100],[100,100]]:[[0,200]],ys=hz?[[0,100],[100,100]]:[[0,200]],out=[];
  ys.forEach(([y,h])=>xs.forEach(([x,w])=>out.push({x,y,w,h})));return out;}
 function cutLine(f,cut){const a=f.round?12:14,b=200-a;
@@ -91,10 +102,11 @@ function cutLine(f,cut){const a=f.round?12:14,b=200-a;
 
 let G=null;const ROUND=8;
 function menuScreen(){try{speechSynthesis.cancel();}catch(e){}
- app.innerHTML='<h1>🍕 Fraction Pizza</h1><p class="sub">Halves, quarters and three-quarters</p><div class="modes">'+
+ app.innerHTML='<h1>🍕 Fraction Pizza</h1><p class="sub">Halves, quarters, thirds, eighths and more</p><div class="modes">'+
  '<button class="btn mode" data-m="cut"><span class="em">🔪</span><span>Cut it<small>Swipe across the food to cut it into halves or quarters</small></span></button>'+
  '<button class="btn mode" data-m="serve" style="background:#2bb24c"><span class="em">🍽️</span><span>Serve it<small>Put a half, a quarter or three-quarters on the plate</small></span></button>'+
- '<button class="btn mode" data-m="fair" style="background:#e0567a"><span class="em">⚖️</span><span>Is it fair?<small>Are the pieces the same size? Halves must be equal</small></span></button></div>';
+ '<button class="btn mode" data-m="fair" style="background:#e0567a"><span class="em">⚖️</span><span>Is it fair?<small>Are the pieces the same size? Halves must be equal</small></span></button>'+
+ '<button class="btn mode" data-m="name" style="background:#8a5ae0"><span class="em">🔢</span><span>What fraction?<small>Thirds, fifths, sixths and eighths too</small></span></button></div>';
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audioInit();start(b.dataset.m);});}
 function start(mode){G={mode,i:0,score:0};next();}
 function next(){if(G.i>=ROUND)return done();G.tries=0;G.busy=false;G.food=pick(FOODS);G.cuts=[];G.served=[];
@@ -102,7 +114,12 @@ function next(){if(G.i>=ROUND)return done();G.tries=0;G.busy=false;G.food=pick(F
  if(G.mode==='serve'){G.cutsDone=pick([2,4]);G.cuts=G.cutsDone===2?[pick(['v','h'])]:['v','h'];
   G.ask=G.cutsDone===2?{n:1,d:2,w:'a half'}:pick([{n:1,d:4,w:'a quarter'},{n:2,d:4,w:'a half'},{n:3,d:4,w:'three-quarters'},{n:4,d:4,w:'the whole '+G.food.name}]);}
  if(G.mode==='fair'){G.fair=Math.random()<0.5;const t=pick(['v','h']);G.uneven=G.fair?null:{t,at:pick([62,72,128,138])};G.fairCut=t;}
+ if(G.mode==='name'){const n=pick(G.i<3?[2,3,4]:[3,4,5,6,8]),k=n===2?1:1+Math.floor(Math.random()*(n-1));G.fr=[k,n];const o=[[k,n]],same=(a,b)=>a[0]*b[1]===b[0]*a[1];
+  /* the tempting wrong ones: the empty part, the parts swapped for each other, one slice out */
+  for(const c of [[n-k,n],[k,n-k],[k+1,n],[k,n+1],[k-1,n],[1,n],[2,n],[k,n+2],[1,n+1]]){if(o.length>=4)break;if(c[0]>0&&c[1]>1&&c[0]<c[1]&&!o.some(q=>same(q,c)))o.push(c);}G.opts=o.sort(()=>Math.random()-.5);}
  draw(true);}
+const FNAME={2:'half',3:'third',4:'quarter',5:'fifth',6:'sixth',7:'seventh',8:'eighth',9:'ninth',10:'tenth'},NW=['','one','two','three','four','five','six','seven'];
+function frWords([k,n]){return NW[k]+' '+(n===2?'half':FNAME[n]+(k>1?'s':''));}
 function header(){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">'+(G.i+1)+' of '+ROUND+'</span><span class="pill">⭐ '+G.score+'</span></div>';}
 function draw(first){const f=G.food;
  if(G.mode==='cut'){const fr=FR[G.want];
@@ -122,6 +139,9 @@ function draw(first){const f=G.food;
   '<div class="row"><button class="btn yes" data-a="1">👍 Yes, halves</button><button class="btn no" data-a="0">👎 No, not fair</button></div><div class="msg" id="msg"></div>';
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{audioInit();checkFair(b.dataset.a==='1');});
   if(first)say('Is this '+f.name+' cut into halves?');}
+ if(G.mode==='name'){app.innerHTML=header()+'<div class="q">What fraction of the pizza is on the plate?<small>Bottom number: how many equal slices make a whole. Top number: how many you can see</small></div><div class="board">'+wedgeSVG(G.fr[1],G.fr[0])+'</div><div class="frs">'+G.opts.map((o,i)=>'<button class="btn fr" data-i="'+i+'"><i>'+o[0]+'</i><i>'+o[1]+'</i></button>').join('')+'</div><div class="msg" id="msg"></div>';
+  app.querySelectorAll('.fr').forEach(b=>b.onclick=()=>{audioInit();if(G.busy)return;const o=G.opts[+b.dataset.i];if(o[0]===G.fr[0]&&o[1]===G.fr[1]){b.classList.add('ok');const w=frWords(G.fr);win('Yes! '+w[0].toUpperCase()+w.slice(1)+'!');}else{b.classList.add('nope');miss('That says '+frWords(o)+'. There are '+G.fr[1]+' equal slices in a whole one. How many can you see?');}});
+  if(first)say('What fraction of the pizza is on the plate?');}
  document.getElementById('home').onclick=menuScreen;}
 /* the plate shows the served pieces in their places so he can see the fraction */
 function plateSVG(){const f=G.food,pieces=pieceList(G.cuts);let h='<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#fff"/><circle cx="100" cy="100" r="80" fill="none" stroke="#ddd" stroke-width="3"/>';
@@ -161,5 +181,7 @@ function done(){const best=getBest(G.mode);setBest(G.mode,G.score);const max=ROU
  document.getElementById('again').onclick=()=>start(G.mode);document.getElementById('home').onclick=menuScreen;}
 menuScreen();
 </script>
+<script>window.STAGE={scene:'kitchen',css:'\n.q{font-weight:700;font-size:clamp(24px,3.8vw,38px);text-shadow:0 3px 8px #0008}.q small{font-size:19px;font-weight:500;opacity:1}\n.board{width:min(92vw,calc(100dvh - 330px),560px);min-width:240px;filter:drop-shadow(0 20px 26px #0006)}.slice.out{opacity:.16}.slice{transition:opacity .2s}\n.plate{filter:drop-shadow(0 12px 16px #0005)}.yes{background:#2bb24c}.no{background:#d93a2c}\n.frs{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%}body.stg .fr{width:clamp(84px,12vw,128px);padding:10px 0;background:linear-gradient(#fff,#ffe9c9);color:#5a2412;text-shadow:none;display:grid;justify-items:center;font-size:clamp(34px,5vw,54px);line-height:1.02}.fr i{font-style:normal;font-weight:700}.fr i:first-of-type{border-bottom:6px solid #e0508f;padding:0 16px 3px}body.stg .fr.ok{background:linear-gradient(#a7f0b8,#3fc463)}body.stg .fr.nope{background:linear-gradient(#ffd6d6,#ff8a8a)}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.board){display:grid;max-width:1080px;grid-template-columns:auto minmax(300px,1fr);column-gap:40px;align-content:center}#app:has(.board) .top{grid-column:1/-1}#app:has(.board) .board{grid-column:1;grid-row:2/7;width:min(52vw,calc(100dvh - 150px),600px)}#app:has(.board)>:not(.top):not(.board){grid-column:2}#app:has(.board) .row{flex-direction:column}#app:has(.board) .frs{display:grid;grid-template-columns:1fr 1fr;max-width:320px;justify-self:center}body.stg .fr{width:100%}#app:has(.board) .plate{width:210px}}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

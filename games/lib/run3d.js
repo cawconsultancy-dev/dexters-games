@@ -32,10 +32,11 @@
     const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(4, 10, 6); scene.add(sun);
 
     /* sky */
-    const skyC = document.createElement('canvas'); skyC.width = 4; skyC.height = 512;
+    const skyC = document.createElement('canvas'); skyC.width = 1024; skyC.height = 512;
     (function () {
       const g = skyC.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
-      gr.addColorStop(0, T.sky[0]); gr.addColorStop(1, T.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+      gr.addColorStop(0, T.sky[0]); gr.addColorStop(1, T.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+      if (T.stars) for (const [x, y, r, q] of [[160, 150, 330, '255,90,190'], [860, 230, 380, '70,130,255'], [560, 420, 300, '150,80,255'], [700, 40, 240, '40,210,220']]) { const n = g.createRadialGradient(x, y, 0, x, y, r); n.addColorStop(0, 'rgba(' + q + ',.42)'); n.addColorStop(1, 'rgba(' + q + ',0)'); g.fillStyle = n; g.fillRect(0, 0, 1024, 512); }
     })();
     scene.background = srgb(new THREE.CanvasTexture(skyC));
     if (T.stars) {
@@ -46,6 +47,23 @@
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.9, fog: false, transparent: true, opacity: 0.85 })));
+    }
+
+    /* far away: big planets in space, or hills, clouds and a sun on land */
+    const drift = [];
+    if (T.stars) {
+      const band = (a, b) => { const c = document.createElement('canvas'); c.width = 8; c.height = 128; const g = c.getContext('2d'); for (let y = 0; y < 128; y += 8) { g.fillStyle = Math.sin(y * 0.21) + Math.sin(y * 0.09) > 0 ? a : b; g.fillRect(0, y, 8, 8); } return srgb(new THREE.CanvasTexture(c)); };
+      for (const [x, y, z, r, a, b, ring] of [[-46, 20, -100, 11, '#ff9a5a', '#c65a2a', 1], [52, 27, -120, 9, '#6ad0ff', '#2f7fd0', 0], [30, 9, -90, 3.4, '#ff8ac0', '#c74f8c', 0], [-22, 33, -130, 4, '#d2c6ff', '#8f80d0', 0]]) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), new THREE.MeshLambertMaterial({ map: band(a, b), fog: false })); p.position.set(x, y, z); p.rotation.z = 0.35; scene.add(p); drift.push(p);
+        if (ring) { const q = new THREE.Mesh(new THREE.RingGeometry(r * 1.35, r * 2, 64), new THREE.MeshBasicMaterial({ color: 0xffd9a0, side: THREE.DoubleSide, transparent: true, opacity: 0.75, fog: false })); q.rotation.x = 1.25; p.add(q); }
+      }
+    } else {
+      const hill = (x, z, w, h, c) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14), new THREE.MeshLambertMaterial({ color: c, fog: false })); m.scale.set(w, h, 14); m.position.set(x, -1.5, z); scene.add(m); };
+      const H1 = T.coast ? [0xf0d79a, 0x5fb457, 0x4fa04b] : [0x8fd08a, 0x74bf74, 0x5fae63];
+      hill(-55, -96, 40, 12, H1[1]); hill(48, -100, 46, 15, H1[2]); hill(-8, -118, 60, 10, H1[1]); hill(-90, -90, 34, 17, H1[2]); hill(92, -92, 34, 11, H1[1]);
+      const sunB = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe27a, fog: false })); sunB.position.set(44, 42, -130); scene.add(sunB);
+      const cm = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xbfd8ee, emissiveIntensity: 0.45, fog: false });
+      for (let i = 0; i < 7; i++) { const c = new THREE.Group(); for (const [x, y, r] of [[-3, 0, 2.2], [0, 0.8, 3], [3.2, 0, 2.4], [0.8, -0.7, 2.4]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), cm); m.position.set(x, y, 0); m.scale.y = 0.72; c.add(m); } c.position.set(-70 + i * 23, 24 + (i * 7) % 13, -105 - (i * 11) % 20); c.scale.setScalar(0.7 + (i % 3) * 0.25); c.userData.vx = 0.35 + (i % 3) * 0.15; scene.add(c); drift.push(c); }
     }
 
     /* track with lane lines that scroll */
@@ -94,11 +112,19 @@
       const g = new THREE.Group();
       if (kind === 'trees') {
         const t = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 1.2, 7), new THREE.MeshLambertMaterial({ color: 0x8a5a2b })); t.position.y = 0.6; g.add(t);
-        const c = new THREE.Mesh(new THREE.ConeGeometry(rnd(0.9, 1.3), rnd(2, 3), 8), new THREE.MeshLambertMaterial({ color: [0x2e8b3a, 0x3fa34d, 0x1f7a33][Math.floor(Math.random() * 3)] })); c.position.y = 2.3; g.add(c);
+        const gm = new THREE.MeshLambertMaterial({ color: [0x2e8b3a, 0x3fa34d, 0x57a63a, 0xd08a2b][Math.floor(Math.random() * 4)] });
+        if (Math.random() < 0.5) for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.25 - i * 0.28, 1.35, 10), gm); c.position.y = 1.6 + i * 0.75; g.add(c); }
+        else for (const [x, y, r] of [[0, 2.2, 1.05], [-0.7, 1.8, 0.7], [0.7, 1.85, 0.75], [0.1, 2.9, 0.7]]) { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), gm); c.position.set(x, y, 0); g.add(c); }
+        for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.17, 7, 5), new THREE.MeshLambertMaterial({ color: [0xff8fb3, 0xffffff, 0xffd43b, 0xc79bff][i] })); f.position.set(rnd(-1.8, 1.8), 0.2, rnd(-1.8, 1.8)); g.add(f); }
       } else if (kind === 'houses') {
         const w = rnd(1.4, 2.2), h = rnd(1.2, 2.4);
         const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshLambertMaterial({ color: [0xf2e3c6, 0xd9a07a, 0xc7d6e8, 0xf4c2c2, 0xe8e8e8][Math.floor(Math.random() * 5)] })); b.position.y = h / 2; g.add(b);
         const r = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 1, 4), new THREE.MeshLambertMaterial({ color: [0xb5402a, 0x6b4a3a, 0x50606e][Math.floor(Math.random() * 3)] })); r.position.y = h + 0.5; r.rotation.y = Math.PI / 4; g.add(r);
+      } else if (kind === 'coast') {
+        const r = rnd(1.4, 2.4), sand = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 10), new THREE.MeshLambertMaterial({ color: 0xf6dfa0 })); sand.scale.y = 0.28; g.add(sand);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(r * 0.72, 16, 10), new THREE.MeshLambertMaterial({ color: 0x6cc957 })); top.scale.y = 0.45; top.position.y = r * 0.12; g.add(top);
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 2.2, 7), new THREE.MeshLambertMaterial({ color: 0x9a6a3a })); t.position.y = 1.4; t.rotation.z = 0.12; g.add(t);
+        const lm = new THREE.MeshLambertMaterial({ color: 0x2f9e44, side: THREE.DoubleSide }); for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.62, 8, 5), lm); l.scale.set(1.25, 0.12, 0.32); const a = i * Math.PI / 3; l.position.set(Math.cos(a) * 0.62 - 0.13, 2.4, -Math.sin(a) * 0.62); l.rotation.set(0, a, -0.4, 'YXZ'); g.add(l); }
       } else {
         const col = [0x8a7bb8, 0x6f6a8e, 0x9b8a7a, 0x5e7fa8, 0xb07acc][Math.floor(Math.random() * 5)];
         const m = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(0.5, 1.4), 0), new THREE.MeshLambertMaterial({ color: col, flatShading: true }));
@@ -209,6 +235,7 @@
         g.position.z += dW; if (g.position.z > 22) g.position.z -= 34 * 4.4;
         if (g.userData.float) { g.children[0].rotation.x += 0.01 * g.children[0].userData.spin; g.children[0].rotation.y += 0.013; }
       });
+      for (const d of drift) { if (d.userData.vx) { d.position.x += d.userData.vx / 60; if (d.position.x > 100) d.position.x = -100; } else d.rotation.y += 0.0015; }
       const playing = state !== 'title';
       // objects
       live.forEach(e => e.seen = false); spikes.forEach(g => g.userData.seen = false);
@@ -261,6 +288,7 @@
         else if (p.kind === 'ball') { const t = ballTex(p.v, false), size = TEX / TR * p.r * k; cx.drawImage(t.c, sx - size / 2, sy - size * TCY / TEX, size, size); }
       }
       cx.globalAlpha = 1;
+      if (window.RPlus) RPlus.drawFx((x, y) => { const q = project(X(x), radius(player.v) * s + (playerY - y) * s * 0.6, 0); return [q[0], q[1], 1]; });
     };
   }
   window.Run3D = { install, ZK };

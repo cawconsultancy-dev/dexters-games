@@ -146,15 +146,15 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 
 const G={title:'Robot Code',icon:'🤖',sub:'Plan the robot\'s path with arrows, then press Go and watch it follow your code!',hint:'Tap arrows to make a plan. Press Go to run it.',unit:'puzzles',scoreIcon:'🔋'};
-const MAPS=[["R.G"],["R...G"],["R..","...","..G"],["R#G","..."],["..G",".#.","R.."],["R..#","##.#","G..."],["R.#..","#...#","..#.G"],["R....","####.","G...."],["...#G",".#...","R#.#."],["R.#...",".##.#.","...#.G",".#...."]],NL=MAPS.length;
+const MAPS=[["R.G"],["R...G"],["R..","...","..G"],["R#G","..."],["..G",".#.","R.."],["R..#","##.#","G..."],["R.#..","#...#","..#.G"],["R....","####.","G...."],["...#G",".#...","R#.#."],["R.#...",".##.#.","...#.G",".#...."],[".....",".#.R.",".#.#.","G###."],["##.#..","...##.",".#..G.",".R#..."],[".#..G.",".###..","#R.##.","......"],[".#.#..","G.#...","#.#...","....#R",".##..."],["...##.",".#....","..##R.",".G#..#",".##..."],["#.R##G.",".#..##.",".....#.",".......","....#.#"],["#..#.##","......#","...#..#","...#...","R..##.G"],["...G##.","#..#.R.","...#..#","..###..","......#"],["##.....G","R#...#.#","..#.....","..#.....","#....#.#"],["#....###",".#.#.##.","...#....",".#.##...","R..##..G"]],NL=MAPS.length;
 const DIR={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},ARW={U:'⬆️',D:'⬇️',L:'⬅️',R:'➡️'};
 let map,cols,rows,home,goal,rob,prog,maxP,running=false,step=-1,stepT=0,bad=-1,cell,ox,oy,bump=0,face=1,shortest;
 function bfs(){const k=(x,y)=>x+','+y,seen={[k(...home)]:0},q=[home];while(q.length){const [x,y]=q.shift();if(x===goal[0]&&y===goal[1])return seen[k(x,y)];for(const d of Object.values(DIR)){const nx=x+d[0],ny=y+d[1];if(free(nx,ny)&&seen[k(nx,ny)]===undefined){seen[k(nx,ny)]=seen[k(x,y)]+1;q.push([nx,ny]);}}}return 99;}
 function free(x,y){return x>=0&&y>=0&&x<cols&&y<rows&&map[y][x]!=='#';}
 function gen(){map=MAPS[lvl];rows=map.length;cols=map[0].length;map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='R')home=[x,y];if(c==='G')goal=[x,y];}));
- shortest=bfs();maxP=Math.min(14,shortest+3);prog=[];resetRob();layout();renderProg();}
+ shortest=bfs();maxP=shortest+3;prog=[];resetRob();renderProg();layout();}
 function resetRob(){rob={x:home[0],y:home[1],px:home[0],py:home[1]};running=false;step=-1;bump=0;}
-function layout(){if(!map)return;const pan=$('panel'),ph=pan&&!pan.hidden?pan.getBoundingClientRect().height:160,top=W<560?120:90;cell=Math.floor(Math.min((W-30)/cols,(H-top-ph-40)/rows,130));ox=(W-cols*cell)/2;oy=top+Math.max(0,(H-top-ph-30-rows*cell)/2);}
+function layout(){if(!map)return;const pan=$('panel'),ph=pan&&!pan.hidden?pan.getBoundingClientRect().height:160,top=W<560?120:128;cell=Math.floor(Math.min((W-30)/cols,(H-top-ph-60)/rows,165));ox=(W-cols*cell)/2;oy=top+Math.max(0,(H-top-ph-30-rows*cell)/2);}
 function renderProg(){let h='';for(let i=0;i<maxP;i++){const c=prog[i];h+='<div class="slot'+(c?' f':'')+(i===step&&running?' now':'')+(i===bad?' bad':'')+'">'+(c?ARW[c]:'')+'</div>';}$('prog').innerHTML=h;
  document.querySelectorAll('.k[data-c]').forEach(b=>b.disabled=running||prog.length>=maxP);$('del').disabled=running||!prog.length;$('go').disabled=running||!prog.length;}
 function run(){if(running||!prog.length||solved)return;resetRob();bad=-1;running=true;step=0;stepT=0.35;renderProg();sfx.tap();}
@@ -197,5 +197,8 @@ function hudRedo(fn){const b=$('redo');if(b)b.onclick=()=>{if(state==='play'&&!s
 
 boot();
 </script>
+<script>window.SPLUS={scene:'space',tint:0.2,was:10,rate:s=>s===0&&prog.length<=shortest?3:s<=2?2:1};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

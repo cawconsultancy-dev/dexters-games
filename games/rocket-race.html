@@ -78,7 +78,7 @@ function $(id){return document.getElementById(id);}
 function confetti(set){const b=document.createElement('div');b.className='burst';const em=set||['⭐','🎉','✨','🌟','🎈'];for(let i=0;i<34;i++){const s=document.createElement('span');s.textContent=rand(em);s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*0.8+'s';b.appendChild(s);}document.body.appendChild(b);setTimeout(()=>b.remove(),3600);}
 function praise(){return rand(['Brilliant!','Well done!','Amazing!','Super!','Fantastic!','You did it!','Great job!']);}
 let onHome=null;
-function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">⌂ Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
+function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
 function wireHome(){const h=$('home');if(h)h.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}if(onHome)onHome();showMenu();};}
 function menuScreen(cfg){GEN++;app.innerHTML='<div class="hero">'+cfg.hero+'</div><h1>'+cfg.title+'</h1><p class="sub">'+cfg.sub+'</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
  const m=$('modes');cfg.modes.forEach(md=>{const b=document.createElement('button');b.className='btn mode';b.style.background=md.col||'#3a86ff';b.innerHTML='<span class="em">'+md.em+'</span><span>'+md.name+'<small>'+md.desc+(cfg.best?cfg.best(md):'')+'</small></span>';b.onclick=()=>{audioInit();cfg.start(md);};m.appendChild(b);});
@@ -91,14 +91,20 @@ voiceOn=store.get('voice',true);
 const MODES=[
  {id:'20',em:'🚀',name:'Race to 20',desc:'A short race',n:20,max:4,col:'#2bb24c'},
  {id:'50',em:'🌍',name:'Race to 50',desc:'Zoom across the galaxy',n:50,max:6,col:'#3a86ff'},
- {id:'100',em:'🌌',name:'Race to 100',desc:'The big space race',n:100,max:10,col:'#9b5de5'}];
+ {id:'100',em:'🌌',name:'Race to 100',desc:'The big space race, with black holes',n:100,max:10,col:'#9b5de5'},
+ {id:'back',em:'🔥',name:'Countdown from 30',desc:'Count backwards to blast off!',n:30,max:6,back:true,col:'#ff5a3a'}];
+/* the number written on a square: counting up, or counting back in Countdown */
+function lab(i){return G.m.back?G.m.n-i:i;}
+function labFrom(i){return i?lab(i):(G.m.back?G.m.n:'the start');}
 let G=null;
 function showMenu(){G=null;menuScreen({hero:'🚀🛸',title:'Rocket Race',sub:'Spin, count on and beat the alien to the finish!',modes:MODES,start,best:m=>{const w=store.get('wins_'+m.id,0);return w?' · wins '+w:'';}});}
 function start(m){GEN++;const stars=new Set();while(stars.size<Math.floor(m.n/9)){const s=rint(3,m.n-3);stars.add(s);}
- G={m,me:0,al:0,turn:'me',stars,busy:false,waiting:null};draw();say('Spin the wheel to start. First to '+m.n+' wins!');}
-function draw(){const m=G.m;let h=topBar('🚀 '+(G.me||'Start'),'🛸 '+(G.al||'Start'))+'<div class="board" id="board">';
- for(let i=1;i<=m.n;i++){const row=Math.floor((i-1)/10);let c='sq';if(row%2)c+=' alt';if(G.stars.has(i))c+=' star';if(i===m.n)c+=' goal';
-  h+='<div class="'+c+'" data-n="'+i+'">'+i+(G.stars.has(i)?'<span class="st">⭐</span>':'')+(i===m.n?'<span class="st">🏁</span>':'')+(G.me===i?'<span class="tok me">🚀</span>':'')+(G.al===i?'<span class="tok al">🛸</span>':'')+'</div>';}
+ /* black holes on the big boards: land on one and slip back 3 */
+ const holes=new Set();let guard=0;while(m.n>=50&&holes.size<Math.floor(m.n/14)&&guard++<400){const s=rint(6,m.n-4);if(!stars.has(s)&&!stars.has(s-3)&&!holes.has(s-3)&&!holes.has(s+3))holes.add(s);}
+ G={m,me:0,al:0,turn:'me',stars,holes,busy:false,waiting:null};draw();say(m.back?'Count back from '+m.n+' to zero. Then blast off!':'Spin the wheel to start. First to '+m.n+' wins!');}
+function draw(){const m=G.m;let h=topBar('🚀 '+(G.me?lab(G.me):(m.back?m.n:'Start')),'🛸 '+(G.al?lab(G.al):(m.back?m.n:'Start')))+'<div class="board" id="board" style="--r:'+Math.ceil(m.n/10)+'">';
+ for(let i=1;i<=m.n;i++){const row=Math.floor((i-1)/10);let c='sq';if(row%2)c+=' alt';if(G.stars.has(i))c+=' star';if(G.holes.has(i))c+=' hole';if(i===m.n)c+=' goal';
+  h+='<div class="'+c+'" data-n="'+i+'"><span class="nm">'+lab(i)+'</span>'+(G.holes.has(i)?'<span class="st">🕳️</span>':'')+(G.stars.has(i)?'<span class="st">⭐</span>':'')+(i===m.n?'<span class="st">🏁</span>':'')+(G.me===i?'<span class="tok me">🚀</span>':'')+(G.al===i?'<span class="tok al">🛸</span>':'')+'</div>';}
  h+='</div><div class="row"><div class="spin" id="spin">'+(G.waiting?G.waiting.roll:'?')+'</div><div class="msg" id="msg" style="flex:1;text-align:left">'+(G.turn==='me'?(G.waiting?'Tap the square you will land on!':'Your turn: tap the wheel!'):'Alien is having a go...')+'</div></div>';
  app.innerHTML=h;wireHome();
  $('spin').onclick=()=>{if(G.turn!=='me'||G.busy||G.waiting)return;spin('me');};
@@ -111,22 +117,25 @@ function pick(n,el){if(!G||!G.waiting||G.busy)return;const w=G.waiting;
  else{sBad();el.classList.add('wrong','shake');const from=G.me;
   /* hint: light up each hop from the rocket */
   for(let k=1;k<=w.roll;k++){const q=document.querySelector('.sq[data-n="'+Math.min(G.m.n,from+k)+'"]');if(q)after(()=>q.classList.add('hint'),k*250);}
-  $('msg').textContent='Count on '+w.roll+' from '+(from||'the start')+'. Follow the green squares!';say('Count on '+w.roll+' from '+(from||'the start'));}}
+  const cw=G.m.back?'Count back ':'Count on ';$('msg').textContent=cw+w.roll+' from '+labFrom(from)+'. Follow the green squares!';say(cw+w.roll+' from '+labFrom(from));}}
 function move(who,r){G.busy=true;const start=G[who],end=Math.min(G.m.n,start+r);let pos=start;
- const step=()=>{if(!G)return;pos++;G[who]=pos;draw();tone(400+pos*6,0.08,'sine',0.07);if(pos<end){after(step,who==='me'?520:400);if(who==='me')say(String(pos));}
-  else{say(String(pos));after(()=>land(who),600);}};
+ const step=()=>{if(!G)return;pos++;G[who]=pos;draw();tone(400+pos*6,0.08,'sine',0.07);if(pos<end){after(step,who==='me'?520:400);if(who==='me')say(String(lab(pos)));}
+  else{say(String(lab(pos)));after(()=>land(who),600);}};
  after(step,200);}
 function land(who){if(!G)return;const p=G[who];
  if(p>=G.m.n){G.busy=false;return finish(who);}
  if(G.stars.has(p)){const z=Math.min(G.m.n,p+3);G[who]=z;draw();tone(500,0.4,'triangle',0.12,0,1200);
-  if(who==='me')say('Star! Zoom forward 3 to '+z);
+  if(who==='me')say('Star! Zoom forward 3 to '+lab(z));
   if(z>=G.m.n){G.busy=false;return finish(who);}}
- after(()=>{if(!G)return;G.busy=false;G.turn=who==='me'?'al':'me';draw();if(G.turn==='al')after(()=>{if(G)spin('al');},700);},who==='me'&&G.stars.has(p)?1500:500);}
-function finish(who){const m=G.m;if(who==='me'){store.set('wins_'+m.id,store.get('wins_'+m.id,0)+1);resultScreen({title:'You win!',emoji:'🚀🏁',big:'First to '+m.n+'!',line:'Your rocket beat the alien!',good:true,again:()=>start(m)});}
+ if(G.holes.has(p)){G[who]=Math.max(0,p-3);draw();tone(500,0.6,'triangle',0.12,0,90);const mm=$('msg');if(mm)mm.textContent=(who==='me'?'Black hole! You slip':'Black hole! The alien slips')+' back 3 to '+lab(p-3)+'.';if(who==='me')say('Black hole! Back 3 to '+lab(p-3));}
+ after(()=>{if(!G)return;G.busy=false;G.turn=who==='me'?'al':'me';draw();if(G.turn==='al')after(()=>{if(G)spin('al');},700);},G.holes.has(p)?1700:who==='me'&&G.stars.has(p)?1500:500);}
+function finish(who){const m=G.m;if(who==='me'){store.set('wins_'+m.id,store.get('wins_'+m.id,0)+1);resultScreen({title:'You win!',emoji:'🚀🏁',big:m.back?'Blast off!':'First to '+m.n+'!',line:m.back?'You counted all the way back to zero!':'Your rocket beat the alien!',good:true,again:()=>start(m)});}
  else resultScreen({title:'So close!',emoji:'🛸🏁',big:'Alien wins',line:'Have another race, you can beat it!',again:()=>start(m)});G=null;}
 onHome=()=>{G=null;};
 showMenu();
 
 </script>
+<script>window.STAGE={scene:'space',css:'\n.board{gap:6px;padding:12px;border-radius:26px;background:#0d0f3399;box-shadow:0 16px 40px #0006,inset 0 0 0 3px #ffffff26}\n.sq{border-radius:14px;font-weight:700;font-size:clamp(14px,2.7vw,27px);background:linear-gradient(#fff,#dfe7ff);box-shadow:inset 0 -5px 0 #0000001c,0 3px 0 #0003;color:#231f55}\n.sq.alt{background:linear-gradient(#f1ecff,#cfc6ff)}.sq.star{background:linear-gradient(#fff6c2,#ffd75c)}.sq.goal{background:linear-gradient(#ffe27a,#ff9e3d)}.sq.hole{background:radial-gradient(circle,#0a0618 20%,#43207a 70%,#7d4fd0);color:#fff}\n.sq.hint{background:linear-gradient(#dcffe6,#7be08f);animation:pop .35s}.sq.wrong{background:linear-gradient(#ffd6d6,#ff8a8a)}\n.sq .tok{font-size:clamp(24px,4.4vw,46px);z-index:3;animation:pop .3s}.sq .st{font-size:.62em}\n.spin{width:clamp(130px,17vw,190px);height:clamp(130px,17vw,190px);font-size:clamp(54px,7vw,84px);box-shadow:0 8px 0 #0005,0 18px 40px #0006,inset 0 0 0 10px #ffffff40;flex:none}\n.spin:not(.go){animation:stgFloat 1.8s ease-in-out infinite}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.board){display:grid;max-width:1140px;grid-template-columns:minmax(0,1fr) 250px;align-content:center;align-items:center}#app:has(.board) .top{grid-column:1/-1}#app .board{width:min(100%,calc((100dvh - 130px)*10/var(--r)));justify-self:center}#app:has(.board) .row{flex-direction:column}#app:has(.board) .row .msg{text-align:center!important;flex:none!important;min-height:110px}#app:has(#b3){display:grid;max-width:1160px;grid-template-columns:minmax(0,1fr) 230px;align-items:center}#app:has(#b3) .top{grid-column:1/-1}#app:has(#b3) .row{flex-direction:column}#app:has(#b3) .row .msg{text-align:center!important;flex:none!important;min-height:110px}}#b3 canvas{filter:drop-shadow(0 20px 30px #0006)}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

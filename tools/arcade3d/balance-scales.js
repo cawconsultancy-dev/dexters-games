@@ -17,7 +17,7 @@
     build(K) {
       const T = K.THREE;
       K.sky('#b9a6ff', '#6b4fbf');
-      const floor = K.mesh(new T.PlaneGeometry(60, 30), '#5a43a8', { roughness: 1 }); floor.rotation.x = -Math.PI / 2; K.scene.add(floor); K.floor = floor;
+      const floor = K.mesh(new T.PlaneGeometry(60, 30), '#2f7a4c', { roughness: 1 }); floor.rotation.x = -Math.PI / 2; K.scene.add(floor); K.floor = floor;
       stand = new T.Group(); const post = K.mesh(new T.CylinderGeometry(0.12, 0.5, 1, 4), '#7a5434'); post.rotation.y = Math.PI / 4; stand.add(post); const foot = K.mesh(new T.BoxGeometry(1.8, 0.2, 1.0), '#5a3e24'); stand.add(foot); const plinth = K.mesh(new T.CylinderGeometry(0.45, 0.6, 1, 20), '#6a4a2c'); stand.add(plinth); stand.userData = { post, foot, plinth }; K.scene.add(stand);
       beam = K.mesh(new T.BoxGeometry(1, 0.16, 0.22), '#8a5a2a'); K.scene.add(beam);
       pivot = K.mesh(new T.SphereGeometry(0.16, 16, 12), '#ffd23f', { metalness: 0.4 }); K.scene.add(pivot);

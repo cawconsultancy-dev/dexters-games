@@ -61,7 +61,7 @@
       const span = Math.max(cols, rows * 1.15) + 1, d = span / 2 / Math.tan(Math.min(K.cam.fov, Math.atan(Math.tan(K.cam.fov * Math.PI / 360) * K.cam.aspect) * 360 / Math.PI) * Math.PI / 360) * 1.05;
       K.cam.position.set(0, d * 0.9, d * 0.46 + 0.3); K.cam.lookAt(0, 0, 0.2);
       K.sunLight.position.set(4, 12, 6);
-      lvLabel(); if (state === 'play') text('Moves: ' + moves + '   Stars: ' + boxes.filter(b => onT(b.x, b.y)).length + ' of ' + tg.length, W / 2, W < 560 ? 92 : 62, 19, '#fff', 'center', '#0007');
+      lvLabel(); if (state === 'play') text('Moves: ' + moves + '   Stars: ' + boxes.filter(b => onT(b.x, b.y)).length + ' of ' + tg.length, W / 2, W < 560 ? 132 : 92, 19, '#fff', 'center', '#0007');
     },
     map(x, y) { return [(x - ox) / cell - cols / 2, 0.6, (y - oy) / cell - rows / 2]; },
     /* a tap or swipe on the 3D floor becomes the same spot on the flat game's grid */

@@ -144,13 +144,16 @@ var AH=0;
 const G={title:'Push the Crate 3D',icon:'📦',sub:'Help the robot push every crate onto a star. Crates can only be pushed, never pulled!',hint:'Swipe, tap next to the robot, or use the arrows.',unit:'puzzles',scoreIcon:'📦'};
 const MAPS=[["#######","#@ $ .#","#######"],["######","#@   #","# $  #","#  . #","######"],["#######","#  .  #","#     #","#  $  #","#  @  #","#######"],["########","#@ $  .#","#  $  .#","########"],
  ["#######","#.    #","#   $ #","# ##  #","#    @#","#######"],["#######","#  .  #","# $$  #","#@ .  #","#######"],["########","#.  #  #","#  $   #","# #  $ #","#@   . #","########"],
- ["#######","#.   .#","# $ $ #","#  @  #","# $ . #","#######"],["########","#.  #  #","# $ $ .#","## @ ###","#. $   #","#  $  .#","########"],["########","#   #  #","# $ $ .#","#@ #  .#","#  $  .#","########"]],NL=MAPS.length;
+ ["#######","#.   .#","# $ $ #","#  @  #","# $ . #","#######"],["########","#.  #  #","# $ $ .#","## @ ###","#. $   #","#  $  .#","########"],["########","#   #  #","# $ $ .#","#@ #  .#","#  $  .#","########"],
+ ["#######","#   . #","# $  .#","# #$# #","#  @  #","# #  ##","#######"],["#######","#  .  #","#$   ##","# # # #","#.#@$ #","# #   #","#######"],["#######","#    .#","## $$ #","## #  #","#  @  #","# #  .#","#######"],
+ ["########","# #.  @#","#    ###","# # $  #","#.  $ ##","# $   .#","########"],["########","##  #  #","#  $$@##","#   #  #","# ..   #","#  ##  #","########"],["########","#  #  @#","##  $$ #","# .   ##","#.  #  #","# #    #","########"],
+ ["########","#  .   #","# $  # #","# ##$  #","#.   # #","#   # @#","########"],["########","##  .. #","### $# #","# $  @.#","# $   ##","#   # ##","########"],["########","# .$. ##","# .## ##","##    ##","#    $ #","#  $   #","#  @   #","########"],["########","#.$  # #","# #    #","##   ###","# . $@ #","# $ # ##","#. ##  #","########"]],NL=MAPS.length,PAR=[3, 5, 2, 11, 8, 11, 18, 15, 18, 29, 15, 15, 18, 24, 26, 27, 31, 32, 34, 36]; /* fewest moves for each puzzle, worked out by a solver */
 let map,cols,rows,me,boxes,tg,hist,moves,cell,ox,oy,face=1,sw=null,bumpT=0;
 function wall(x,y){return y<0||y>=rows||x<0||x>=cols||map[y][x]==='#'||map[y][x]===undefined;}
 function gen(){map=MAPS[lvl];rows=map.length;cols=Math.max(...map.map(r=>r.length));boxes=[];tg=[];
  map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='@'||c==='+')me={x,y,px:x,py:y};if(c==='$'||c==='*')boxes.push({x,y,px:x,py:y});if(c==='.'||c==='*'||c==='+')tg.push([x,y]);}));hist=[];moves=0;layout();}
 function onT(x,y){return tg.some(t=>t[0]===x&&t[1]===y);}
-function layout(){if(!map)return;const top=W<560?120:90,bot=W<560?200:30,side=W<560?16:200;cell=Math.floor(Math.min((W-side*2)/cols,(H-top-bot)/rows,110));ox=(W-cols*cell)/2;oy=top+Math.max(0,(H-top-bot-rows*cell)/2);}
+function layout(){if(!map)return;const top=W<560?120:128,bot=W<560?200:W<H?290:30,side=W<H?16:200;cell=Math.floor(Math.min((W-side*2)/cols,(H-top-bot)/rows,150));ox=(W-cols*cell)/2;oy=top+Math.max(0,(H-top-bot-rows*cell)/2);}
 function go(dx,dy){if(solved||state!=='play')return;if(dx)face=dx;const nx=me.x+dx,ny=me.y+dy;if(wall(nx,ny)){bumpT=0.25;tone(160,0.08,'sine',0.06);return;}
  const b=boxes.find(q=>q.x===nx&&q.y===ny);if(b){const bx=nx+dx,by=ny+dy;if(wall(bx,by)||boxes.some(q=>q.x===bx&&q.y===by)){bumpT=0.25;tone(160,0.08,'sine',0.06);return;}
   hist.push([me.x,me.y,boxes.map(q=>[q.x,q.y])]);b.x=bx;b.y=by;noise(0.08,0.12,500,0,'lowpass');if(onT(bx,by)){sfx.coin();burst(ox+(bx+0.5)*cell,oy+(by+0.5)*cell,['#ffd27a','#fff'],10,200,4,100);}}
@@ -250,7 +253,7 @@ boot();
       const span = Math.max(cols, rows * 1.15) + 1, d = span / 2 / Math.tan(Math.min(K.cam.fov, Math.atan(Math.tan(K.cam.fov * Math.PI / 360) * K.cam.aspect) * 360 / Math.PI) * Math.PI / 360) * 1.05;
       K.cam.position.set(0, d * 0.9, d * 0.46 + 0.3); K.cam.lookAt(0, 0, 0.2);
       K.sunLight.position.set(4, 12, 6);
-      lvLabel(); if (state === 'play') text('Moves: ' + moves + '   Stars: ' + boxes.filter(b => onT(b.x, b.y)).length + ' of ' + tg.length, W / 2, W < 560 ? 92 : 62, 19, '#fff', 'center', '#0007');
+      lvLabel(); if (state === 'play') text('Moves: ' + moves + '   Stars: ' + boxes.filter(b => onT(b.x, b.y)).length + ' of ' + tg.length, W / 2, W < 560 ? 132 : 92, 19, '#fff', 'center', '#0007');
     },
     map(x, y) { return [(x - ox) / cell - cols / 2, 0.6, (y - oy) / cell - rows / 2]; },
     /* a tap or swipe on the 3D floor becomes the same spot on the flat game's grid */
@@ -259,5 +262,8 @@ boot();
   });
 })();
 </script>
+<script>window.SPLUS={scene:'lab',tint:0.35,was:10,rate:()=>moves<=PAR[lvl]*1.25?3:moves<=PAR[lvl]*2?2:1};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

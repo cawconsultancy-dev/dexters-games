@@ -130,8 +130,8 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 var AH=0;
 const G={title:'Balance Scales 3D',icon:'⚖️',sub:'Put blocks on the scales to balance the animals. The dots show how heavy each one is!',hint:'Tap a block to add it. Tap a block on the scales to take it off.',unit:'balances',scoreIcon:'⚖️'};
-const LV=[{L:[1,1],t:[1]},{L:[3],t:[1]},{L:[2,2],t:[1]},{L:[4],t:[1,2]},{L:[5],t:[1,2]},{L:[3,3],t:[1,2]},{L:[6],t:[1,2,3]},{L:[4,3],t:[2,3]},{L:[8],t:[3,5]},{L:[5,4],t:[2,5]}],NL=LV.length;
-const ANI={1:'🐭',2:'🐰',3:'🐱',4:'🐶',5:'🐷',6:'🐑',8:'🐻'},BC={1:'#ffd23f',2:'#2bb673',3:'#2f7de1',5:'#e5243b'};
+const LV=[{L:[1,1],t:[1]},{L:[3],t:[1]},{L:[2,2],t:[1]},{L:[4],t:[1,2]},{L:[5],t:[1,2]},{L:[3,3],t:[1,2]},{L:[6],t:[1,2,3]},{L:[4,3],t:[2,3]},{L:[8],t:[3,5]},{L:[5,4],t:[2,5]},{L:[7],t:[2,3]},{L:[6,4],t:[3,4]},{L:[9],t:[4,5]},{L:[8,3],t:[4,7]},{L:[7,6],t:[4,5]},{L:[12],t:[5,7]},{L:[9,8],t:[3,4]},{L:[10,6],t:[3,5]},{L:[12,7],t:[5,6,7]},{L:[12,10],t:[3,7]}],NL=LV.length;
+const ANI={1:'🐭',2:'🐰',3:'🐱',4:'🐶',5:'🐷',6:'🐑',7:'🐨',8:'🐻',9:'🦁',10:'🐮',12:'🐴'},BC={1:'#ffd23f',2:'#2bb673',3:'#2f7de1',4:'#f58a1f',5:'#e5243b',6:'#17a2a2',7:'#8a4cd8'};
 let left,right,tray,ang=0,eqT=0,hits=[],trayHits=[],cx,cy,arm,panW;
 function gen(){left=LV[lvl].L.slice();tray=LV[lvl].t.slice();right=[];ang=0;eqT=0;layout();}
 function layout(){cx=W/2;cy=Math.max(W<560?230:190,H*0.32);arm=Math.min(W*0.3,300);panW=Math.min(arm*1.12,W*0.34,250);}
@@ -190,7 +190,7 @@ boot();
     build(K) {
       const T = K.THREE;
       K.sky('#b9a6ff', '#6b4fbf');
-      const floor = K.mesh(new T.PlaneGeometry(60, 30), '#5a43a8', { roughness: 1 }); floor.rotation.x = -Math.PI / 2; K.scene.add(floor); K.floor = floor;
+      const floor = K.mesh(new T.PlaneGeometry(60, 30), '#2f7a4c', { roughness: 1 }); floor.rotation.x = -Math.PI / 2; K.scene.add(floor); K.floor = floor;
       stand = new T.Group(); const post = K.mesh(new T.CylinderGeometry(0.12, 0.5, 1, 4), '#7a5434'); post.rotation.y = Math.PI / 4; stand.add(post); const foot = K.mesh(new T.BoxGeometry(1.8, 0.2, 1.0), '#5a3e24'); stand.add(foot); const plinth = K.mesh(new T.CylinderGeometry(0.45, 0.6, 1, 20), '#6a4a2c'); stand.add(plinth); stand.userData = { post, foot, plinth }; K.scene.add(stand);
       beam = K.mesh(new T.BoxGeometry(1, 0.16, 0.22), '#8a5a2a'); K.scene.add(beam);
       pivot = K.mesh(new T.SphereGeometry(0.16, 16, 12), '#ffd23f', { metalness: 0.4 }); K.scene.add(pivot);
@@ -243,5 +243,8 @@ boot();
   });
 })();
 </script>
+<script>window.SPLUS={scene:'forest',tint:0.25,was:10,rate:s=>right.length<=right.reduce((a,b)=>a+b,0)?3:2};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

@@ -40,7 +40,7 @@
       K.sunLight.position.set(3, 10, 8);
       // the flat game's words on top
       if (held !== null) text('Now tap where it goes', W / 2, H - 60, 22, '#fff', 'center', '#0007');
-      lvLabel(); if (state === 'play') text('Moves: ' + moves + '   Best: ' + bestM, W / 2, W < 560 ? 130 : 80, 20, '#fff', 'center', '#0007');
+      lvLabel(); if (state === 'play') text('Moves: ' + moves + '   Best: ' + bestM, W / 2, W < 560 ? 132 : 92, 20, '#fff', 'center', '#0007');
     },
     map(x, y) { return [X(x), Y(y), 0.6]; },
     /* a tap picks the pole nearest to where you pointed */

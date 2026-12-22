@@ -75,7 +75,7 @@ function $(id){return document.getElementById(id);}
 function confetti(set){const b=document.createElement('div');b.className='burst';const em=set||['⭐','🎉','✨','🌟','🎈'];for(let i=0;i<34;i++){const s=document.createElement('span');s.textContent=rand(em);s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*0.8+'s';b.appendChild(s);}document.body.appendChild(b);setTimeout(()=>b.remove(),3600);}
 function praise(){return rand(['Brilliant!','Well done!','Amazing!','Super!','Fantastic!','You did it!','Great job!']);}
 let onHome=null;
-function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">⌂ Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
+function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
 function wireHome(){const h=$('home');if(h)h.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}if(onHome)onHome();showMenu();};}
 function menuScreen(cfg){GEN++;app.innerHTML='<div class="hero">'+cfg.hero+'</div><h1>'+cfg.title+'</h1><p class="sub">'+cfg.sub+'</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
  const m=$('modes');cfg.modes.forEach(md=>{const b=document.createElement('button');b.className='btn mode';b.style.background=md.col||'#3a86ff';b.innerHTML='<span class="em">'+md.em+'</span><span>'+md.name+'<small>'+md.desc+(cfg.best?cfg.best(md):'')+'</small></span>';b.onclick=()=>{audioInit();cfg.start(md);};m.appendChild(b);});
@@ -85,31 +85,34 @@ function resultScreen(o){GEN++;sWin();if(o.good)confetti(o.confetti);app.innerHT
 voiceOn=store.get('voice',true);
 
 
-const PADS=[{e:'🥁',name:'drum'},{e:'🔔',name:'bell'},{e:'🪘',name:'bongo'},{e:'💥',name:'crash'}];
+const PADS=[{e:'🥁',name:'drum'},{e:'🔔',name:'bell'},{e:'🪘',name:'bongo'},{e:'💥',name:'crash'},{e:'👏',name:'clap'},{e:'🎵',name:'chime'}];
 function play(i){if(!AC)return;
  if(i===0){tone(160,0.35,'sine',0.5,0,45);noise(0.05,0.15,800);}
  else if(i===1){tone(540,0.35,'square',0.06);tone(800,0.35,'square',0.05);}
  else if(i===2){tone(260,0.22,'sine',0.35,0,180);}
+ else if(i===4){noise(0.05,0.35,1500);noise(0.12,0.3,1700,0.03);}
+ else if(i===5){tone(1047,0.6,'triangle',0.16);tone(1568,0.5,'sine',0.08,0.02);}
  else{noise(0.5,0.25,5000);}}
 const MODES=[
- {id:'copy',em:'🥁',name:'Copy my beat',desc:'Listen, watch, then play it back. It gets longer!',col:'#e63946'},
+ {id:'copy',em:'🥁',name:'Copy my beat',desc:'Listen, watch, then play it back. It gets longer!',pads:4,col:'#e63946'},
+ {id:'copy6',em:'🎶',name:'Super copycat',desc:'Six sounds to remember',pads:6,col:'#ff8c42'},
  {id:'keep',em:'👽',name:'Keep the beat: slow',desc:'Tap the big drum in time with the dancing alien',bpm:80,col:'#3a86ff'},
  {id:'keepf',em:'🕺',name:'Keep the beat: fast',desc:'A speedier dance!',bpm:110,col:'#9b5de5'}];
 let G=null,timers=[];
 function clearT(){timers.forEach(clearTimeout);timers=[];}
 function later(f,ms){timers.push(setTimeout(f,ms));}
-function showMenu(){clearT();G=null;menuScreen({hero:'🥁👽',title:'Drum Copycat',sub:'Be the drummer! Copy the beats and keep in time.',modes:MODES,start,best:m=>{const b=store.get('best_'+m.id,0);return b?(m.id==='copy'?' · longest beat '+b:' · best '+b+'%'):'';}});}
-function start(m){GEN++;clearT();if(m.id==='copy'){G={m,seq:[rint(0,3),rint(0,3)],i:0,listen:true};copyScreen();later(playSeq,900);}else keepStart(m);}
+function showMenu(){clearT();G=null;menuScreen({hero:'🥁👽',title:'Drum Copycat',sub:'Be the drummer! Copy the beats and keep in time.',modes:MODES,start,best:m=>{const b=store.get('best_'+m.id,0);return b?(m.pads?' · longest beat '+b:' · best '+b+'%'):'';}});}
+function start(m){GEN++;clearT();if(m.pads){G={m,seq:[rint(0,m.pads-1),rint(0,m.pads-1)],i:0,listen:true};copyScreen();later(playSeq,900);}else keepStart(m);}
 /* ---------- copy the beat (memory) ---------- */
-function copyScreen(){app.innerHTML=topBar('Beat length '+G.seq.length,'🥁')+'<div class="msg" id="msg">Listen and watch...</div><div class="kit">'+PADS.map((p,i)=>'<button class="drum d'+i+'" id="p'+i+'">'+p.e+'</button>').join('')+'</div>';
- wireHome();PADS.forEach((p,i)=>{$('p'+i).onpointerdown=e=>{e.preventDefault();audioInit();hitPad(i);};});}
+function copyScreen(){app.innerHTML=topBar('Beat length '+G.seq.length,'🥁')+'<div class="msg" id="msg">Listen and watch...</div><div class="kit k'+G.m.pads+'">'+PADS.slice(0,G.m.pads).map((p,i)=>'<button class="drum d'+i+'" id="p'+i+'">'+p.e+'</button>').join('')+'</div>';
+ wireHome();PADS.slice(0,G.m.pads).forEach((p,i)=>{$('p'+i).onpointerdown=e=>{e.preventDefault();audioInit();hitPad(i);};});}
 function flash(i,ms){const el=$('p'+i);if(!el)return;el.classList.add('lit');play(i);later(()=>{if(el)el.classList.remove('lit');},ms||260);}
 function playSeq(){if(!G)return;G.listen=true;G.i=0;$('msg').textContent='Listen and watch...';const gap=Math.max(380,620-G.seq.length*20);
  G.seq.forEach((p,k)=>later(()=>flash(p),k*gap));later(()=>{if(!G)return;G.listen=false;$('msg').textContent='Your turn! Play it back.';},G.seq.length*gap+100);}
-function hitPad(i){if(!G||G.m.id!=='copy')return;flash(i,180);if(G.listen)return;
- if(i===G.seq[G.i]){G.i++;if(G.i===G.seq.length){G.listen=true;const len=G.seq.length;if(len>store.get('best_copy',0))store.set('best_copy',len);
-   $('msg').textContent=praise()+' '+len+' beats!';later(()=>{sGood();},250);G.seq.push(rint(0,3));later(()=>{if(!G)return;const mid=$('mid');if(mid)mid.textContent='Beat length '+G.seq.length;playSeq();},1600);}}
- else{G.listen=true;sBad();const len=G.seq.length-1;later(()=>{if(!G)return;resultScreen({title:'Great drumming!',emoji:'🥁🎶',big:len+' beats',line:len>=5?'What a memory!':'Have another go and beat your record!',extra:'Your record: '+store.get('best_copy',0)+' beats',good:len>=5,confetti:['🥁','🎵','🎶','⭐'],again:()=>start(G.m)});},500);}}
+function hitPad(i){if(!G||!G.m.pads)return;if(window.Stage&&!G.listen){const q=$('p'+i).getBoundingClientRect();Stage.sparks(q.left+q.width/2,q.top+q.height/2,14,null,260);}flash(i,180);if(G.listen)return;
+ if(i===G.seq[G.i]){G.i++;if(G.i===G.seq.length){G.listen=true;const len=G.seq.length;if(len>store.get('best_'+G.m.id,0))store.set('best_'+G.m.id,len);
+   $('msg').textContent=praise()+' '+len+' beats!';later(()=>{sGood();},250);G.seq.push(rint(0,G.m.pads-1));later(()=>{if(!G)return;const mid=$('mid');if(mid)mid.textContent='Beat length '+G.seq.length;playSeq();},1600);}}
+ else{G.listen=true;sBad();const len=G.seq.length-1,m0=G.m;later(()=>{if(!G)return;resultScreen({title:'Great drumming!',emoji:'🥁🎶',big:len+' beats',line:len>=5?'What a memory!':'Have another go and beat your record!',extra:'Your record: '+store.get('best_'+G.m.id,0)+' beats',good:len>=5,confetti:['🥁','🎵','🎶','⭐'],again:()=>start(m0)});},500);}}
 /* ---------- keep the beat (timing) ---------- */
 function keepStart(m){const beat=60000/m.bpm;G={m,beat,n:16,count:0,hits:[],t0:0,res:[]};
  app.innerHTML=topBar('Beat 0 of 16','🎯')+'<div class="alien" id="al">👽</div><div class="msg" id="msg">Watch the alien bounce. Tap the drum on every bounce!</div><div class="big1" id="big">🥁</div><div class="dots" id="dots">'+Array.from({length:16},(_,i)=>'<span class="dot" id="b'+i+'"></span>').join('')+'</div>';
@@ -128,5 +131,7 @@ onHome=()=>{clearT();G=null;};
 showMenu();
 
 </script>
+<script>window.STAGE={scene:'show',css:'\n.kit{gap:22px;max-width:none;width:min(100%,calc(100dvh - 190px));min-width:290px}.kit.k6{grid-template-columns:repeat(3,1fr);width:min(100%,calc((100dvh - 190px)*1.5))}\n.drum{border:12px solid #fff;outline:7px solid #00000026;font-size:clamp(46px,9vw,104px);box-shadow:0 14px 0 #0005,0 26px 40px #0006,inset 0 -14px 0 #0000001f,inset 0 0 40px #ffffff50}.drum.lit{transform:scale(1.09) translateY(6px);filter:brightness(1.35) saturate(1.2);border-color:#fff7b0;box-shadow:0 0 0 14px #ffffff40,0 0 60px 12px #fff9}\n.d4{background:radial-gradient(circle,#ffb3dc,#e0408f)}.d5{background:radial-gradient(circle,#d0b0ff,#7a3fd0)}\n.big1{width:min(80vw,48dvh);border:14px solid #fff;font-size:clamp(90px,16vw,170px);box-shadow:0 16px 0 #0005,0 30px 50px #0006}.big1.lit{box-shadow:0 0 0 18px #ffffff40,0 0 70px 16px #fff9}.alien{font-size:clamp(64px,11vw,110px)}.alien.bop{transform:translateY(-26px) scale(1.08,.94)}\n.dots{max-width:none;gap:10px}.dot{width:28px;height:28px;box-shadow:inset 0 0 0 3px #ffffff50}body.stg #app:has(.kit){max-width:1000px}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

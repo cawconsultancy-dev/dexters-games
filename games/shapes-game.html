@@ -5,9 +5,6 @@
 <script src="../voice.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Shapes Game</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --cream:#FFFCF5;
@@ -39,7 +36,7 @@
   *{box-sizing:border-box;}
   body{
     margin:0; background:var(--bg); color:var(--fg);
-    font-family:'Baloo 2', ui-rounded, 'Segoe UI', sans-serif;
+    font-family:Fredoka, ui-rounded, 'Segoe UI', sans-serif;
     min-height:100%;
     display:flex; justify-content:center;
     overflow-x:hidden;
@@ -210,14 +207,16 @@
     {id:'rectangle', name:'Rectangle', sides:4, corners:4, countable:true, kind:'rect', square:false},
     {id:'pentagon', name:'Pentagon', sides:5, corners:5, countable:true, kind:'polygon', n:5},
     {id:'hexagon', name:'Hexagon', sides:6, corners:6, countable:true, kind:'polygon', n:6},
-    {id:'rhombus', name:'Rhombus', sides:4, corners:4, countable:true, kind:'polygon', n:4},
-    {id:'trapezoid', name:'Trapezoid', sides:4, corners:4, countable:true, kind:'trapezoid'},
+    {id:'rhombus', name:'Rhombus', sides:4, corners:4, countable:true, kind:'rhombus'},
+    {id:'trapezoid', name:'Trapezium', sides:4, corners:4, countable:true, kind:'trapezoid'},
     {id:'parallelogram', name:'Parallelogram', sides:4, corners:4, countable:true, kind:'parallelogram'},
     {id:'kite', name:'Kite', sides:4, corners:4, countable:true, kind:'kite'},
     {id:'heptagon', name:'Heptagon', sides:7, corners:7, countable:true, kind:'polygon', n:7},
     {id:'octagon', name:'Octagon', sides:8, corners:8, countable:true, kind:'polygon', n:8},
     {id:'nonagon', name:'Nonagon', sides:9, corners:9, countable:true, kind:'polygon', n:9},
     {id:'decagon', name:'Decagon', sides:10, corners:10, countable:true, kind:'polygon', n:10},
+    {id:'hendecagon', name:'Hendecagon', sides:11, corners:11, countable:true, kind:'polygon', n:11},
+    {id:'dodecagon', name:'Dodecagon', sides:12, corners:12, countable:true, kind:'polygon', n:12},
     {id:'star', name:'Star', sides:10, corners:10, countable:true, kind:'star'},
     {id:'semicircle', name:'Semicircle', sides:null, corners:null, countable:false, kind:'semicircle'},
     {id:'crescent', name:'Crescent', sides:null, corners:null, countable:false, kind:'crescent'},
@@ -227,6 +226,28 @@
     {id:'cone', name:'Cone', sides:null, corners:null, countable:false, kind:'cone'},
     {id:'pyramid', name:'Square pyramid', sides:null, corners:null, countable:false, kind:'pyramid'}
   ];
+  /* 3D shapes for "3D shapes": corners (v) and faces (f, as lists of corners). Edges are worked out from the faces. */
+  function prism(n,h){ const v=[],f=[]; for(const y of [-h,h]) for(let i=0;i<n;i++){ const a=i*2*Math.PI/n+Math.PI/n; v.push([Math.cos(a),y,Math.sin(a)]); }
+    f.push([...Array(n).keys()],[...Array(n).keys()].map(i=>n+i)); for(let i=0;i<n;i++) f.push([i,(i+1)%n,n+(i+1)%n,n+i]); return {v,f}; }
+  function pyramid(n,h){ const v=[],f=[]; for(let i=0;i<n;i++){ const a=i*2*Math.PI/n+Math.PI/n; v.push([Math.cos(a),h*0.6,Math.sin(a)]); } v.push([0,-h,0]); f.push([...Array(n).keys()]); for(let i=0;i<n;i++) f.push([i,(i+1)%n,n]); return {v,f}; }
+  const cubeM=prism(4,0.707), cuboidM=(()=>{ const m=prism(4,0.5); m.v=m.v.map(p=>[p[0]*1.35,p[1],p[2]*0.8]); return m; })();
+  const SOLIDS=[ {name:'Cube',m:cubeM},{name:'Cuboid',m:cuboidM},{name:'Triangular prism',m:prism(3,0.8)},{name:'Hexagonal prism',m:prism(6,0.7)},{name:'Pentagonal prism',m:prism(5,0.7)},{name:'Square pyramid',m:pyramid(4,1)},{name:'Tetrahedron',m:pyramid(3,1.05)},{name:'Hexagonal pyramid',m:pyramid(6,1.05)} ]
+    .map(s=>{ const E=new Set(); s.m.f.forEach(q=>q.forEach((a,i)=>{ const b=q[(i+1)%q.length]; E.add(Math.min(a,b)+'-'+Math.max(a,b)); })); return Object.assign(s,{id:s.name,kind:'solid',faces:s.m.f.length,edges:E.size,vertices:s.m.v.length}); });
+  function solidQuestion(s,what){
+    if(what==='name'){ const o=pick(SOLIDS.filter(x=>x!==s).map(x=>x.name),3); return {kind:'solid',shape:s,prompt:'What is this 3D shape called?',options:shuffle([s.name,...o]),correct:s.name}; }
+    const v=s[what], opts=[v]; for(const c of shuffle([s.faces,s.edges,s.vertices,v+1,v-1,v+2,v+3])) if(opts.length<4&&!opts.includes(c)&&c>2) opts.push(c);
+    return {kind:'solid',shape:s,prompt:{faces:'How many faces? (flat sides)',edges:'How many edges? (straight lines)',vertices:'How many vertices? (corners)'}[what],options:shuffle(opts).map(String),correct:String(v)};
+  }
+  /* spins the solid on screen; see-through faces so he can count the ones at the back; drag to turn it */
+  let spinA=0.6,spinB=0.45,dragS=null;
+  (function loop(){ const el=document.querySelector('svg.solid'); if(el){ if(!dragS) spinA+=0.008; const s=SOLIDS.find(x=>x.id===el.dataset.s), c=el.dataset.c, ca=Math.cos(spinA),sa=Math.sin(spinA),cb=Math.cos(spinB),sb=Math.sin(spinB);
+      const P=s.m.v.map(([x,y,z])=>{ const X=x*ca+z*sa, Z=-x*sa+z*ca; const Y=y*cb-Z*sb, Z2=y*sb+Z*cb, k=78*(4.6/(4.6-Z2)); return [120+X*k,120+Y*k,Z2]; });
+      const F=s.m.f.map((q,i)=>({q,i,z:q.reduce((a,b)=>a+P[b][2],0)/q.length})).sort((a,b)=>a.z-b.z);
+      el.innerHTML=F.map(({q,i,z})=>`<polygon points="${q.map(b=>P[b][0].toFixed(1)+','+P[b][1].toFixed(1)).join(' ')}" fill="${shade(c,[.35,-.18,.12,-.05,.24,-.28,.05,.3][i%8])}" fill-opacity="${z>0?.62:.9}" stroke="#232538" stroke-width="${z>0?4:2.5}" stroke-linejoin="round"/>`).join('')+P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5.5" fill="#232538"/>`).join(''); }
+    requestAnimationFrame(loop); })();
+  addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('svg.solid')) dragS=[e.clientX,e.clientY]; });
+  addEventListener('pointermove',e=>{ if(!dragS) return; spinA+=(e.clientX-dragS[0])*0.011; spinB=Math.max(-1.2,Math.min(1.2,spinB-(e.clientY-dragS[1])*0.011)); dragS=[e.clientX,e.clientY]; });
+  addEventListener('pointerup',()=>{ dragS=null; }); addEventListener('pointercancel',()=>{ dragS=null; });
   const PALETTE = ['#FF6B5B','#2EC4B6','#FFB627','#7B61FF','#43B75D','#FF8FB1'];
 
   /* ================= svg rendering ================= */
@@ -267,6 +288,8 @@
         return shape.square
           ? `<rect x="32" y="32" width="176" height="176" rx="10" fill="${color}"/>`
           : `<rect x="12" y="54" width="216" height="132" rx="10" fill="${color}"/>`;
+      case 'rhombus': /* a leaning diamond, clearly not a square */
+        return `<polygon points="120,22 178,120 120,218 62,120" fill="${color}" transform="rotate(24 120 120)"/>`;
       case 'trapezoid':
         return `<polygon points="70,52 170,52 212,190 28,190" fill="${color}"/>`;
       case 'parallelogram':
@@ -309,6 +332,7 @@
     }
   }
   function shapeSvg(shape, color){
+    if(shape.kind==='solid') return `<svg class="solid" data-s="${shape.id}" data-c="${color}" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"></svg>`;
     return `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">${shapeSvgInner(shape,color)}</svg>`;
   }
 
@@ -357,7 +381,10 @@
     const countPool = SHAPES.filter(s=>s.countable);
     const N = 10;
     const qs = [];
-    if(mode==='mixed'){
+    if(mode==='solid'){
+      let bag=[]; const whats=shuffle(['faces','edges','vertices','name','faces','edges','vertices','name','faces','vertices']);
+      for(let i=0;i<N;i++){ if(!bag.length) bag=shuffle(SOLIDS); qs.push(solidQuestion(bag.pop(),whats[i])); }
+    } else if(mode==='mixed'){
       for(let i=0;i<N;i++){
         const type = ['name','sides','corners'][Math.floor(Math.random()*3)];
         const pool = type==='name' ? namePool : countPool;
@@ -394,8 +421,8 @@
       });
     }catch(e){}
   }
-  function playCorrect(){ tone([523.25,659.25,783.99], 0.16); }
-  function playWrong(){ tone([180], 0.28); }
+  function playCorrect(){ tone([523.25,659.25,783.99], 0.16); if(window.Stage){ Stage.good(); } }
+  function playWrong(){ tone([180], 0.28); if(window.Stage) Stage.bad(); }
 
   /* ================= state ================= */
   const state = {
@@ -407,6 +434,7 @@
     name: {emoji:'🔺', label:'Name That Shape', sub:'Pick the right name'},
     sides:{emoji:'📏', label:'Count the Sides', sub:'How many sides?'},
     corners:{emoji:'📐', label:'Count the Corners', sub:'How many corners?'},
+    solid:{emoji:'🧊', label:'3D Shapes', sub:'Faces, edges and vertices'},
     mixed:{emoji:'🎲', label:'Mixed Challenge', sub:'A bit of everything'}
   };
 
@@ -428,10 +456,10 @@
       </div>
       <div class="title-wrap">
         <h1>Dexter's Shapes Game</h1>
-        <p>Circles to decagons — how many can you spot?</p>
+        <p>From circles to dodecagons, and 3D shapes that spin</p>
       </div>
       <div class="mode-grid">
-        ${['name','sides','corners'].map(m=>`
+        ${['name','sides','corners','solid'].map(m=>`
           <button class="mode-card" data-mode="${m}">
             <span class="emoji">${MODE_META[m].emoji}</span>
             <span class="label">${MODE_META[m].label}</span>
@@ -446,7 +474,7 @@
         </button>
       </div>
       <div class="best-row">
-        ${['name','sides','corners','mixed'].map(m=>`<span>${MODE_META[m].emoji} best: <b>${bestFor(m)}/10</b></span>`).join('')}
+        ${['name','sides','corners','solid','mixed'].map(m=>`<span>${MODE_META[m].emoji} best: <b>${bestFor(m)}/10</b></span>`).join('')}
       </div>
     `;
     app.querySelectorAll('.mode-card').forEach(btn=>{
@@ -573,10 +601,10 @@
     setBestFor(state.mode, state.score);
     const pct = state.score / state.round.length;
     let stars = '⭐';
-    let msg = 'Nice try — let\u2019s spot some more shapes!';
+    let msg = 'Nice try, let\u2019s spot some more shapes!';
     if(pct === 1){ stars='⭐⭐⭐'; msg = 'Perfect score! You know every shape!'; }
     else if(pct >= 0.7){ stars='⭐⭐⭐'; msg = 'Brilliant shape spotting!'; }
-    else if(pct >= 0.4){ stars='⭐⭐'; msg = 'Great effort — getting sharper!'; }
+    else if(pct >= 0.4){ stars='⭐⭐'; msg = 'Great effort, getting sharper!'; }
 
     const app = document.getElementById('app');
     app.innerHTML = `
@@ -597,7 +625,7 @@
     `;
     document.getElementById('againBtn').addEventListener('click', ()=> startMode(state.mode));
     document.getElementById('menuBtn').addEventListener('click', ()=>{ state.screen='menu'; renderMenu(); });
-    if(pct === 1) burstConfetti();
+    if(pct >= 0.7 && window.Stage) Stage.party(); else if(pct === 1) burstConfetti();
   }
 
   function burstConfetti(){
@@ -624,5 +652,7 @@
   renderMenu();
 })();
 </script>
+<script>window.STAGE={scene:'puzzle',css:'\n:root{--fg:#232538!important;--card-bg:#fff!important;--card-border:#232538!important;--muted:#5b5d78!important}\nbody.stg{display:block}body.stg #app{margin:0 auto;gap:16px}\n.menu-hero{height:clamp(80px,13dvh,170px)}.drift.d1{width:92px;left:12%}.drift.d2{width:84px;right:14%}.drift.d3{width:74px;left:28%}.drift.d4{width:86px;right:29%}.menu-hero .drift{filter:drop-shadow(0 8px 8px #0004)}\nbody.stg .title-wrap h1{font-size:clamp(38px,6.4vw,64px)}.title-wrap p{color:#fff;font-size:22px;font-weight:500;text-shadow:0 2px 6px #0008}\n.mode-card{border:none;border-radius:32px;padding:20px 22px;box-shadow:0 8px 0 #0003,0 18px 30px #0004,inset 0 0 0 4px #fff;background:linear-gradient(#fff,#eaf1ff);transition:transform .12s}.mode-card:active{transform:translateY(6px);box-shadow:0 2px 0 #0003,inset 0 0 0 4px #fff}.mode-card .emoji{font-size:46px;line-height:1}.mode-card .label{font-size:24px;font-weight:700}.mode-card .sub{font-size:17px;font-weight:500;text-shadow:none!important;color:#5b5d78}\n.best-row{background:#0d0f33b8;border-radius:999px;padding:8px 22px;align-self:center;font-size:17px;color:#fff}.best-row span b{color:#ffd45c}\n.stat{border:none;background:#0d0f33b8;color:#fff;font-size:22px;padding:8px 22px;box-shadow:0 5px 14px #0004}.icon-btn{border:none;width:60px;height:60px;font-size:28px;box-shadow:0 6px 0 #0003,0 12px 20px #0004}.icon-btn:active{transform:translateY(5px);box-shadow:none}\n.progress-dots span{width:16px;height:16px;background:#fff;opacity:.45;box-shadow:0 2px 4px #0004}.progress-dots span.done{background:#5fe08a}.progress-dots span.current{background:#ffd45c}\n.shape-card{border:none;border-radius:44px;background:linear-gradient(#fff,#eef4ff);box-shadow:0 24px 50px #0005,inset 0 -10px 0 #0000000d;transform:none;width:min(80vw,38dvh,380px);height:min(80vw,38dvh,380px)}.shape-card svg{width:84%;height:84%;filter:drop-shadow(0 10px 8px #0002)}@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}\n.prompt{font-size:clamp(24px,3.6vw,38px);font-weight:700;color:#fff;text-shadow:0 3px 8px #0008}\n.options{gap:18px}.opt-btn{border:none;border-radius:28px;min-height:clamp(74px,11dvh,104px);font-size:clamp(22px,2.9vw,32px);font-weight:700;color:#fff;text-shadow:0 2px 3px #0005;box-shadow:0 8px 0 #0004,0 16px 26px #0004,inset 0 0 0 4px #ffffff45}.opt-btn:active:not(.locked){transform:translateY(6px);box-shadow:0 2px 0 #0004}\n.opt-btn.c0{background:linear-gradient(#ff8f82,#f0503f)}.opt-btn.c1{background:linear-gradient(#45dccd,#16a597)}.opt-btn.c2{background:linear-gradient(#ffc95c,#f39a12)}.opt-btn.c3{background:linear-gradient(#a18cff,#6a4cf0)}.opt-btn.correct{background:linear-gradient(#7be895,#2bb24c);outline:none;animation:stgPop .4s}.opt-btn.incorrect{background:linear-gradient(#ff9b9b,#d83a3a)}\n.next-btn{border:none;background:linear-gradient(#ffe88a,#ffbe33);color:#5a2c00;font-size:28px;font-weight:700;padding:16px 46px;box-shadow:0 7px 0 #b8740f,0 16px 26px #0004}.next-btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b8740f}.next-wrap{min-height:76px}\n.result-card{border:none;border-radius:44px;box-shadow:0 26px 60px #0006;padding:38px}.stars{font-size:62px}.score-big{font-size:84px;line-height:1;font-weight:700;color:#f08a00}.result-msg{font-size:23px;font-weight:600}.pill-btn{border:none;font-size:22px;padding:16px 30px;background:linear-gradient(#5fb0ff,#2f7de1);color:#fff;box-shadow:0 6px 0 #1b58a8}\n.fact{background:#fffffff0;color:#3b2f66;border-radius:24px;padding:14px 20px;font-size:21px;font-weight:600;text-align:center;box-shadow:0 10px 24px #0003;animation:stgPop .35s}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.shape-card){display:grid;max-width:1120px;grid-template-columns:auto minmax(320px,1fr);align-content:center;column-gap:44px}#app:has(.shape-card) .topbar,#app:has(.shape-card) .progress-dots{grid-column:1/-1}#app:has(.shape-card) .shape-card{grid-column:1;grid-row:3/7;width:min(44vw,62dvh);height:min(44vw,62dvh);max-width:none}#app:has(.shape-card) .prompt{align-self:end}body.stg #app:has(.mode-grid){max-width:900px}}\n.solid{touch-action:none;cursor:grab}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

@@ -127,8 +127,8 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 
 const G={title:'Shadow Match',icon:'👤',sub:'Drag each picture onto its shadow. Look carefully, some shadows are turned around!',hint:'Drag a picture onto the shadow that matches it.',unit:'puzzles',scoreIcon:'🔦'};
-const SETS=[['🐘','🦒','🐢','🦋','🐟','🐓'],['🚗','🚀','🚂','✈️','🚲','⛵'],['🍎','🍌','🍐','🍇','🥕','🍓'],['🦖','🐙','🦀','🐌','🦉','🐬'],['🪐','⭐','🌙','☀️','🛸','🌍'],['🐶','🐱','🐭','🐰','🐻','🦊'],['✏️','🔑','✂️','🎈','☂️','🎸'],['🦁','🐯','🐮','🐷','🐸','🐵']];
-const LV=[[3,0,0],[3,1,0],[4,2,0],[4,0,1],[4,4,1],[5,3,1],[5,5,2],[5,6,2],[6,7,2],[6,1,2]],NL=LV.length;
+const SETS=[['🐘','🦒','🐢','🦋','🐟','🐓'],['🚗','🚀','🚂','✈️','🚲','⛵'],['🍎','🍌','🍐','🍇','🥕','🍓'],['🦖','🐙','🦀','🐌','🦉','🐬'],['🪐','⭐','🌙','☀️','🛸','🌍'],['🐶','🐱','🐭','🐰','🐻','🦊'],['✏️','🔑','✂️','🎈','☂️','🎸'],['🦁','🐯','🐮','🐷','🐸','🐵'],['🐕','🐈','🐇','🐎','🐖','🐄'],['🐟','🐠','🐡','🦈','🐳','🐋'],['🚕','🚌','🚑','🚒','🚜','🏍️'],['🦅','🦆','🦢','🦩','🦜','🦚'],['🦕','🦖','🐊','🦎','🐍','🦂'],['🔨','🔧','🪛','🪚','🔩','🗝️']];
+const LV=[[3,0,0],[3,1,0],[4,2,0],[4,0,1],[4,4,1],[5,3,1],[5,5,2],[5,6,2],[6,7,2],[6,1,2],[5,8,0],[5,9,0],[6,10,0],[6,11,1],[6,8,1],[6,9,2],[6,12,1],[6,13,2],[6,11,2],[6,8,2]],NL=LV.length;
 let items,shadows,drag=null,sz,sc={};
 function shadowOf(e){if(sc[e])return sc[e];const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#000';x.font='120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,80,88);
  x.globalCompositeOperation='source-in';x.fillStyle='#1b1638';x.fillRect(0,0,160,160);return sc[e]=c;}
@@ -136,7 +136,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function gen(){const [n,set,turn]=LV[lvl];const pool=shuffle(SETS[set].slice()).slice(0,n);
  shadows=pool.map((e,i)=>({e,rot:turn===0?0:turn===1?pick([Math.PI/2,-Math.PI/2,Math.PI]):pick([Math.PI/2,-Math.PI/2,Math.PI,Math.PI*0.75,-Math.PI*0.75]),flip:turn===2&&Math.random()<0.5,done:false}));
  if(turn===1)shadows.forEach((s,i)=>{if(i%2)s.rot=0;});shuffle(shadows);items=shuffle(pool.map(e=>({e,x:0,y:0,hx:0,hy:0,done:false})));layout();}
-function layout(){if(!items)return;const n=shadows.length,top=W<560?150:110;sz=Math.min(130,(W-30)/(Math.min(n,W<560?3:6)*1.38),(H-top)/5);
+function layout(){if(!items)return;const n=shadows.length,top=W<560?150:110;sz=Math.min(165,(W-30)/(Math.min(n,W<560?3:6)*1.38),(H-top)/5);
  const perRow=W<560?3:n,rowsS=Math.ceil(n/perRow);shadows.forEach((s,i)=>{const r=Math.floor(i/perRow),k=Math.min(perRow,n-r*perRow),c=i%perRow;s.x=W/2+(c-(k-1)/2)*sz*1.35;s.y=top+sz*0.7+r*sz*1.3;});
  const by=H-sz*0.9-(W<560?sz*1.2:0);items.forEach((it,i)=>{const r=Math.floor(i/perRow),k=Math.min(perRow,n-r*perRow),c=i%perRow;it.hx=W/2+(c-(k-1)/2)*sz*1.35;it.hy=by+r*sz*1.2;if(!it.done&&it!==drag){it.x=it.hx;it.y=it.hy;}});}
 G.resize=layout;G.init=()=>{lvStart();gen();hudRedo(gen);};
@@ -154,7 +154,7 @@ G.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff6d8'
   if(!s.done){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);if(s.flip)ctx.scale(-1,1);ctx.drawImage(shadowOf(s.e),-sz/2,-sz/2,sz,sz);ctx.restore();}});
  items.forEach(it=>{if(!it.done&&it!==drag){ctx.fillStyle='rgba(255,255,255,0.35)';rr(it.hx-sz*0.55,it.hy-sz*0.55,sz*1.1,sz*1.1,20);ctx.fill();}});
  items.forEach(it=>{ctx.fillStyle='#000';emoji(it.e,it.x,it.y,sz*0.78*(it===drag?1.12:1));});
- lvLabel();if(state==='play')text('Match the shadows',W/2,W<560?118:78,22,'#3a2a00','center','#ffffffcc');};
+ lvLabel();if(state==='play')text('Match the shadows',W/2,W<560?118:92,22,'#fff','center','#2a1260');};
 /* ---------- shared puzzle helpers ---------- */
 let lvl=0,solved=false;
 function lvStart(){const s=store.get('lvl',0);lvl=s>=NL?0:s;solved=false;}
@@ -167,5 +167,8 @@ function hudRedo(fn){const b=$('redo');if(b)b.onclick=()=>{if(state==='play'&&!s
 
 boot();
 </script>
+<script>window.SPLUS={scene:'magic',tint:0.15,was:10};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

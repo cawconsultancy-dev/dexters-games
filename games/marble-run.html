@@ -340,7 +340,7 @@ let toastMsg='',toastT=0;function toast2(t){toastMsg=t;toastT=2.5;}
 function toast(t){toast2(t);}
 /* ---------- render ---------- */
 function updCamera(dt){const target=me.pos;const want=new THREE.Vector3(target.x*0.6,target.y+3.4,target.z+7.2);if(!camPos)camPos=want.clone();camPos.lerp(want,1-Math.pow(0.0015,dt));camera.position.copy(camPos);camera.lookAt(target.x*0.8,target.y+0.3,target.z-5);}
-function render3(){if(!renderer||!W3)return;[me,...bots].forEach(r=>{r.group.position.copy(r.pos);setFace(r,camera);const vis=r.isPlayer||r.pos.distanceTo(camera.position)>3.2;r.group.visible=r.face.visible=r.tag.visible=vis;});renderer.render(scene,camera);}
+function render3(){if(!renderer||!W3)return;[me,...bots].forEach(r=>{r.group.position.copy(r.pos);setFace(r,camera);const vis=r.isPlayer||r.pos.distanceTo(camera.position)>3.2;r.group.visible=r.face.visible=vis;r.tag.visible=vis&&(r.isPlayer||countT<=0&&raceT>1.5);});renderer.render(scene,camera);}
 /* ---------- HUD (2D canvas on top) ---------- */
 const ICONS={};function icon(id){return ICONS[id]||(ICONS[id]=planetIcon(id,64));}
 function btnRects(){const s=Math.min(110,Math.max(78,Math.min(W,H)*0.15)),pad=18,y=H-s-pad;return {l:[pad,y,s,s],r:[pad+s+14,y,s,s],j:[W-s-pad,y,s,s]};}

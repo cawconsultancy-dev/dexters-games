@@ -5,9 +5,6 @@
 <script src="../voice.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Galaxy Treasure Hunt</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg-1: #0b0f2e;
@@ -28,7 +25,7 @@
   * , *::before, *::after { box-sizing: inherit; }
   html, body { height: 100%; margin: 0; scroll-padding-top: var(--safe-top); }
   body {
-    font-family: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+    font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif;
     background: radial-gradient(ellipse at 50% -10%, #1a2154 0%, var(--bg-1) 45%, var(--bg-2) 100%);
     color: var(--text-primary);
     min-height: 100%;
@@ -260,8 +257,8 @@
     <p style="color:var(--text-secondary); font-weight:500;">Every piece collected, space explorer.</p>
     <div class="total-stars" style="margin-top:14px;"><span>⭐</span><span id="final-stars-count">8</span><span style="color:var(--text-secondary); font-weight:600;">/ 8 pieces</span></div>
     <div class="skill-recap">
-      🧮 Counted comets on Mercury<br>
-      🇪🇸 Learned colours in Spanish on Venus<br>
+      🧮 Cracked the number codes on Mercury<br>
+      🇪🇸 Spoke Spanish on Venus<br>
       ✏️ Traced the letter D on Earth<br>
       🔴 Discovered Mars facts<br>
       ☄️ Dodged the Asteroid Belt<br>
@@ -487,14 +484,14 @@
   // ---------- Content ----------
   var STOPS = [
     {
-      id: "mercury", name: "Mercury", emoji: "⚪", skill: "Counting & Numbers", type: "quiz",
-      missionTitle: "Counting Comets", instructions: "Count carefully, then pick the answer!",
+      id: "mercury", name: "Mercury", emoji: "⚪", skill: "Number Codes", type: "quiz",
+      missionTitle: "Comet Codes", instructions: "Three number questions to crack the code!",
       quiz: { q: "Count the shooting stars! 🌠🌠🌠🌠🌠 How many do you see?", options: ["4", "5", "6", "7"], answer: 1 },
       clue: "Next, fly where clouds glow gold and bright — the hottest world, lit up at night!"
     },
     {
-      id: "venus", name: "Venus", emoji: "🟡", skill: "Spanish Colour Words", type: "quiz",
-      missionTitle: "Colour Quest", instructions: "¡Hola! Pick the right answer.",
+      id: "venus", name: "Venus", emoji: "🟡", skill: "Spanish Words", type: "quiz",
+      missionTitle: "Spanish Quest", instructions: "¡Hola! Pick the right answer.",
       quiz: { q: "What is \u201Cred\u201D in Spanish?", options: ["Rojo", "Azul", "Verde", "Amarillo"], answer: 0 },
       clue: "Now zoom home to the blue and green — the world where you live, the best one you've seen!"
     },
@@ -517,7 +514,7 @@
       clue: "The biggest planet is next in line — count its moons, oh so many, it'll blow your mind!"
     },
     {
-      id: "jupiter", name: "Jupiter", emoji: "🟠", skill: "Addition", type: "quiz",
+      id: "jupiter", name: "Jupiter", emoji: "🟠", skill: "Moon Maths", type: "quiz",
       missionTitle: "Big Jupiter Numbers", instructions: "Jupiter has LOTS of moons — can you work this out?",
       quiz: { q: "You spot 3 moons, then find 2 more. How many moons is that?", options: ["4", "5", "6", "7"], answer: 1 },
       clue: "Fly to the planet with rings so grand, spinning like a hula-hoop band!"
@@ -535,6 +532,32 @@
       clue: ""
     }
   ];
+
+  /* A new adventure every time: the quiz missions ask three fresh questions, and Saturn picks new letters.
+     The first answer listed is the right one; they are shuffled before he sees them. */
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function near(n, list) { var o = [String(n)]; shuffleArray(list).forEach(function (v) { if (o.length < 4 && v >= 0 && o.indexOf(String(v)) < 0) o.push(String(v)); }); return o; }
+  var SPANISH = [["red","rojo"],["blue","azul"],["green","verde"],["yellow","amarillo"],["black","negro"],["white","blanco"],["pink","rosa"],["orange","naranja"],["one","uno"],["two","dos"],["three","tres"],["four","cuatro"],["five","cinco"],["six","seis"],["seven","siete"],["eight","ocho"],["nine","nueve"],["ten","diez"],["cat","gato"],["dog","perro"],["moon","luna"],["sun","sol"],["star","estrella"],["planet","planeta"],["rocket","cohete"]];
+  var MARSQ = [["Which planet looks red because of rusty dust?",["Mars","Venus","Saturn","Neptune"]],["How many moons does Mars have?",["2","1","12","0"]],["What are Mars's moons called?",["Phobos and Deimos","Titan and Io","Luna and Sol","Europa and Triton"]],["What is Olympus Mons?",["A giant volcano on Mars","A moon","A rocket","A crater on Earth"]],["What is a robot that drives about on Mars called?",["A rover","A tractor","A glider","A crane"]],["Which planet is next after Mars, going away from the Sun?",["Jupiter","Earth","Venus","Saturn"]],["What covers the north and south poles of Mars?",["Ice","Trees","Sea","Lava"]],["Is Mars bigger or smaller than Earth?",["Smaller","Bigger","The same","Ten times bigger"]],["What does Mars have that can cover the whole planet?",["Dust storms","Rain clouds","Snowmen","Forests"]]];
+  var FRESH = {
+    mercury: function () { var k = rnd(0, 3), a, s;
+      if (k === 0) { a = rnd(6, 12); return { q: "Count the shooting stars! " + "🌠".repeat(a) + " How many do you see?", options: near(a, [a - 1, a + 1, a + 2, a - 2]) }; }
+      if (k === 1) { s = [2, 5, 10, 3][rnd(0, 3)]; a = s * rnd(1, 5); return { q: "What comes next? " + [a, a + s, a + 2 * s, a + 3 * s].join(", ") + " ...", options: near(a + 4 * s, [a + 4 * s + 1, a + 4 * s - 1, a + 5 * s, a + 3 * s + 1]) }; }
+      if (k === 2) { a = rnd(21, 98); return { q: "Which number comes between " + (a - 1) + " and " + (a + 1) + "?", options: near(a, [a + 2, a - 2, a + 10, a - 10]) }; }
+      a = rnd(2, 9); s = rnd(0, a - 1); var big = a * 10 + s, rev = s * 10 + a; return { q: "Which number is the biggest?", options: near(big, [rev, big - 1, big - 10, big - 2]) }; },
+    venus: function () { var p = shuffleArray(SPANISH), w = p[0], back = Math.random() < 0.4; return { q: back ? "What does “" + w[1] + "” mean in English?" : "What is “" + w[0] + "” in Spanish?", options: p.slice(0, 4).map(function (x) { return x[back ? 0 : 1]; }) }; },
+    mars: function (n) { if (!FRESH.bag || !FRESH.bag.length || n === 0) FRESH.bag = shuffleArray(MARSQ); var m = FRESH.bag.pop(); return { q: m[0], options: m[1].slice() }; },
+    jupiter: function (n) { var a, b;
+      if (n === 0) { a = rnd(4, 9); b = rnd(3, 9); return { q: "You spot " + a + " moons, then find " + b + " more. How many moons is that?", options: near(a + b, [a + b + 1, a + b - 1, a + b + 2, a + b - 2]) }; }
+      if (n === 1) { a = rnd(12, 20); b = rnd(3, 9); return { q: "There are " + a + " moons. " + b + " hide behind Jupiter. How many can you still see?", options: near(a - b, [a - b + 1, a - b - 1, a - b + 2, a + b]) }; }
+      a = [2, 5, 10, 3][rnd(0, 3)]; b = rnd(3, 6); return { q: b + " rockets each carry " + a + " moon rocks. How many moon rocks altogether?", options: near(a * b, [a * b + a, a * b - a, a * b + 1, a + b]) }; }
+  };
+  function freshen(stop) {
+    if (stop.type === "match") stop.match.pairs = shuffleArray("ABDEGHNQRTFJLMP".split("")).slice(0, 5).map(function (c) { return [c, c.toLowerCase()]; });
+    if (FRESH[stop.id]) stop.round = 0;
+    nextQuiz(stop);
+  }
+  function nextQuiz(stop) { if (FRESH[stop.id]) { stop.quiz = FRESH[stop.id](stop.round); stop.quiz.answer = 0; } }
 
   // ---------- State ----------
   var state = { stopIndex: 0, stars: 0 };
@@ -614,6 +637,7 @@
 
   function renderMission(stop) {
     missionState = {};
+    freshen(stop);
     showScreen("screen-mission");
     document.getElementById("mission-planet-tag").textContent = stop.emoji + " " + stop.name;
     document.getElementById("mission-title").textContent = stop.missionTitle;
@@ -662,7 +686,7 @@
   function showTreasure() {
     document.getElementById("final-stars-count").textContent = state.stars;
     showScreen("screen-treasure");
-    spawnConfetti("#ffd166", 30);
+    if (window.Stage) Stage.party(["🗺️", "⭐", "🏆", "🪐"]); else spawnConfetti("#ffd166", 30);
     speak("You found the Lost Star Map! Well done, space explorer!");
   }
 
@@ -671,7 +695,8 @@
     var shuffled = shuffledOptions(stop.quiz);
     var qText = document.createElement("p");
     qText.style.fontSize = "17px"; qText.style.fontWeight = "700"; qText.style.lineHeight = "1.4"; qText.style.margin = "4px 0 16px";
-    qText.textContent = stop.quiz.q;
+    qText.className = "gth-q"; qText.textContent = stop.quiz.q;
+    if (FRESH[stop.id]) { var pr = document.createElement("div"); pr.className = "gth-dots"; for (var z = 0; z < 3; z++) pr.innerHTML += "<i class='" + (z < stop.round ? "d" : z === stop.round ? "c" : "") + "'></i>"; content.appendChild(pr); }
     content.appendChild(qText);
 
     var opts = document.createElement("div");
@@ -688,11 +713,15 @@
           btn.classList.add("correct");
           document.getElementById("feedback-msg").textContent = "Brilliant! 🎉";
           document.getElementById("feedback-msg").className = "feedback-msg";
-          setTimeout(missionComplete, 1300);
+          playTone([523.25, 659.25]); if (window.Stage) Stage.good();
+          if (FRESH[stop.id] && stop.round < 2) {
+            stop.round++;
+            setTimeout(function () { nextQuiz(stop); content.innerHTML = ""; document.getElementById("feedback-msg").textContent = ""; renderQuizMission(stop, content); speak(stop.quiz.q); }, 1300);
+          } else setTimeout(missionComplete, 1300);
         } else {
           btn.classList.add("wrong"); btn.classList.add("disabled");
           var m = document.getElementById("feedback-msg");
-          m.textContent = "Not quite — try again!"; m.classList.add("wrong");
+          m.textContent = "Not quite, try again!"; m.classList.add("wrong"); if (window.Stage) Stage.bad();
           playTone([220]);
         }
       });
@@ -703,13 +732,12 @@
 
   // ---------- Canvas tracing helpers ----------
   function setupCanvas(canvas) {
-    var internal = 300;
-    canvas.width = internal; canvas.height = internal;
-    return canvas.getContext("2d");
+    canvas.width = 1200; canvas.height = 1200; /* drawn in a 300 by 300 space, at a sharp size */
+    var c = canvas.getContext("2d"); c.scale(4, 4); return c;
   }
   function canvasPoint(canvas, evt) {
     var rect = canvas.getBoundingClientRect();
-    var scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+    var scaleX = 300 / rect.width, scaleY = 300 / rect.height;
     return { x: (evt.clientX - rect.left) * scaleX, y: (evt.clientY - rect.top) * scaleY };
   }
   function drawGuide(ctx, points, color) {
@@ -839,7 +867,14 @@
       ctx.stroke();
       ctx.restore();
 
-      ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      /* the asteroids that the path winds between */
+      [[60,215,26],[108,262,17],[82,152,13],[150,108,20],[148,40,15],[205,205,20],[252,232,26],[268,60,18],[30,60,20],[212,262,14],[28,270,14],[182,24,11]].forEach(function (a, k) {
+        ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(k); var g = ctx.createRadialGradient(-a[2] * 0.4, -a[2] * 0.4, 1, 0, 0, a[2]); g.addColorStop(0, "#d9cfc2"); g.addColorStop(1, "#6b5f57"); ctx.fillStyle = g;
+        ctx.beginPath(); for (var v = 0; v < 9; v++) { var rr = a[2] * (0.82 + ((k * 7 + v * 5) % 4) * 0.07), an = v * Math.PI * 2 / 9; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(40,30,30,.28)"; ctx.beginPath(); ctx.arc(a[2] * 0.25, a[2] * 0.1, a[2] * 0.2, 0, 7); ctx.arc(-a[2] * 0.3, a[2] * 0.35, a[2] * 0.13, 0, 7); ctx.fill(); ctx.restore();
+      });
+
+      ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
       ctx.fillText("🚀", start.x, start.y);
       ctx.fillText("⭐", goal.x, goal.y);
 
@@ -970,5 +1005,7 @@
   if (state.stopIndex > 0) { goToMap(); } // resume where left off
 })();
 </script>
+<script>window.STAGE={scene:'space',css:'body.stg #app{max-width:940px;display:block;min-height:0;padding:20px 20px 40px}\n.screen.active{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 60px)}\nbody.stg h1{-webkit-text-fill-color:#fff;background:none!important}.home-header p{color:#fff!important;font-size:22px!important}\n.btn-primary{background:linear-gradient(#ffe27a,#ff9e3d)!important;color:#4a2200!important;text-shadow:none!important}body.stg .btn{font-size:clamp(20px,2.6vw,26px);padding:16px 38px;border-radius:999px;align-self:center}\n.speak-btn,.back-btn{background:#ffffff26;border-color:#ffffff55;color:#fff;font-size:18px;padding:10px 20px}.topbar{background:none}.star-count,.total-stars{font-size:22px;background:#0d0f33b8;border-radius:999px;padding:8px 22px}\n.option-btn{background:#0d0f33a8;border:3px solid #ffffff40;border-radius:26px;font-size:clamp(19px,2.5vw,26px);padding:18px 22px;box-shadow:0 7px 0 #0005,0 16px 26px #0004}.option-btn .letter{width:46px;height:46px;font-size:22px;background:linear-gradient(#ffe27a,#ff9e3d);color:#4a2200}.option-btn.correct{background:linear-gradient(#3fd57a,#1f9e52)}.option-btn.wrong{background:linear-gradient(#ff8a8a,#c93a4a)}\n.feedback-msg{font-size:26px;min-height:36px}.progress-dots span{width:14px;height:14px}\n@media (min-width:760px){.options{display:grid;grid-template-columns:1fr 1fr;gap:16px}}\n.start-emoji{font-size:110px}.home-header p{max-width:640px!important}.story-card{font-size:20px;color:#fff;background:#0d0f3399;border:none;border-radius:30px;padding:24px;box-shadow:inset 0 0 0 3px #ffffff26}\n.mission-card{border:none;border-radius:36px;margin:0;background:#0d0f3399;box-shadow:0 18px 44px #0006,inset 0 0 0 3px #ffffff26;padding:28px}.mission-title{font-size:clamp(28px,4.4vw,46px)}.mission-instructions{font-size:21px;color:#e3e6ff}.mission-planet-tag{font-size:22px}.skill-tag{font-size:17px;padding:5px 16px}.gth-q{font-size:clamp(23px,3.2vw,34px)!important}.gth-dots{display:flex;gap:12px;justify-content:center;margin:12px 0 4px}.gth-dots i{width:20px;height:20px;border-radius:50%;background:#ffffff3a}.gth-dots .d{background:#5fe08a}.gth-dots .c{background:#ffd45c;transform:scale(1.25)}\n.canvas-wrap{max-width:min(520px,44dvh);background:#0d0f3399;border:none;box-shadow:inset 0 0 0 4px #ffffff33;border-radius:30px}.canvas-hint{font-size:19px;color:#fff}.match-col{max-width:220px;gap:14px}.match-item{font-size:40px;border-radius:24px;padding:10px 0;background:#0d0f33a8;box-shadow:0 6px 0 #0005}.match-item.selected{background:linear-gradient(#ffe27a,#ff9e3d);color:#4a2200}.match-item.matched{background:linear-gradient(#3fd57a,#1f9e52)}\n.parchment-card{padding:40px;border-radius:34px}.parchment-card h2{font-size:38px}.parchment-card .clue-text{font-size:28px}.parchment-card .next-dest,.earned-star{font-size:22px!important}.treasure-emoji{font-size:130px}.skill-recap{font-size:21px;max-width:520px;color:#fff}\n.music-toggle{width:58px;height:58px;font-size:26px;background:#0d0f33b8}\n@media (min-width:700px){.trail{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 14px}.trail-line{display:none}.trail-node{flex-direction:column;text-align:center;gap:8px}.node-circle{width:112px;height:112px;font-size:60px}.node-name{font-size:24px}.node-skill{font-size:17px;color:#e3e6ff}.node-lock{position:absolute;right:26%;top:78px;font-size:26px}.node-badge{width:34px;height:34px;font-size:20px}}.travel-screen:not(.active){display:none!important}.rocket-fly{font-size:120px}.travel-text{font-size:36px}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

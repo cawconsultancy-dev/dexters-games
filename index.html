@@ -283,7 +283,7 @@ const WORLDS=[
  {id:'studios',name:'Studios',em:'🎬',c:'#8e44ad',d:'#5b2373'},
  {id:'fun',name:'Just for fun',em:'🎉',c:'#ff5d8f',d:'#b02a5e'}];
 const GAMES=[
- ['rocket-race','Rocket Race','🛸','rockets','Spin the wheel and beat the alien to the finish'],
+ ['rocket-race','Rocket Race','🛸','rockets','Beat the alien, dodge the black holes and count down'],
  ['rocket-race-3d','Rocket Race 3D','🛸','rockets','Spin and count on across a 3D number board'],
  ['robo-snack','Robo Snack','🤖','rockets','Steer the robot to the cookie'],
  ['star-catcher','Star Catcher','🌟','rockets','Catch what the sign says, dodge the black holes'],
@@ -344,11 +344,11 @@ const GAMES=[
  ['number-bounce','Number Bounce','🟡','numbers','Bounce your ball into green and red numbers to make the target'],
  ['number-ball-run','Number Ball Run','🟦','numbers','Roll into the same number to double it'],
  ['number-ball-run-3d','Number Ball Run 3D','🟦','numbers','Roll into the same number to double it, now in 3D'],
- ['number-bond-blast','Number Bond Blast','💥','numbers','Make 10, 20 and 100'],
+ ['number-bond-blast','Number Bond Blast','💥','numbers','Make 10, 20, 100 and 1,000'],
  ['clock-rocket','Clock Rocket','🕒','numbers','Tell the time to fuel your rocket'],
  ['dexters-cafe',"Dexter's Café",'☕','numbers','Price the food, pay with coins and give change from £1',1],
- ['fraction-pizza','Fraction Pizza','🍕','numbers','Cut pizzas and cakes into halves and quarters, then serve three-quarters',1],
- ['shapes-game','Shapes Game','🔺','numbers','Names, sides and corners'],
+ ['fraction-pizza','Fraction Pizza','🍕','numbers','Cut pizzas and cakes, then name the fraction',1],
+ ['shapes-game','Shapes Game','🔺','numbers','Sides, corners and 3D shapes that spin'],
  ['countries-game','Countries Game','🏳️','world','Flags, capitals and continents'],
  ['country-number-run','Country Number Run','🙂','world','Smiley flags from Vatican City to Russia'],
  ['country-number-run-3d','Country Number Run 3D','🙂','world','Smiley flags from Vatican City to Russia, now in 3D'],
@@ -414,7 +414,7 @@ renderRecent();
 /* player */
 let open=null;
 /* where the logo sits in each game (bottom right unless that corner has buttons or busy play); checked game by game on 22/11/2026 */
-const WM={'chess':'tr','space-chess':'tr','push-crate':'bl','push-crate-3d':'bl','space-mix':'none','loop-rocket':'none','exoplanet-directory':'none','space-studio-3d':'tl','animal-studio':'tl','world-studio':'tl','body-studio':'tl','planet-face':'mr','magic-paint':'tl soft','marble-run':'mr'};
+const WM={'crazy-snake':'mr','crazy-snake-3d':'mr','chess':'tr','space-chess':'tr','push-crate':'bl','push-crate-3d':'bl','space-mix':'none','loop-rocket':'none','exoplanet-directory':'none','space-studio-3d':'tl','animal-studio':'tl','world-studio':'tl','body-studio':'tl','planet-face':'mr','magic-paint':'tl soft','marble-run':'mr'};
 const WMP={'space-studio':'tl','colour-mixer':'tl','voice-lab':'tl'};
 function placeWM(){if(!open)return;const p=innerHeight>innerWidth;$('wm').className='wm '+((p&&WMP[open])||WM[open]||'br');}
 addEventListener('resize',placeWM);

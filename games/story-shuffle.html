@@ -72,7 +72,7 @@ function $(id){return document.getElementById(id);}
 function confetti(set){const b=document.createElement('div');b.className='burst';const em=set||['⭐','🎉','✨','🌟','🎈'];for(let i=0;i<34;i++){const s=document.createElement('span');s.textContent=rand(em);s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*0.8+'s';b.appendChild(s);}document.body.appendChild(b);setTimeout(()=>b.remove(),3600);}
 function praise(){return rand(['Brilliant!','Well done!','Amazing!','Super!','Fantastic!','You did it!','Great job!']);}
 let onHome=null;
-function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">⌂ Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
+function topBar(mid,right){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button>'+(mid?'<span class="pill" id="mid">'+mid+'</span>':'')+(right!==undefined?'<span class="pill" id="right">'+right+'</span>':'')+'</div>';}
 function wireHome(){const h=$('home');if(h)h.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}if(onHome)onHome();showMenu();};}
 function menuScreen(cfg){GEN++;app.innerHTML='<div class="hero">'+cfg.hero+'</div><h1>'+cfg.title+'</h1><p class="sub">'+cfg.sub+'</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
  const m=$('modes');cfg.modes.forEach(md=>{const b=document.createElement('button');b.className='btn mode';b.style.background=md.col||'#3a86ff';b.innerHTML='<span class="em">'+md.em+'</span><span>'+md.name+'<small>'+md.desc+(cfg.best?cfg.best(md):'')+'</small></span>';b.onclick=()=>{audioInit();cfg.start(md);};m.appendChild(b);});
@@ -92,15 +92,29 @@ const STORIES=[
  {t:'Bedtime',c:[['🛁','Have a bath'],['🪥','Brush your teeth'],['📖','Read a story'],['😴','Go to sleep']]},
  {t:'Birthday party',c:[['🎂','Bake a cake'],['🕯️','Put on the candles'],['🎶','Sing happy birthday'],['🍰','Eat the cake!']]},
  {t:'Rainy day',c:[['☁️','Dark clouds come'],['🌧️','It rains'],['☔','Open the umbrella'],['🌈','A rainbow appears!']]},
- {t:'Apple tree',c:[['🌸','Blossom on the tree'],['🍏','Little apples grow'],['🍎','The apples go red'],['🧺','Pick the apples']]}];
+ {t:'Apple tree',c:[['🌸','Blossom on the tree'],['🍏','Little apples grow'],['🍎','The apples go red'],['🧺','Pick the apples']]},
+ {t:'Making a pizza',c:[['🫓','Roll out the dough'],['🍅','Spread the tomato sauce'],['🧀','Sprinkle on the cheese'],['🍕','Eat the hot pizza!']]},
+ {t:'Walking the dog',c:[['🦮','Clip on the lead'],['🌳','Walk to the park'],['🎾','Throw the ball'],['🏠','Walk back home']]},
+ {t:'The volcano',c:[['🌋','The volcano rumbles'],['🔥','Hot lava pours out'],['🪨','The lava cools into rock'],['🌱','Plants grow on the new rock']]},
+ {t:'Going swimming',c:[['🩳','Put on your trunks'],['🏊','Swim in the pool'],['🚿','Have a warm shower'],['👕','Get dressed again']]}];
+/* longer stories for Five-picture stories */
+const STORIES5=[
+ {t:'Mission to the Moon',c:[['👨‍🚀','Put on a space suit'],['🚀','Climb into the rocket'],['🔥','Blast off!'],['🌕','Walk on the Moon'],['🪂','Float back down to Earth']]},
+ {t:'How a fossil is made',c:[['🦕','A dinosaur dies long ago'],['🌊','Mud covers its bones'],['🪨','The mud slowly turns to rock'],['⛏️','A scientist digs it up'],['🏛️','It goes in a museum']]},
+ {t:'Pancake morning',c:[['🥚','Crack the eggs'],['🥣','Mix the batter'],['🍳','Cook it in the pan'],['🥞','Pile up the pancakes'],['😋','Eat them all up!']]},
+ {t:'A letter to Grandad',c:[['✏️','Write the letter'],['✉️','Put it in an envelope'],['📮','Post it in the post box'],['🚐','The post van carries it'],['🏠','It lands on the doormat']]},
+ {t:'Bread from a field',c:[['🌾','Wheat grows in a field'],['🚜','The farmer cuts the wheat'],['⚙️','A mill grinds it into flour'],['🔥','The baker bakes the dough'],['🍞','A warm loaf of bread']]},
+ {t:'A whole day',c:[['🌅','The sun comes up'],['🥣','Eat your breakfast'],['🥪','Eat your lunch'],['🍽️','Eat your tea'],['🌙','Go to bed']]},
+ {t:'The butterfly',c:[['🥚','A tiny egg on a leaf'],['🐛','A caterpillar hatches'],['🍃','It munches lots of leaves'],['💤','It rests in a chrysalis'],['🦋','A butterfly flies away!']]}];
 const MODES=[
  {id:'3',em:'📗',name:'Three-picture stories',desc:'First, next, last',n:3,col:'#2bb24c'},
- {id:'4',em:'📘',name:'Four-picture stories',desc:'First, next, then, last',n:4,col:'#3a86ff'}];
-const WORDS={3:['First','Next','Last'],4:['First','Next','Then','Last']};
+ {id:'4',em:'📘',name:'Four-picture stories',desc:'First, next, then, last',n:4,col:'#3a86ff'},
+ {id:'5',em:'📕',name:'Five-picture stories',desc:'Longer stories to put in order',n:5,col:'#9b5de5'}];
+const WORDS={3:['First','Next','Last'],4:['First','Next','Then','Last'],5:['First','Next','Then','After that','Last']};
 let G=null;
 function showMenu(){G=null;menuScreen({hero:'📚🦋',title:'Story Shuffle',sub:'The pictures got mixed up! Tap them in the right order to fix the story.',modes:MODES,start,best:m=>{const b=store.get('best_'+m.id,0);return b?' · best '+b+'/5':'';}});}
-function pick4(s,n){return n===4?s.c:[s.c[0],s.c[n===3?1:1],s.c[3]];}
-function start(m){GEN++;G={m,list:shuffle(STORIES).slice(0,5),q:0,score:0};ask();}
+function pick4(s,n){return n>=4?s.c:[s.c[0],s.c[n===3?1:1],s.c[3]];}
+function start(m){GEN++;G={m,list:shuffle(m.n===5?STORIES5:STORIES).slice(0,5),q:0,score:0};ask();}
 function ask(){const s=G.list[G.q],n=G.m.n,cards=pick4(s,n);G.cards=cards;G.next=0;G.miss=0;
  const order=shuffle(cards.map((c,i)=>i));
  app.innerHTML=topBar('Story '+(G.q+1)+' of 5','⭐ '+G.score)+'<div class="sub" style="font-weight:700">'+s.t+'</div>'+
@@ -121,5 +135,7 @@ onHome=()=>{G=null;};
 showMenu();
 
 </script>
+<script>window.STAGE={scene:'library',css:'\n.slotc{border-radius:24px;background:#3a1e0d88;border-color:#ffe9b8aa;font-weight:600;font-size:clamp(15px,2.2vw,21px);aspect-ratio:auto;height:clamp(150px,31dvh,280px)}\n.card{border-radius:24px;aspect-ratio:auto;height:clamp(150px,31dvh,280px);background:linear-gradient(#fffdf6,#ffeccc);font-weight:600;font-size:clamp(14px,2vw,20px);box-shadow:0 8px 0 #6b3a1e99,0 18px 30px #0004;transition:transform .15s}.card:active{transform:translateY(5px)}.card .e{font-size:clamp(46px,8.5vw,92px);margin-bottom:6px}\n.slotc .card{height:100%;padding:8px}.slots,.cards{gap:16px}.word{color:#ffe27a;font-size:clamp(24px,4vw,36px)}body.stg #app:has(.slots){max-width:1060px;gap:12px}#app:has(.slots)>.sub{font-size:clamp(22px,3.6vw,32px)}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

@@ -56,15 +56,18 @@ function say(t){if(!voiceOn)return;try{const s=speechSynthesis;s.cancel();const 
 function getBest(m){try{return parseInt(localStorage.getItem('clock_best_'+m))||0;}catch(e){return 0;}}
 function setBest(m,v){try{if(v>getBest(m))localStorage.setItem('clock_best_'+m,v);}catch(e){}}
 const NUM=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
-/* a time is {h:1-12, m:0|15|30|45} */
+/* a time is {h:1-12, m:0 to 55 in fives} */
 function words(t){const nextH=t.h%12+1;
- if(t.m===0)return t.h+" o'clock";if(t.m===30)return 'half past '+t.h;if(t.m===15)return 'quarter past '+t.h;return 'quarter to '+nextH;}
-function spoken(t){return words(t).replace(/\d+/,n=>NUM[+n]);}
+ if(t.m===0)return t.h+" o'clock";if(t.m===30)return 'half past '+t.h;if(t.m===15)return 'quarter past '+t.h;if(t.m===45)return 'quarter to '+nextH;return t.m<30?t.m+' past '+t.h:(60-t.m)+' to '+nextH;}
+const BIGN={20:'twenty',25:'twenty-five'};
+function spoken(t){return words(t).replace(/\d+/g,n=>BIGN[n]||NUM[+n]);}
+/* the same time as a digital clock shows it */
+function digital(t){return t.h+':'+String(t.m).padStart(2,'0');}
 function same(a,b){return a.h===b.h&&a.m===b.m;}
 function clockSVG(t,size){const s=size||220,c=s/2,R=s*0.46;let h='<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" aria-label="clock">';
  h+='<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="#fffdf4" stroke="#ffd400" stroke-width="'+s*0.035+'"/>';
  for(let i=0;i<60;i++){const a=i/60*Math.PI*2,big=i%5===0,r1=R*(big?0.84:0.9),r2=R*0.95;h+='<line x1="'+(c+Math.sin(a)*r1)+'" y1="'+(c-Math.cos(a)*r1)+'" x2="'+(c+Math.sin(a)*r2)+'" y2="'+(c-Math.cos(a)*r2)+'" stroke="#1a1a2e" stroke-width="'+(big?s*0.014:s*0.006)+'"/>';}
- for(let n=1;n<=12;n++){const a=n/12*Math.PI*2,r=R*0.7;h+='<text x="'+(c+Math.sin(a)*r)+'" y="'+(c-Math.cos(a)*r)+'" font-family="Arial" font-weight="700" font-size="'+s*0.1+'" fill="#1a1a2e" text-anchor="middle" dominant-baseline="central">'+n+'</text>';}
+ for(let n=1;n<=12;n++){const a=n/12*Math.PI*2,r=R*0.7;h+='<text x="'+(c+Math.sin(a)*r)+'" y="'+(c-Math.cos(a)*r)+'" font-family="Fredoka,Arial" font-weight="700" font-size="'+s*0.1+'" fill="#1a1a2e" text-anchor="middle" dominant-baseline="central">'+n+'</text>';}
  /* the hour hand moves part of the way to the next hour, as on a real clock */
  const ha=((t.h%12)+t.m/60)/12*Math.PI*2,ma=t.m/60*Math.PI*2;
  h+='<line x1="'+c+'" y1="'+c+'" x2="'+(c+Math.sin(ha)*R*0.45)+'" y2="'+(c-Math.cos(ha)*R*0.45)+'" stroke="#e63946" stroke-width="'+s*0.045+'" stroke-linecap="round"/>';
@@ -74,6 +77,8 @@ const MODES=[
  {id:'oclock',em:'🕐',name:"O'clock and half past",desc:'Read the clock',mins:[0,30],type:'read'},
  {id:'quarter',em:'🕒',name:'Quarter past and quarter to',desc:'Read the clock',mins:[15,45],type:'read'},
  {id:'find',em:'🔎',name:'Find the clock',desc:'Pick the clock that shows the time',mins:[0,15,30,45],type:'find'},
+ {id:'five',em:'⏱️',name:'Five-minute times',desc:'20 past, 25 to and all the rest',mins:[5,10,20,25,35,40,50,55],type:'read'},
+ {id:'dig',em:'📟',name:'Digital clock',desc:'Match the clock face to a digital time',mins:[0,5,10,15,20,25,30,35,40,45,50,55],type:'read',dig:true},
  {id:'mixed',em:'🚀',name:'Mixed mission',desc:'Everything together',mins:[0,15,30,45],type:'mixed'}];
 let st=null;
 function rand(a){return a[Math.floor(Math.random()*a.length)];}
@@ -83,6 +88,7 @@ function options(t,mins){const opts=[t];
  const cands=[{h:t.h%12+1,m:t.m},{h:(t.h+10)%12+1,m:t.m}];
  if(t.m===15)cands.push({h:t.h%12+1,m:45},{h:t.h,m:45});if(t.m===45)cands.push({h:t.h,m:15},{h:(t.h+10)%12+1,m:15});
  if(t.m===30)cands.push({h:t.h,m:0},{h:t.h%12+1,m:0});if(t.m===0)cands.push({h:t.h,m:30},{h:(t.h+10)%12+1,m:30});
+ if(t.m%15){cands.push({h:t.h,m:60-t.m},{h:t.h,m:(t.m+30)%60});}
  for(const c of cands.sort(()=>Math.random()-0.5)){if(opts.length>=4)break;if(!opts.some(o=>same(o,c)))opts.push(c);}
  while(opts.length<4){const c=randTime(mins);if(!opts.some(o=>same(o,c)))opts.push(c);}
  return opts.sort(()=>Math.random()-0.5);}
@@ -93,28 +99,33 @@ function menu(){st=null;app.innerHTML='<img src="../img/logo-192.png" alt="" sty
 function start(md){st={md,q:0,score:0,streak:0,list:[]};
  for(let i=0;i<10;i++){const type=md.type==='mixed'?(i%3===2?'find':'read'):md.type;st.list.push({t:randTime(md.mins),type});}
  ask();}
+/* a big see-through rocket that fills with fuel, one tenth for each right answer */
+function rocketSVG(){return '<svg viewBox="0 0 140 300"><defs><clipPath id="rkc"><path d="M70 8C108 46 112 110 108 200H32C28 110 32 46 70 8Z"/></clipPath><linearGradient id="rkf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><path d="M34 150L6 214L34 206ZM106 150L134 214L106 206Z" fill="#e8483f"/><path d="M70 8C108 46 112 110 108 200H32C28 110 32 46 70 8Z" fill="#eef3ff"/><g clip-path="url(#rkc)"><rect id="fuel" x="20" width="100" height="200" y="'+(200-st.score*19)+'" fill="url(#rkf)" style="transition:y .7s"/><path d="M70 0C108 40 112 60 110 78H30C28 60 32 40 70 0Z" fill="#e8483f"/><path d="M38 0v220h14V0z" fill="#fff" opacity=".35"/></g><circle cx="70" cy="112" r="19" fill="#1f3a8f" stroke="#fff" stroke-width="6"/><circle cx="64" cy="106" r="6" fill="#fff" opacity=".8"/><rect x="42" y="200" width="56" height="14" rx="5" fill="#8a93b3"/><path class="fl" d="M50 216Q70 '+(228+st.score*7)+' 90 216Z" fill="#ffb52e"/></svg>';}
+function fuelTo(n){const f=document.getElementById('fuel');if(f){f.setAttribute('y',200-n*19);f.style.y=(200-n*19)+'px';}const r=document.getElementById('rk');if(r){r.classList.remove('bump');void r.offsetWidth;r.classList.add('bump');}}
 function ask(){const it=st.list[st.q],md=st.md,opts=options(it.t,md.mins);let locked=false;
- app.innerHTML='<div class="top"><button class="btn home" id="home">⌂ Menu</button><span class="pill">Question '+(st.q+1)+' of 10</span><span class="pill">⭐ '+st.score+'</span></div>'+
- '<div class="fuel"><span class="rocket" id="rk">🚀</span><div class="bar"><i id="fuel" style="width:'+(st.score*10)+'%"></i></div><span>⛽</span></div>'+
- (it.type==='read'?'<div class="q">What time is it?</div><div class="clockwrap">'+clockSVG(it.t,Math.min(260,innerWidth*0.62))+'</div>':'<div class="q">Find the clock that says<br><span style="color:#ffd400">'+words(it.t)+'</span></div>')+
+ app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">Question '+(st.q+1)+' of 10</span><span class="pill">⭐ '+st.score+'</span></div>'+
+ '<div class="tank" id="rk">'+rocketSVG()+'</div>'+
+ (it.type==='read'?'<div class="q">What time is it?</div><div class="clockwrap">'+clockSVG(it.t,Math.min(400,innerWidth*0.62,innerHeight*0.42))+'</div>':'<div class="q">Find the clock that says<br><span style="color:#ffd400">'+words(it.t)+'</span></div>')+
  '<div class="answers" id="ans"></div><div class="msg" id="msg"></div>';
  document.getElementById('home').onclick=menu;
  say(it.type==='read'?'What time is it?':'Find the clock that says '+spoken(it.t));
  const box=document.getElementById('ans');
  opts.forEach(o=>{const b=document.createElement('button');b.className='btn ans'+(it.type==='find'?' clockans':'');
-  b.innerHTML=it.type==='read'?words(o):clockSVG(o,Math.min(150,innerWidth*0.36));
+  b.innerHTML=it.type==='read'?(md.dig?'<span class="dig">'+digital(o)+'</span>':words(o)):clockSVG(o,Math.min(210,innerWidth*0.36,innerHeight*0.25));
   b.onclick=()=>{if(locked)return;locked=true;const ok=same(o,it.t);const msg=document.getElementById('msg');
-   if(ok){b.classList.add('right');st.score++;st.streak++;sGood();msg.textContent=rand(['Brilliant!','Spot on!','Rocket fuel added!','Well done!'])+(st.streak>=3?' 🔥 '+st.streak+' in a row':'');say('Yes! '+spoken(it.t));document.getElementById('fuel').style.width=(st.score*10)+'%';}
+   if(ok){b.classList.add('right');st.score++;st.streak++;sGood();msg.textContent=rand(['Brilliant!','Spot on!','Rocket fuel added!','Well done!'])+(st.streak>=3?' 🔥 '+st.streak+' in a row':'');say('Yes! '+spoken(it.t));fuelTo(st.score);}
    else{b.classList.add('wrong');st.streak=0;sBad();[...box.children].forEach((c,i)=>{if(same(opts[i],it.t))c.classList.add('right');});
-    msg.textContent='It was '+words(it.t)+'.'+(it.t.m===30||it.t.m===45?' Look at where the short red hand is.':'');say('Good try. It was '+spoken(it.t));}
+    msg.textContent='It was '+(md.dig?digital(it.t)+', '+words(it.t):words(it.t))+'.'+(it.t.m>=30?' Look at where the short red hand is.':'');say('Good try. It was '+spoken(it.t));}
    setTimeout(()=>{st.q++;if(st.q<10)ask();else result();},ok?1300:2600);};
   box.appendChild(b);});}
 function result(){const md=st.md,s=st.score;setBest(md.id,s);sWin();
  const line=s===10?'Perfect! Your rocket has full fuel!':s>=7?'Great time-telling!':s>=4?'Good effort, keep practising!':'Nice try, let\'s fuel up again!';
- app.innerHTML='<h1>Mission complete</h1><div class="result"><div style="font-size:70px" id="rk">🚀</div><div class="big">'+s+'/10</div><p class="sub">'+line+'</p><p class="sub">Best for this mission: '+getBest(md.id)+'/10</p></div><button class="btn" id="again" style="background:#2bb24c">Play again</button><button class="btn" id="menu" style="background:#6a4c93">Choose a mission</button>';
+ app.innerHTML='<h1>Mission complete</h1><div class="result"><div style="font-size:110px;line-height:1.1" id="rk">🚀</div><div class="big">'+s+'/10</div><p class="sub">'+line+'</p><p class="sub">Best for this mission: '+getBest(md.id)+'/10</p></div><button class="btn" id="again" style="background:#2bb24c">Play again</button><button class="btn" id="menu" style="background:#6a4c93">Choose a mission</button>';
  say(s+' out of 10. '+line);if(s>=7)setTimeout(()=>{const r=document.getElementById('rk');if(r)r.classList.add('launch');},300);
  document.getElementById('again').onclick=()=>start(md);document.getElementById('menu').onclick=menu;}
 menu();
 </script>
+<script>window.STAGE={scene:'space',css:'\n.tank{position:fixed;right:max(18px,3vw);bottom:20px;width:clamp(76px,11vw,150px);filter:drop-shadow(0 14px 18px #0006)}.tank svg{display:block;width:100%;overflow:visible}.tank.bump{animation:stgJump .5s}.tank .fl{animation:stgFloat .5s infinite}@media (max-width:760px){.tank{display:none}}\n.clockwrap{background:#ffffff26;padding:14px;box-shadow:0 18px 44px #0006}.q{font-size:clamp(26px,4.6vw,42px);font-weight:700;text-shadow:0 3px 8px #0007}\n.answers{gap:18px}.ans{background:linear-gradient(#fff,#dfe7ff)!important;color:#2a2450!important;font-size:clamp(22px,3.5vw,36px)!important;font-weight:700!important;text-shadow:none!important;min-height:92px}.ans.right{background:linear-gradient(#a7f0b8,#3fc463)!important}.ans.wrong{background:linear-gradient(#ffd6d6,#ff8a8a)!important}\n.dig{font-family:"Courier New",monospace;font-weight:700;background:#14213a;color:#7dffb0;padding:4px 18px;border-radius:12px;letter-spacing:2px}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.clockwrap){display:grid;max-width:1000px;grid-template-columns:auto minmax(300px,1fr);align-content:center;column-gap:36px;padding-right:0}#app:has(.clockwrap) .top,#app:has(.clockwrap) .q,#app:has(.clockwrap) .msg{grid-column:1/-1}#app:has(.clockwrap) .answers{grid-template-columns:1fr;max-width:380px}body.stg #app:has(.top){padding-right:0}}'};</script>
+<script src="lib/stage.js"></script>
 </body>
 </html>

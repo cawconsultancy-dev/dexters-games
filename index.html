@@ -581,10 +581,10 @@ function niceVoice(v){let n=v.name.replace(/\s*\((enhanced|premium|natural)\)/i,
 function renderVoices(){if(!window.DGVoice||!$('vlist'))return;const own=DGVoice.own();$('vipad').classList.toggle('on',own);
  $('vstate').textContent=own?"Now using: the iPad's own voice.":DGVoice.hasPremium()?'✅ Premium voice found on this device.':'This device is not showing the games a Premium voice.';const vs=DGVoice.list().filter(v=>DGVoice.quality(v)>-20).slice(0,14);const cur=DGVoice.current();const p=DGVoice.pref();
  if(!vs.length){$('vlist').innerHTML='<span>No voices found on this device yet.</span>';return;}
- $('vlist').innerHTML=vs.map(v=>{const d=niceVoice(v);return '<button class="vbtn'+(cur&&cur.name===v.name?' on':'')+'" data-v="'+esc(v.name)+'">'+(d.star?'⭐ ':'')+esc(d.n)+' <small>'+d.acc+'</small></button>';}).join('');
+ $('vlist').innerHTML=vs.map(v=>{const d=niceVoice(v);return '<button class="vbtn'+(cur&&cur.name===v.name&&cur.voiceURI===v.voiceURI?' on':'')+'" data-v="'+esc(v.name)+'" data-u="'+esc(v.voiceURI||'')+'">'+(d.star?'⭐ ':'')+esc(d.n)+' <small>'+d.acc+'</small></button>';}).join('');
  document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('on',+b.dataset.rate===((p&&p.rate)||0.95)));}
 document.addEventListener('click',e=>{if(!window.DGVoice)return;const b=e.target.closest('[data-v]');const p=DGVoice.pref()||{};
- if(b){DGVoice.set(b.dataset.v,p.rate,1);renderVoices();DGVoice.test("Hello Dexter! I'm your new voice. Let's play!");return;}
+ if(b){DGVoice.set(b.dataset.v,p.rate,1,b.dataset.u);renderVoices();DGVoice.test("Hello Dexter! I'm your new voice. Let's play!");return;}
  const r=e.target.closest('[data-rate]');if(r){DGVoice.setRate(+r.dataset.rate);renderVoices();DGVoice.test('This is how fast I talk.');return;}
  if(e.target.closest('#vipad')){DGVoice.set(DGVoice.IPAD,p.rate,1);renderVoices();DGVoice.test("Hello Dexter! This is the iPad's own voice. Let's play!");return;}
  if(e.target.closest('#vauto')){DGVoice.auto();renderVoices();DGVoice.test("Hello Dexter! Let's play!");}});

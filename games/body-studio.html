@@ -83,6 +83,10 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 /* tablet: bigger buttons and names, easier for small fingers */
 @media (min-width:760px) and (min-height:700px){.tb{height:44px;font-size:17px}.st{width:80px;font-size:13px;line-height:1.1}.tools{width:min(1100px,calc(100% - 16px))}}
 @media (min-width:760px) and (min-height:940px){.tb{height:50px;min-width:50px;font-size:18px;padding:0 14px}.st{width:88px;font-size:14px}.st canvas{width:62px;height:62px}.trow{gap:9px}}
+/* phones: the card always fits the width, and when the phone is on its side it is smaller and can be scrolled */
+.ov{grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ov>.card{margin:auto;max-width:100%}
+@media (max-height:480px){.ov,.ov#title{padding:12px 16px;place-items:start center}.ov>.card,.ov#title>.card{width:min(560px,100%);padding:12px 20px 14px;border-radius:26px;margin:auto}.ov .icon{width:58px;height:58px;font-size:32px;margin:0 auto 6px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--gold,#f2b33d)}.ov .icon canvas,.ov .icon img,.ov .icon svg{max-width:44px;max-height:44px}.ov .card h1{font-size:28px;margin:2px 0 3px}.ov .card p{font-size:16px;line-height:1.25;margin:0 auto 8px;max-width:none}.ov .card .hint{font-size:14px;margin:-2px 0 8px}.ov .card .go,.ov .card .play{padding:9px;font-size:22px;margin-top:2px;position:sticky;bottom:7px;z-index:2}.ov .card .row{margin-top:10px}.ov .card .ghost{padding:8px}.ov .card .best{margin-top:7px;font-size:15px}.ov .card .big{font-size:46px;margin:2px 0}}
 </style>
 </head>
 <body>

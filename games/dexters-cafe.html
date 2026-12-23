@@ -94,7 +94,7 @@ function getBest(m){try{return parseInt(localStorage.getItem('cafe_best_'+m+'_'+
 function setBest(m,v){try{if(v>getBest(m))localStorage.setItem('cafe_best_'+m+'_'+level,v);}catch(e){}}
 
 let G=null;const ROUND=8;
-function menuScreen(){G=null;speechSynthesis&&speechSynthesis.cancel();
+function menuScreen(){G=null;window.speechSynthesis&&speechSynthesis.cancel();
  app.innerHTML='<h1>☕ Dexter\'s Café</h1><p class="sub">Price the food, take the coins, give the change</p>'+
  '<div class="lv">'+Object.keys(LEVELS).map(k=>'<button data-lv="'+k+'" class="'+(k===level?'on':'')+'">'+LEVELS[k].name+'<br><small>up to '+LEVELS[k].max+'p</small></button>').join('')+'</div>'+
  '<div class="modes">'+

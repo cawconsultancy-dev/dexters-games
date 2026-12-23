@@ -124,7 +124,7 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
  if(G.noPause)$('pauseBtn').hidden=true;
  fit();G.init();show('title');requestAnimationFrame(frame);}
 
-const G={title:'Turbo Lanes',icon:'🏎️',sub:'Zoom down the road, dodge the traffic and collect the coins!',hint:'Tap left or right to change lanes. Grab a star for super speed.',unit:'points',scoreIcon:'🪙',lives:3};
+const G={title:'Turbo Lanes',icon:'🏎️',sub:'Zoom down the road, dodge the traffic and collect the coins!',hint:'Tap left or right to change lanes. Grab a star for super speed, a shield or a magnet!',unit:'points',scoreIcon:'🪙',lives:3};
 const CARC=['#4cc9f0','#ffd23f','#9b5de5','#06d6a0','#ff8fe0','#f8f9fa','#ff9e3d'];
 let S,road,P,traffic,coins,stars,scroll,speed,inv,power,spawnT,coinT,distS,props;
 G.resize=()=>{S=Math.min(W,H*0.7,700)/400;const rw=Math.min(W*0.82,560);road={x:(W-rw)/2,w:rw,lw:rw/3};};
@@ -177,5 +177,7 @@ boot();
 <script>window.SPLUS={medals:[25,75,200]};window.STAGE={raw:true};</script>
 <script src="lib/stage.js"></script>
 <script src="lib/shell-plus.js"></script>
+<script>window.GIFTS={first:8,r:52,bubble:62,still:1,spawn:()=>[laneX(rint(0,2)),-60*S-(typeof AH==='number'?AH:0)],move:(g,dt)=>{g.y+=speed*(power>0?1.6:1)*dt;},me:()=>[P.x,P.y],pull:()=>coins.forEach(c=>{if(c.y<P.y&&P.y-c.y<240*S)c.lane=P.lane;})};</script>
+<script src="lib/gifts.js"></script>
 </body>
 </html>

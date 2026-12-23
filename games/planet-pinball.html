@@ -305,6 +305,7 @@ function resetBall(){ball={x:4.5,y:0.7,vx:0,vy:0,inLane:true};phase='ready';}
 function launch(){if(phase!=='ready')return;phase='play';ball.vx=-0.2;ball.vy=20.5+Math.random()*1.5;ball.inLane=true;launchT=performance.now()/1000;tone(200,0.25,'sawtooth',0.07,0,700);}
 /* ---------- 3D ---------- */
 let renderer=null,scene,camera,sphereGeo,boxGeo,objs={},ballMesh,flipMesh={},bumpMesh=[];
+let decor=[];
 function initGL(){if(renderer||!window.THREE)return;try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.1,400);sphereGeo=new THREE.SphereGeometry(1,40,28);boxGeo=new THREE.BoxGeometry(1,1,1);resizeGL();}catch(e){renderer=null;}}
 function resizeGL(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();placeCam();}
 function placeCam(){if(!camera)return;const a=camera.aspect;const dist=a<0.8?25:a<1.2?22:18;camera.position.set(CX,dist*0.86,dist*0.33+1);camera.lookAt(CX,0,-9.3);}
@@ -318,8 +319,18 @@ function tableTex(){const c=document.createElement('canvas');c.width=512;c.heigh
  x.fillStyle='rgba(120,200,255,0.5)';x.font='700 28px Fredoka, sans-serif';x.fillText('▲',tx(4.5),ty(2.2));x.fillText('▲',tx(4.5),ty(3.4));return new THREE.CanvasTexture(c);}
 function makeFaceSprite(id){const fc=document.createElement('canvas');fc.width=fc.height=160;const ft=new THREE.CanvasTexture(fc);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ft,transparent:true,depthWrite:false}));s.renderOrder=2;s.userData={fc,ft,key:''};return s;}
 function drawFace(s,id,open){const key=(blinkOf(id)?'b':'o')+Math.round(open*10);if(key===s.userData.key)return;s.userData.key=key;const c=s.userData.fc.getContext('2d');c.clearRect(0,0,160,160);c.save();c.translate(80,80);faceOpen=open;face(c,64,id,STARC[id]?'#5a2a10':undefined);faceOpen=0;c.restore();s.userData.ft.needsUpdate=true;}
-function buildScene(){initGL();if(!renderer)return false;while(scene.children.length)scene.remove(scene.children[0]);
- scene.background=new THREE.Color(0x050a24);scene.add(new THREE.AmbientLight(0xffffff,0.6));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(-4,14,6);scene.add(dl);
+/* let go of the old level's pictures and shapes before building the next one, so a long session does not fill the iPad's memory */
+function clearScene(){const seen=new Set();scene.traverse(o=>{if(o.geometry)seen.add(o.geometry);[].concat(o.material||[]).forEach(m=>{if(m.map)seen.add(m.map);seen.add(m);});});if(scene.background&&scene.background.isTexture)seen.add(scene.background);seen.forEach(x=>{if(x.dispose)x.dispose();});while(scene.children.length)scene.remove(scene.children[0]);}
+/* a painted space sky: glowing clouds of gas and lots of stars, a different colour each time */
+function nebula(h1,h2){const c=document.createElement('canvas');c.width=1024;c.height=640;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,640);g.addColorStop(0,'#070926');g.addColorStop(1,'#1a1048');x.fillStyle=g;x.fillRect(0,0,1024,640);
+ const R=seeded(h1+h2);x.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const px=R()*1024,py=R()*640,r=90+R()*210,q=x.createRadialGradient(px,py,0,px,py,r),h=(i%2?h1:h2)+R()*30-15;q.addColorStop(0,'hsla('+h+',80%,45%,.17)');q.addColorStop(1,'hsla('+h+',80%,40%,0)');x.fillStyle=q;x.fillRect(px-r,py-r,r*2,r*2);}
+ for(let i=0;i<420;i++){x.fillStyle='rgba(255,255,255,'+(0.25+R()*0.7)+')';x.beginPath();x.arc(R()*1024,R()*640,0.4+R()*R()*2,0,7);x.fill();}x.globalCompositeOperation='source-over';const t=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding&&renderer.outputEncoding===THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t;}
+function buildScene(){initGL();if(!renderer)return false;clearScene();
+ scene.background=nebula([265,200,320,180,20,230,300,150,340][(level-1)%9],[200,320,240,280,300,170,210,260,200][(level-1)%9]);
+ /* worlds floating beside the table */
+ decor=[];[['jupiter',-15,-3,-20,5],['neptune',16,-2,-26,4.4],['mars',12.5,-3,-8,2.2],['earth',-12,-3,-6,2.3],['venus',-21,2,-34,3.6],['uranus',24,4,-40,5]].forEach(([n,x,y,z,r],i)=>{const m=new THREE.Mesh(sphereGeo,new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(texCanvas(n))}));m.scale.set(r,r,r);m.position.set(x,y,z);m.rotation.z=0.25;scene.add(m);decor.push(m);
+  if(i<2){const rg=new THREE.Mesh(new THREE.TorusGeometry(r*1.55,r*0.13,2,60),new THREE.MeshLambertMaterial({color:i?0xbfe8ff:0xffd9a0,transparent:true,opacity:0.8}));rg.position.copy(m.position);rg.rotation.set(1.2,0.3,0);scene.add(rg);}});
+ scene.add(new THREE.AmbientLight(0xffffff,0.6));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(-4,14,6);scene.add(dl);
  const N=900,pos=new Float32Array(N*3),R=seeded(9);for(let i=0;i<N;i++){const u=R()*2-1,a=R()*Math.PI*2,s=Math.sqrt(1-u*u),d=140;pos[i*3]=Math.cos(a)*s*d;pos[i*3+1]=Math.abs(u)*d*0.8-20;pos[i*3+2]=Math.sin(a)*s*d;}
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.9})));
  const tb=new THREE.Mesh(new THREE.BoxGeometry(10,0.4,19),new THREE.MeshLambertMaterial({map:tableTex()}));tb.position.set(0,-0.2,-9.5);scene.add(tb);
@@ -347,7 +358,7 @@ function render3(dt){if(!renderer)return;const t=performance.now()/1000;nowS=t;
   if(b.mesh&&b.id!=='post'&&b.id!=='rock')b.mesh.rotation.y+=dt*0.6;
   if(b.ring){const on=lit[b.id];b.ring.material.color.setHex(on?0xffd23a:0x5a5a7a);}
   if(b.fs){const toCam=camera.position.clone().sub(b.mesh.position).normalize();b.fs.position.copy(b.mesh.position).addScaledVector(toCam,b.r*p*1.6);b.fs.scale.set(b.r*p*2.3,b.r*p*2.3,1);drawFace(b.fs,b.id,b.pulse>0?0.8:0);}});
- renderer.render(scene,camera);}
+ const q=performance.now()/1000;decor.forEach((m,i)=>m.rotation.y=q*(0.15+i*0.024));renderer.render(scene,camera);}
 /* ---------- HUD ---------- */
 const ICON={};function iconOf(id){if(ICON[id])return ICON[id];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const src=texCanvas(id);x.save();x.beginPath();x.arc(32,32,28,0,7);x.clip();x.drawImage(src,0,0,256,256,4,4,56,56);x.restore();ICON[id]=c;return c;}
 function drawHUD(){ctx.clearRect(0,0,W,H);if(state!=='play')return;const L=LEVELS[level-1];

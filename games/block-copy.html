@@ -142,16 +142,18 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 const G={title:'Block Copy 3D',icon:'🧊',sub:'Look at the shape, then build the same one with blocks. Drag to spin it round and see every side!',hint:'Tap a square to add a block. Use Take away to remove one.',unit:'shapes',scoreIcon:'🧊'};
 const LV=[[1,1,0,0,0,0,0,0,0],[1,1,1,0,0,0,0,0,0],[2,1,0,0,0,0,0,0,0],[1,1,0,1,1,0,0,0,0],[2,1,0,1,0,0,0,0,0],[3,2,1,0,0,0,0,0,0],[1,0,1,0,2,0,1,0,1],[2,2,2,1,1,1,0,0,0],[3,0,3,0,0,0,3,0,3],[1,2,3,2,3,2,3,2,1],[0,1,0,1,3,1,0,1,0],[3,2,1,2,0,0,1,0,0],[1,0,2,0,3,0,2,0,1],[2,2,2,2,0,2,2,2,2],[3,3,0,3,0,0,1,1,1],[0,2,0,2,3,2,1,2,1],[1,2,3,1,2,3,0,0,3],[3,1,3,1,0,1,3,1,3],[2,3,1,0,2,3,1,0,2],[3,2,3,1,3,0,2,1,3]],NL=LV.length;
-const COLS=['#ff6b6b','#ffd23f','#4cc9f0'];
-let renderer=null,sT,sB,cam,gT,gB,boxGeo,mats,tileMat,tileGeo,goal,mine,yaw=0.7,remove=false,tR,bR,press=null,ray,pop=0;
+const COLS=['#f0445a','#ffc21f','#2fa8f0'];
+let studGeo,edgeMat,edgeGeo,renderer=null,sT,sB,cam,gT,gB,boxGeo,mats,tileMat,tileGeo,goal,mine,yaw=0.7,remove=false,tR,bR,press=null,ray,pop=0;
 function initGL(){if(renderer||!window.THREE)return;try{renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
- const mk=()=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x8899cc,0.85));const d=new THREE.DirectionalLight(0xffffff,0.7);d.position.set(3,6,4);s.add(d);return s;};
+ const mk=()=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x8899cc,0.85));const d=new THREE.DirectionalLight(0xffffff,0.7);d.position.set(3,6,4);d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});d.shadow.bias=-0.002;s.add(d);return s;};renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  sT=mk();sB=mk();gT=new THREE.Group();gB=new THREE.Group();sT.add(gT);sB.add(gB);cam=new THREE.PerspectiveCamera(40,1,0.1,100);boxGeo=new THREE.BoxGeometry(0.98,0.98,0.98);tileGeo=new THREE.BoxGeometry(1,0.12,1);
- mats=COLS.map(c=>new THREE.MeshLambertMaterial({color:c}));tileMat=[new THREE.MeshLambertMaterial({color:'#dfe6ff'}),new THREE.MeshLambertMaterial({color:'#c9d4ff'})];ray=new THREE.Raycaster();resizeGL();}catch(e){renderer=null;}}
+ mats=COLS.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.02}));tileMat=[new THREE.MeshStandardMaterial({color:'#58c274',roughness:0.6}),new THREE.MeshStandardMaterial({color:'#49b066',roughness:0.6})];studGeo=new THREE.CylinderGeometry(0.17,0.17,0.13,20);edgeMat=new THREE.LineBasicMaterial({color:'#000000',transparent:true,opacity:0.22});edgeGeo=new THREE.EdgesGeometry(boxGeo);ray=new THREE.Raycaster();resizeGL();}catch(e){renderer=null;}}
 function resizeGL(){if(renderer)renderer.setSize(innerWidth,innerHeight,false);}
 function fill(g,h,pick){while(g.children.length)g.remove(g.children[0]);for(let j=0;j<3;j++)for(let i=0;i<3;i++){const x=(i-1)*1.05,z=(j-1)*1.05;
- const t=new THREE.Mesh(tileGeo,tileMat[(i+j)%2]);t.position.set(x,-0.06,z);t.userData={i,j};g.add(t);
- for(let k=0;k<h[j*3+i];k++){const b=new THREE.Mesh(boxGeo,mats[k%3]);b.position.set(x,0.49+k,z);b.userData={i,j,k};g.add(b);}}}
+ const t=new THREE.Mesh(tileGeo,tileMat[(i+j)%2]);t.position.set(x,-0.06,z);t.userData={i,j};t.receiveShadow=true;if(!h[j*3+i])studs(t,tileMat[(i+j)%2],0.1);g.add(t);
+ for(let k=0;k<h[j*3+i];k++){const b=new THREE.Mesh(boxGeo,mats[k%3]);b.position.set(x,0.49+k,z);b.userData={i,j,k};b.castShadow=b.receiveShadow=true;{const ln=new THREE.LineSegments(edgeGeo,edgeMat);ln.raycast=()=>{};b.add(ln);}if(k===h[j*3+i]-1)studs(b,mats[k%3],0.54);g.add(b);}}}
+/* four studs on top, like a real building brick; a tap on a stud counts as a tap on its brick */
+function studs(m,mat,y){[-0.24,0.24].forEach(x=>[-0.24,0.24].forEach(z=>{const s=new THREE.Mesh(studGeo,mat);s.position.set(x,y,z);s.castShadow=true;s.raycast=()=>{};m.add(s);}));}
 function gen(){goal=LV[lvl].slice();mine=Array(9).fill(0);remove=false;setMode();if(renderer){fill(gT,goal);fill(gB,mine);}layout();}
 function layout(){const top=W<560?120:86,bot=90;if(W>=H){const w=(W-36)/2;tR={x:12,y:top,w,h:H-top-bot};bR={x:24+w,y:top,w,h:H-top-bot};}
  else{const h=(H-top-bot-12)/2;tR={x:12,y:top,w:W-24,h};bR={x:12,y:top+h+12,w:W-24,h};}resizeGL();}
@@ -162,7 +164,7 @@ function tapBuild(x,y){if(solved||!renderer)return;const nx=(x-bR.x)/bR.w*2-1,ny
  if(remove){if(!mine[idx]){tone(200,0.05,'sine',0.05);return;}mine[idx]--;sfx.whoosh();}
  else{if(mine[idx]>=3){tone(200,0.06,'sine',0.05);floatText('3 is the tallest!',x,y-30,'#fff',22);return;}mine[idx]++;tone(420+mine[idx]*120,0.08,'triangle',0.1);}
  fill(gB,mine);pop=1;if(same())levelWin(pick(['Perfect copy!','Brilliant building!','Exactly the same!']),gen);}
-function placeCam(r){cam.aspect=r.w/r.h;const d=r.w/r.h<1?11:8.5;cam.position.set(Math.sin(yaw)*d,d*0.72,Math.cos(yaw)*d);cam.lookAt(0,0.9,0);cam.updateProjectionMatrix();}
+function placeCam(r){cam.aspect=r.w/r.h;const d=r.w/r.h<0.8?9.6:r.w/r.h>1.25?8.8:8.4;cam.position.set(Math.sin(yaw)*d,d*0.72,Math.cos(yaw)*d);cam.lookAt(0,1.1,0);cam.updateProjectionMatrix();}
 function view(scene,r,bg){const y=H-(r.y+r.h);renderer.setViewport(r.x,y,r.w,r.h);renderer.setScissor(r.x,y,r.w,r.h);renderer.setScissorTest(true);renderer.setClearColor(bg,1);renderer.clear();placeCam(r);renderer.render(scene,cam);}
 G.resize=layout;
 G.init=()=>{initGL();lvStart();gen();hudRedo(()=>{mine=Array(9).fill(0);if(renderer)fill(gB,mine);});$('mAdd').onclick=()=>{remove=false;setMode();sfx.tap();};$('mRem').onclick=()=>{remove=true;setMode();sfx.tap();};};
@@ -174,7 +176,7 @@ G.move=(x,y)=>{if(!press)return;if(Math.abs(x-press.sx)>10)press.moved=true;if(p
 G.up=(x,y)=>{if(press&&!press.moved&&x>=bR.x&&x<=bR.x+bR.w&&y>=bR.y&&y<=bR.y+bR.h)tapBuild(x,y);press=null;};
 G.update=dt=>{pop=Math.max(0,pop-dt*4);if(!press)yaw+=dt*0.12;};
 G.idle=dt=>{yaw+=dt*0.12;};
-G.draw=()=>{ctx.clearRect(-20,-20,W+40,H+40);if(renderer&&goal){renderer.setScissorTest(false);renderer.setClearColor('#2a3f8a',1);renderer.setViewport(0,0,W,H);renderer.clear();view(sT,tR,'#fff3c4');view(sB,bR,'#d6f5d6');}
+G.draw=()=>{ctx.clearRect(-20,-20,W+40,H+40);if(goal&&state!=='title'){[tR,bR].forEach(r=>{ctx.lineWidth=22;ctx.strokeStyle='#2a3f8a';rr(r.x-10,r.y-10,r.w+20,r.h+20,34);ctx.stroke();});[tR,bR].forEach((r,i)=>{ctx.lineWidth=8;ctx.strokeStyle=i?'#2f8fe0':'#f0a020';rr(r.x+4,r.y+4,r.w-8,r.h-8,22);ctx.stroke();});}if(renderer&&goal){renderer.setScissorTest(false);renderer.setClearColor('#2a3f8a',1);renderer.setViewport(0,0,W,H);renderer.clear();view(sT,tR,'#ffd98a');view(sB,bR,'#a9dcff');}
  if(!goal||state==='title')return;text('👀 Copy this',tR.x+tR.w/2,tR.y+24,22,'#1d1b3a','center','#ffffffcc');text(remove?'➖ Tap a block to take it away':'🔨 Build it here',bR.x+bR.w/2,bR.y+24,22,'#1d1b3a','center','#ffffffcc');
  const c=mine.reduce((a,b)=>a+b,0),g=goal.reduce((a,b)=>a+b,0);text('Blocks: '+c+' of '+g,bR.x+bR.w/2,bR.y+bR.h-22,20,'#1d1b3a','center','#ffffffcc');lvLabel('#1d1b3a');};
 /* ---------- shared puzzle helpers ---------- */

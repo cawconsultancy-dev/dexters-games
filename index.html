@@ -78,10 +78,11 @@ h2 small{display:block;font-size:16px;font-weight:500;color:var(--mist);letter-s
 .recent{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
 .recent::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:10px;border:none;color:var(--cream);background:#ffffff12;border-radius:999px;padding:8px 18px 8px 8px;font-size:17px;font-weight:600}
-.chip i{font-style:normal;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:26px;background:var(--c)}
+.chip i img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.chip i{overflow:hidden;font-style:normal;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:26px;background:var(--c)}
 
 /* channel planets */
-.planets{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 14px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-snap-type:x proximity;scrollbar-width:none}
+.planets{display:flex;gap:14px;overflow-x:auto;padding:14px 4px 14px;margin:0 -16px 0 -24px;padding-left:24px;padding-right:16px;scroll-padding-left:24px;scroll-snap-type:x proximity;scrollbar-width:none}
 .planets::-webkit-scrollbar{display:none}
 .planet{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:8px;width:92px;background:none;border:none;color:var(--cream);font-size:15px;font-weight:600;line-height:1.15;text-align:center;padding:0}
 .planet i{font-style:normal;position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;font-size:36px;
@@ -102,7 +103,41 @@ h2 small{display:block;font-size:16px;font-weight:500;color:var(--mist);letter-s
 .tile .txt{padding:12px 14px 16px}
 .tile b{display:block;font-size:19px;font-weight:700;line-height:1.1}
 .tile small{display:block;margin-top:5px;font-size:15px;color:var(--mist);line-height:1.25}
-.tile .new{position:absolute;top:10px;left:10px;background:var(--cream);color:var(--navy);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.cell{position:relative;display:flex}.cell .tile{flex:1;width:100%}
+.tile .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.tile .art .em{position:absolute;right:8px;bottom:8px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c);border:3px solid #fff6e5;box-shadow:0 4px 10px #0007}
+.tile .art .em span{font-size:23px;filter:none;transform:none}
+.heart{position:absolute;top:8px;right:8px;z-index:3;width:46px;height:46px;border-radius:50%;border:none;background:#0b1230b0;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.heart svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;transition:transform .2s}
+.heart[aria-pressed=true]{background:#fff}.heart[aria-pressed=true] svg{fill:#ff3b6b;stroke:#ff3b6b;transform:scale(1.1)}
+.empty{grid-column:1/-1;background:#ffffff12;border-radius:24px;padding:26px;font-size:20px;text-align:center;color:var(--mist)}
+/* space passport */
+.pass{margin:26px 0 0;border-radius:var(--r-big);padding:20px 22px 22px;background:linear-gradient(135deg,#2a2f86,#5a2f9a);box-shadow:0 16px 34px #0006,inset 0 0 0 2px #ffffff1f}
+.passh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.passh h2{margin:0;font-size:27px}.passh p{margin:0;flex:1 1 240px;font-size:17px;color:#d9dcff}
+.pbtn{border:none;border-radius:999px;background:#fff6e5;color:#1d1b3a;font:700 18px Fredoka,sans-serif;padding:12px 20px;min-height:50px;cursor:pointer;box-shadow:0 5px 0 #b9a6e0}
+.pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b9a6e0}
+.mis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;margin-top:16px;align-items:stretch}
+.mis button.m{position:relative;display:flex;align-items:center;gap:12px;border:none;border-radius:22px;padding:8px;background:#0f1645b8;color:var(--cream);font:600 18px/1.15 Fredoka,sans-serif;text-align:left;cursor:pointer;min-width:0}
+.mis button.m img{flex:none;width:96px;height:70px;border-radius:15px;object-fit:cover}
+.mis button.m small{display:block;font-size:14px;font-weight:500;color:#c3c9f5;margin-top:4px}
+.mis button.m.ok{background:#1f9d5bcc}.mis button.m.ok small{color:#e3ffee}
+.mis .bar{display:block;height:7px;border-radius:9px;background:#ffffff2b;margin-top:7px;overflow:hidden}.mis .bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.prize{width:94px;border-radius:50%;aspect-ratio:1;align-self:center;display:grid;place-items:center;font-size:42px;background:#0f1645b8;border:3px dashed #ffffff66}
+.prize img{width:100%;height:100%;border-radius:50%;object-fit:cover}.prize.got{border:3px solid var(--gold)}
+.psheet{position:fixed;inset:0;z-index:60;background:#080b2a;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + var(--safe-t)) 18px calc(28px + var(--safe-b));display:none}
+.psheet.on{display:block}.pin{max-width:1040px;margin:0 auto}.pin .passh h2{font-size:32px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:18px 12px;margin-top:22px}
+.pgrid button{border:none;background:none;color:var(--cream);font:600 16px/1.15 Fredoka,sans-serif;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.pgrid .o{width:98px;height:98px;border-radius:50%;object-fit:cover;box-shadow:inset -10px -12px 24px #000a,0 0 22px #7ab8ff55}
+.pgrid .q{display:grid;place-items:center;font-size:40px;color:#ffffff40;background:#ffffff0d;box-shadow:inset 0 0 0 3px #ffffff1c}
+.win{position:fixed;inset:0;z-index:70;display:none;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 42%,#3b2a9a,#070a26 70%)}
+.win.on{display:grid}.win h2{margin:18px 0 6px;font-size:clamp(34px,6vw,56px)}.win p{margin:0 0 22px;font-size:23px;color:#d9dcff}
+.win .o{width:min(300px,52vw);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 8px #ffffff14,0 0 90px #7ab8ffaa;animation:pop .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(0) rotate(-160deg)}}
+.win .s{position:absolute;font-size:34px;animation:fallin 2.6s linear infinite;top:-50px}@keyframes fallin{to{transform:translateY(112vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){.win .s{display:none}.win .o{animation:none}}
+@media (max-width:760px){.mis{grid-template-columns:1fr}.prize{display:none}}
+.tile .new{z-index:2;position:absolute;top:10px;left:10px;background:var(--cream);color:var(--navy);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
 
 /* watch panel */
 .watch{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px;margin-top:44px;padding:24px 26px;border-radius:var(--r-big);
@@ -129,7 +164,7 @@ h2 small{display:block;font-size:16px;font-weight:500;color:var(--mist);letter-s
 .btn.navy{background:var(--navy);color:#fff;box-shadow:0 4px 0 #06102b}
 .steps{margin:0;padding-left:20px;font-size:16px;line-height:1.5;color:#4a4870}
 .steps b{color:#1d1b3a}
-.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,120px);opacity:0;visibility:hidden;background:var(--cream);color:var(--navy);padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 10px 30px #0008;transition:transform .25s;z-index:60}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,120px);opacity:0;visibility:hidden;background:var(--cream);color:var(--navy);padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:0 10px 30px #0008;transition:transform .25s;z-index:80}
 .toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 footer{margin-top:34px;text-align:center;color:var(--mist);font-size:15px}
 footer a{color:var(--gold-2)}
@@ -168,6 +203,8 @@ footer a{color:var(--gold-2)}
 .vbtn.on{background:#1d1b3a;color:#fff;border-color:#1d1b3a}.vbtn.on small{color:#cfc8ff}
 .vrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .vnote{font-size:14px!important;margin-top:10px!important}
+.vstate{font-weight:600;font-size:16px!important}.vstate:empty{display:none}
+.vbtn.big{min-height:52px;font-size:18px}
 </style>
 </head>
 <body>
@@ -183,11 +220,16 @@ footer a{color:var(--gold-2)}
  <section class="hero" aria-label="Today's mission">
   <div class="port"><div class="lens" role="img" aria-label="Dexter as a ringed planet"></div><div class="orbit"><div class="moon"></div></div><div class="pick" id="pickEm" aria-hidden="true"></div></div>
   <div class="mission">
-   <div class="tag">Today's mission</div>
+   <div class="tag" id="pickTag">Today's mission</div>
    <h1 id="pickName"></h1>
    <p id="pickDesc"></p>
    <button class="play" id="pickPlay"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2a1a00"/><path d="M10 7.5v9l7-4.5z" fill="#f2b33d"/></svg>Play</button>
   </div>
+ </section>
+
+ <section class="pass" aria-label="Space passport">
+  <div class="passh"><h2>🛂 Space passport</h2><p id="passMsg"></p><button class="pbtn" id="passOpen">My space finds</button></div>
+  <div class="mis" id="mis"></div>
  </section>
 
  <section id="recentWrap" hidden>
@@ -245,10 +287,12 @@ footer a{color:var(--gold-2)}
    </div>
    <div class="gbox voicebox">
     <h3>Choose the voice</h3>
-    <p>Tap a voice to hear it. Your choice is used in every game on this device. If the tablet has the Emma voice (the one in Harrison's app), it is used automatically.</p>
+    <p>Tap a voice to hear it. Your choice is used in every game on this device.</p>
+    <p class="vstate" id="vstate"></p>
     <div class="vlist" id="vlist"><span>Loading voices…</span></div>
     <div class="vrow"><b style="font-size:16px">Speed:</b><button class="vbtn" data-rate="0.8">🐢 Slower</button><button class="vbtn" data-rate="0.95">🙂 Normal</button><button class="vbtn" data-rate="1.1">🐇 Quicker</button><button class="vbtn" id="vauto">✨ Pick the best for me</button></div>
-    <p class="vnote">For the most natural voices on an iPad or iPhone, go to <b>Settings</b>, then <b>Accessibility</b>, <b>Spoken Content</b>, <b>Voices</b>, <b>English</b>, then download a <b>UK</b> voice marked Enhanced or Premium. Close and reopen the app and it will show up here.</p>
+    <div class="vrow" style="margin-top:12px"><button class="vbtn big" id="vipad">📱 Use the iPad's own voice</button></div>
+    <p class="vnote">To try a Premium voice: on the iPad open <b>Settings</b>, <b>Accessibility</b>, then <b>Spoken Content</b> (called <b>Read &amp; Speak</b> on newer iPads), <b>Voices</b>, <b>English</b>. Download a UK voice marked Premium and tick it so it's the chosen one. Then close and reopen this app and tap <b>Use the iPad's own voice</b>. If it still sounds like the old voice, that iPad doesn't let web apps use Premium voices: tap <b>Pick the best for me</b> to go back.</p>
    </div>
   </div>
  </section>
@@ -264,11 +308,14 @@ footer a{color:var(--gold-2)}
  </div>
  <div class="stage"><iframe id="frame" title="Game" allow="autoplay; fullscreen; microphone; camera"></iframe><img class="wm br" id="wm" src="img/logo-192.png" alt=""></div>
 </div>
+<div class="psheet" id="psheet" role="dialog" aria-modal="true" aria-label="My space finds"><div class="pin"><div class="passh"><h2>🪐 My space finds</h2><p id="pcount"></p><button class="pbtn" id="pclose">Close</button></div><div class="pgrid" id="pgrid"></div></div></div>
+<div class="win" id="win" role="dialog" aria-modal="true" aria-label="New space find"><div><img class="o" id="winImg" alt=""><h2 id="winName"></h2><p id="winWhat"></p><button class="play" id="winOk">Brilliant!</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const WORLDS=[
  {id:'all',name:'All games',em:'✨',c:'#6b4fbf',d:'#3d2a80'},
+ {id:'fav',name:'My favourites',em:'❤️',c:'#ff5d8f',d:'#b02a5e'},
  {id:'rockets',name:'Rockets and robots',em:'🚀',c:'#7a5ae0',d:'#4a2fa3'},
  {id:'monsters',name:'Monsters and stories',em:'👾',c:'#e0567a',d:'#a02e52'},
  {id:'puzzles',name:'Puzzles, fish and trains',em:'🧩',c:'#2ba6b8',d:'#17707e'},
@@ -299,8 +346,8 @@ const GAMES=[
  ['fish-tank','Fish Tank Dash','🐠','puzzles','Quick! Which tank has more fish?'],
  ['pipe-flow','Pipe Flow','🚰','puzzles','Turn the pipes to water the flowers'],
  ['compass-treasure-hunt','Compass Treasure Hunt','🧭','puzzles','Follow north, south, east and west clues to dig up the treasure',1],
- ['chess','Chess','♟️','brain','Two players: learn chess together, with tips for every piece'],
- ['space-chess','Space Chess','🪐','brain','Two players: chess with asteroids, rockets, UFOs, comets, Suns and Earths'],
+ ['chess','Chess','♟️','brain','Play the computer or a friend, with tips for every piece'],
+ ['space-chess','Space Chess','🪐','brain','Play the computer or a friend, with asteroids, rockets, UFOs, comets, Suns and Earths'],
  ['slide-picture','Slide Picture','🧩','brain','Slide the squares to fix the picture'],
  ['robot-code','Robot Code','🤖','brain','Plan the arrows, then press Go'],
  ['robot-code-3d','Robot Code 3D','🤖','brain','Plan the arrows and watch the 3D robot go'],
@@ -390,26 +437,63 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('dg_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('dg_'+k,JSON.stringify(v))}catch(e){}}};
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
-/* today's mission: same pick all day, changes each day */
-const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-const LEARN=GAMES.filter(g=>g.w!=='fun'&&g.w!=='studios');const pick=LEARN[(day*7)%LEARN.length];
-$('pickEm').textContent=pick.em;$('pickName').textContent=pick.name;$('pickDesc').textContent=pick.desc;$('pickPlay').onclick=()=>openGame(pick.id);
+/* space passport: three missions a day, the same all day and each from a different world. Play all three for a bit and find a planet, moon or star.
+   Nothing is ever taken away, and a missed day costs nothing. Saved on this device only. */
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),NEED=90;
+const PLANETS=[["mercury","Mercury","the closest planet to the Sun"],["venus","Venus","the hottest planet in our solar system"],["earth","Earth","our home planet"],["moon","The Moon","it goes round the Earth"],["mars","Mars","the red planet"],["jupiter","Jupiter","the biggest planet in our solar system"],["saturn","Saturn","the planet with the brightest rings"],["uranus","Uranus","a planet that spins on its side"],["neptune","Neptune","the furthest planet from the Sun"],["sun","The Sun","our very own star"],["pluto","Pluto","a dwarf planet"],["ceres","Ceres","a dwarf planet in the asteroid belt"],["eris","Eris","a dwarf planet far from the Sun"],["haumea","Haumea","an egg-shaped dwarf planet"],["makemake","Makemake","a dwarf planet"],["io","Io","a moon of Jupiter, with volcanoes"],["europa","Europa","an icy moon of Jupiter"],["ganymede","Ganymede","the biggest moon in our solar system"],["callisto","Callisto","a moon of Jupiter, covered in craters"],["titan","Titan","the biggest moon of Saturn"],["enceladus","Enceladus","an icy moon of Saturn"],["mimas","Mimas","a moon of Saturn with one giant crater"],["triton","Triton","the biggest moon of Neptune"],["charon","Charon","the biggest moon of Pluto"],["phobos","Phobos","a little moon of Mars"],["deimos","Deimos","the smallest moon of Mars"],["proxima-b","Proxima b","a planet that goes round another star"],["trappist-1e","TRAPPIST-1 e","a planet that goes round another star"],["kepler-22b","Kepler-22 b","a planet that goes round another star"],["kepler-452b","Kepler-452 b","a planet that goes round another star"],["55-cancri-e","55 Cancri e","a planet that goes round another star"],["51-pegasi-b","51 Pegasi b","a planet that goes round another star"],["hd-189733-b","HD 189733 b","a planet that goes round another star"],["k2-18b","K2-18 b","a planet that goes round another star"],["kelt-9b","KELT-9 b","a planet that goes round another star"],["wasp-12b","WASP-12 b","a planet that goes round another star"],["kepler-186f","Kepler-186 f","a planet that goes round another star"],["kepler-16b","Kepler-16 b","a planet that goes round two stars"],["gliese-581c","Gliese 581 c","a planet that goes round another star"],["toi-700-d","TOI-700 d","a planet that goes round another star"],["lhs-1140-b","LHS 1140 b","a planet that goes round another star"],["hd-209458-b","HD 209458 b","a planet that goes round another star"],["wasp-76b","WASP-76 b","a planet that goes round another star"],["gj-1214-b","GJ 1214 b","a planet that goes round another star"],["kepler-10b","Kepler-10 b","a planet that goes round another star"],["kepler-1649c","Kepler-1649 c","a planet that goes round another star"]];
+const LEARN=GAMES.filter(g=>g.w!=='fun'&&g.w!=='studios');
+/* every 28 days the learning games are shuffled and dealt out three a day, so they all get a turn */
+function threeFor(d){let s=Math.floor(d/28)*7919+17;const r=()=>(s=(s*16807)%2147483647)/2147483647,q=LEARN.slice();r();for(let i=q.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
+ const used=new Set();let o=[];for(let day=0;day<=d%28;day++){o=[];for(const lim of [1,0])for(const g of q){if(o.length===3)break;if(lim&&used.has(g.id)||o.some(x=>x.w===g.w))continue;o.push(g);used.add(g.id);}}return o.map(g=>g.id);}
+const mine=()=>store.get('planets',[]).filter(id=>PLANETS.some(p=>p[0]===id)),mdone=id=>(pass.t[id]||0)>=NEED;
+let pass=store.get('pass',null);
+/* the prize is saved the moment the third mission is done, so closing the app can never lose it; newPlanet waits until he has seen it */
+function award(){if(!pass||pass.won||pass.ids.some(id=>!mdone(id)))return;const have=mine(),next=PLANETS.find(p=>!have.includes(p[0]));pass.won=next?next[0]:1;if(next){store.set('planets',[...have,next[0]]);store.set('newPlanet',next[0]);}store.set('pass',pass);}
+function newDay(){const d=today();if(pass&&pass.d===d&&pass.ids.length===3&&pass.ids.every(id=>G[id]))return false;award();pass={d,ids:threeFor(d),t:{},won:0};return true;}
+award();newDay();
+const thumb=(id,cls)=>`<img src="img/games/${id}.webp" alt="" loading="lazy" decoding="async"${cls?` class="${cls}"`:''}>`;
+function renderPass(){const left=pass.ids.filter(id=>!mdone(id)),n=pass.ids.length-left.length,g=G[left[0]||pass.ids[0]],have=mine();
+ $('pickEm').textContent=g.em;$('pickName').textContent=g.name;$('pickDesc').textContent=g.desc;$('pickTag').textContent=left.length?`Mission ${n+1} of 3`:'All 3 missions done!';$('pickPlay').onclick=()=>openGame(g.id);
+ $('passMsg').textContent=pass.won?'Three out of three! Come back tomorrow for another space find.':have.length>=PLANETS.length?'You have found them all!':n?`${n} done. Play ${3-n} more to find something new in space!`:'Play all three games today to find something new in space!';
+ $('mis').innerHTML=pass.ids.map(id=>{const m=G[id],ok=mdone(id);return `<button class="m${ok?' ok':''}" data-g="${id}">${thumb(id)}<span>${ok?'✅ ':''}${esc(m.name)}<small>${ok?'Done!':'Tap to play'}</small>${ok?'':`<span class="bar"><i style="width:${Math.min(100,(pass.t[id]||0)/NEED*100)}%"></i></span>`}</span></button>`}).join('')+(pass.won&&typeof pass.won==='string'?`<div class="prize got"><img src="img/planets/${pass.won}.jpg" alt=""></div>`:'<div class="prize" aria-hidden="true">🎁</div>');
+ $('passOpen').textContent=`My space finds (${have.length})`;}
+$('mis').onclick=e=>{const b=e.target.closest('.m');if(b)openGame(b.dataset.g);};
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u);}catch(e){}}
+function openPlanets(){const have=mine();$('pcount').textContent=`${have.length} of ${PLANETS.length} found. Tap one to hear its name.`;
+ $('pgrid').innerHTML=PLANETS.map(p=>have.includes(p[0])?`<button data-p="${p[0]}"><img class="o" src="img/planets/${p[0]}.jpg" alt="" loading="lazy">${esc(p[1])}</button>`:'<button disabled aria-label="Not found yet"><span class="o q">?</span></button>').join('');
+ $('psheet').classList.add('on');document.body.style.overflow='hidden';}
+function closePlanets(){$('psheet').classList.remove('on');document.body.style.overflow='';}
+$('passOpen').onclick=openPlanets;$('pclose').onclick=closePlanets;
+$('pgrid').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PLANETS.find(x=>x[0]===b.dataset.p);speak(p[1]+'. '+p[2]+'.');toast(p[1]+': '+p[2]);};
+/* one second at a time while a mission game is open and on the screen */
+setInterval(()=>{if(!open||document.hidden||!pass.ids.includes(open)||mdone(open))return;pass.t[open]=(pass.t[open]||0)+1;store.set('pass',pass);if(mdone(open)){award();toast('⭐ Mission done!');}},1000);
+function checkWin(){const next=PLANETS.find(p=>p[0]===store.get('newPlanet',''));if(!next)return;
+ $('winImg').src=`img/planets/${next[0]}.jpg`;$('winName').textContent=`You found ${next[1].replace(/^The /,'the ')}!`;$('winWhat').textContent=next[2][0].toUpperCase()+next[2].slice(1)+'.';
+ document.querySelectorAll('.win .s').forEach(s=>s.remove());for(let i=0;i<18;i++){const s=document.createElement('span');s.className='s';s.textContent=['⭐','🌟','✨','🎉'][i%4];s.style.left=(i*5.6)+'%';s.style.animationDelay=-(i*0.37%2.6)+'s';$('win').appendChild(s);}
+ $('win').classList.add('on');speak(`Well done! You found ${next[1]}. ${next[2]}.`);}
+$('winOk').onclick=()=>{store.set('newPlanet','');$('win').classList.remove('on');renderPass();};
+/* a home-screen app can stay open overnight: look for a new day whenever it comes back on screen */
+function wake(){if(document.hidden||open)return;if(newDay())renderPass();}
+document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);
 
 /* worlds */
 let world=store.get('world','all');if(!W[world])world='all';
 $('planets').innerHTML=WORLDS.map(w=>`<button class="planet" data-w="${w.id}" aria-pressed="${w.id===world}" style="--c:${w.c}"><i>${w.em}</i>${esc(w.name)}</button>`).join('');
 $('planets').onclick=e=>{const b=e.target.closest('.planet');if(!b)return;world=b.dataset.w;store.set('world',world);
  document.querySelectorAll('.planet').forEach(p=>p.setAttribute('aria-pressed',p.dataset.w===world));renderGrid();};
-function renderGrid(){const list=world==='all'?GAMES:GAMES.filter(g=>g.w===world);
- $('grid').innerHTML=list.map(g=>{const w=W[g.w];return `<button class="tile" data-g="${g.id}" style="--c:${w.c};--d:${w.d}"><div class="art"><span>${g.em}</span>${g.isNew?'<em class="new">New</em>':''}</div><div class="txt"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></div></button>`}).join('');}
-$('grid').onclick=e=>{const t=e.target.closest('.tile');if(t)openGame(t.dataset.g);};
+let favs=store.get('favs',[]);
+function renderGrid(){const list=world==='all'?GAMES:world==='fav'?favs.map(id=>G[id]).filter(Boolean):GAMES.filter(g=>g.w===world);
+ if(!list.length){$('grid').innerHTML='<div class="empty">Tap the ❤️ on a game and it will live here.</div>';return;}
+ $('grid').innerHTML=list.map(g=>{const w=W[g.w];const fv=favs.includes(g.id);return `<div class="cell"><button class="tile" data-g="${g.id}" style="--c:${w.c};--d:${w.d}"><div class="art">${thumb(g.id)}<div class="em"><span>${g.em}</span></div>${g.isNew?'<em class="new">New</em>':''}</div><div class="txt"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small></div></button><button class="heart" data-f="${g.id}" aria-pressed="${fv}" aria-label="Favourite: ${esc(g.name)}"><svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.6 2.5 12 2.5 8.4A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.5 1.8c0 3.6-2.5 7.2-9.5 12.1z"/></svg></button></div>`}).join('');}
+$('grid').onclick=e=>{const h=e.target.closest('.heart');if(h){const id=h.dataset.f,on=!favs.includes(id);favs=on?[id,...favs]:favs.filter(x=>x!==id);store.set('favs',favs);h.setAttribute('aria-pressed',on);if(world==='fav')renderGrid();return;}
+ const t=e.target.closest('.tile');if(t)openGame(t.dataset.g);};
 renderGrid();
 
 /* recently played */
 function renderRecent(){const r=store.get('recent',[]).filter(id=>G[id]).slice(0,6);$('recentWrap').hidden=!r.length;
- $('recent').innerHTML=r.map(id=>{const g=G[id];return `<button class="chip" data-g="${id}" style="--c:${W[g.w].c}"><i>${g.em}</i>${esc(g.name)}</button>`}).join('');}
+ $('recent').innerHTML=r.map(id=>{const g=G[id];return `<button class="chip" data-g="${id}" style="--c:${W[g.w].c}"><i>${thumb(id)}</i>${esc(g.name)}</button>`}).join('');}
 $('recent').onclick=e=>{const t=e.target.closest('.chip');if(t)openGame(t.dataset.g);};
-renderRecent();
+renderRecent();renderPass();
 
 /* player */
 let open=null;
@@ -418,14 +502,18 @@ const WM={'crazy-snake':'mr','crazy-snake-3d':'mr','chess':'tr','space-chess':'t
 const WMP={'space-studio':'tl','colour-mixer':'tl','voice-lab':'tl'};
 function placeWM(){if(!open)return;const p=innerHeight>innerWidth;$('wm').className='wm '+((p&&WMP[open])||WM[open]||'br');}
 addEventListener('resize',placeWM);
-function openGame(id,fromHash){try{Welcome.stop();}catch(e){}const g=G[id];if(!g)return;open=id;placeWM();$('pTitle').textContent=g.name;$('frame').src='games/'+id+'.html';$('player').classList.add('on');document.body.style.overflow='hidden';Music.level(0.45);
+/* swap the game without adding a step to the history, so one tap on Games always goes back */
+function loadFrame(u){const f=$('frame'),url=u==='about:blank'?u:new URL(u,document.baseURI).href;try{f.contentWindow.location.replace(url);}catch(e){f.src=url;}}
+function openGame(id,fromHash){try{Welcome.stop();}catch(e){}const g=G[id];if(!g)return;open=id;placeWM();$('pTitle').textContent=g.name;loadFrame('games/'+id+'.html');$('player').classList.add('on');document.body.style.overflow='hidden';Music.level(0.45);
  const r=[id,...store.get('recent',[]).filter(x=>x!==id)].slice(0,6);store.set('recent',r);
  if(!fromHash)history.pushState({g:id},'','#play='+id);setTimeout(()=>$('back').focus(),50);}
-function closeGame(){if(!open)return;open=null;$('player').classList.remove('on');$('frame').src='about:blank';document.body.style.overflow='';renderRecent();Music.level(1);}
+function closeGame(){if(!open)return;open=null;$('player').classList.remove('on');loadFrame('about:blank');document.body.style.overflow='';newDay();renderRecent();renderPass();Music.level(1);checkWin();}
 $('back').onclick=()=>{if(history.state&&history.state.g)history.back();else{closeGame();history.replaceState(null,'',location.pathname);}};
 addEventListener('popstate',()=>{const m=location.hash.match(/^#play=(.+)$/);if(m)openGame(m[1],true);else closeGame();});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&open)$('back').click();});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('win').classList.contains('on'))$('winOk').click();else if($('psheet').classList.contains('on'))closePlanets();else if(open)$('back').click();});
 {const m=location.hash.match(/^#play=(.+)$/);if(m&&G[m[1]]){history.replaceState(null,'',location.pathname);setTimeout(()=>openGame(m[1]),0);}}
+
+setTimeout(()=>{if(!open)checkWin();},400);
 
 /* grown-ups */
 $('toGrown').onclick=()=>$('grown').scrollIntoView({behavior:'smooth'});
@@ -490,14 +578,16 @@ Welcome.play();
 
 /* voice chooser */
 function niceVoice(v){let n=v.name.replace(/\s*\((enhanced|premium|natural)\)/i,'').replace(/^(Microsoft|Google)\s+/,'').replace(/\s+Online.*$/,'').replace(/ - English.*$/,'');const acc=/GB/i.test(v.lang)?'UK':/US/i.test(v.lang)?'US':/AU/i.test(v.lang)?'Australia':/IE/i.test(v.lang)?'Ireland':/IN/i.test(v.lang)?'India':/ZA/i.test(v.lang)?'South Africa':v.lang;const q=window.DGVoice?DGVoice.quality(v):0;return{n,acc,star:q>=30};}
-function renderVoices(){if(!window.DGVoice||!$('vlist'))return;const vs=DGVoice.list().filter(v=>DGVoice.quality(v)>-20).slice(0,14);const cur=DGVoice.current();const p=DGVoice.pref();
+function renderVoices(){if(!window.DGVoice||!$('vlist'))return;const own=DGVoice.own();$('vipad').classList.toggle('on',own);
+ $('vstate').textContent=own?"Now using: the iPad's own voice.":DGVoice.hasPremium()?'✅ Premium voice found on this device.':'This device is not showing the games a Premium voice.';const vs=DGVoice.list().filter(v=>DGVoice.quality(v)>-20).slice(0,14);const cur=DGVoice.current();const p=DGVoice.pref();
  if(!vs.length){$('vlist').innerHTML='<span>No voices found on this device yet.</span>';return;}
  $('vlist').innerHTML=vs.map(v=>{const d=niceVoice(v);return '<button class="vbtn'+(cur&&cur.name===v.name?' on':'')+'" data-v="'+esc(v.name)+'">'+(d.star?'⭐ ':'')+esc(d.n)+' <small>'+d.acc+'</small></button>';}).join('');
  document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('on',+b.dataset.rate===((p&&p.rate)||0.95)));}
 document.addEventListener('click',e=>{if(!window.DGVoice)return;const b=e.target.closest('[data-v]');const p=DGVoice.pref()||{};
  if(b){DGVoice.set(b.dataset.v,p.rate,1);renderVoices();DGVoice.test("Hello Dexter! I'm your new voice. Let's play!");return;}
- const r=e.target.closest('[data-rate]');if(r){const c=DGVoice.current();DGVoice.set(c?c.name:null,+r.dataset.rate,1);renderVoices();DGVoice.test('This is how fast I talk.');return;}
- if(e.target.closest('#vauto')){try{localStorage.removeItem('dg_voice');}catch(_){}renderVoices();DGVoice.test("Hello Dexter! Let's play!");}});
+ const r=e.target.closest('[data-rate]');if(r){DGVoice.setRate(+r.dataset.rate);renderVoices();DGVoice.test('This is how fast I talk.');return;}
+ if(e.target.closest('#vipad')){DGVoice.set(DGVoice.IPAD,p.rate,1);renderVoices();DGVoice.test("Hello Dexter! This is the iPad's own voice. Let's play!");return;}
+ if(e.target.closest('#vauto')){DGVoice.auto();renderVoices();DGVoice.test("Hello Dexter! Let's play!");}});
 if(window.speechSynthesis){speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',renderVoices);setTimeout(renderVoices,300);setTimeout(renderVoices,1500);}
 
 /* offline */

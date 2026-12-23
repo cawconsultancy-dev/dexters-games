@@ -124,25 +124,31 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
  if(G.noPause)$('pauseBtn').hidden=true;
  fit();G.init();show('title');requestAnimationFrame(frame);}
 
-const G={title:'Sky Hopper',icon:'🌤️',sub:'Bounce Bobo up through the clouds and all the way to space!',hint:'Touch and slide left or right to steer.',unit:'metres',scoreIcon:'🚀'};
+const G={title:'Sky Hopper',icon:'🌤️',sub:'Bounce Bobo up through the clouds and all the way to space!',hint:'Touch and slide left or right to steer. Grab a rocket for a big boost!',unit:'metres',scoreIcon:'🚀'};
+/* things to spot on the way up: [picture, height in metres, where across, size, how far away] */
+const SPOT=[['🐦',25,0.18,30,0.5],['🦋',45,0.82,26,0.6],['🎈',80,0.12,54,0.35],['🐝',110,0.7,24,0.6],['🪁',150,0.86,48,0.4],['🦅',200,0.2,44,0.45],['🚁',260,0.8,56,0.35],['✈️',340,0.16,60,0.3],['🌈',420,0.75,90,0.22],['🎈',500,0.85,58,0.3],['🛩️',580,0.2,54,0.35],['☄️',680,0.8,54,0.3],['🛰️',760,0.15,58,0.3],['🌙',850,0.82,92,0.18],['👩‍🚀',960,0.2,58,0.35],['🛸',1080,0.8,64,0.35],['🪐',1200,0.22,104,0.18],['🌍',1400,0.8,120,0.15],['👽',1550,0.18,56,0.4],['🌞',1750,0.78,130,0.12]];
+let packs,boostT,saved,nextPack;
+const spotY=s=>H*0.35+((-s[1]*12*S)-camY)*s[4]; // where a thing to spot is on the screen now: far things drift past slowly
 let S,P,plats,stars,camY,maxH,touchX,keys,clouds,lastY,nextStarY;
-const SKY=[[0,'#7fd8ff','#c9f1ff'],[0.35,'#ff9e7a','#ffd6a5'],[0.65,'#5b3fa8','#e07ab8'],[1,'#0b1240','#2a1b5e']];
+const SKY=[[0,'#2f9df0','#b4e6ff'],[0.35,'#ff9e7a','#ffd6a5'],[0.65,'#5b3fa8','#e07ab8'],[1,'#0b1240','#2a1b5e']];
 function skyAt(h){for(let i=1;i<SKY.length;i++)if(h<=SKY[i][0]){const a=SKY[i-1],b=SKY[i],t=(h-a[0])/(b[0]-a[0]);return[mix(a[1],b[1],t),mix(a[2],b[2],t)];}return[SKY[3][1],SKY[3][2]];}
 function mix(c1,c2,t){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);const r=Math.round(lerp(a>>16,b>>16,t)),g=Math.round(lerp((a>>8)&255,(b>>8)&255,t)),bl=Math.round(lerp(a&255,b&255,t));return'rgb('+r+','+g+','+bl+')';}
 G.resize=()=>{S=Math.min(W,620)/400;};
-G.init=()=>{G.resize();P={x:W/2,y:H-140*S,vx:0,vy:-760*S,sq:0,face:1,blink:0};plats=[];stars=[];camY=0;maxH=0;touchX=null;keys={l:0,r:0};nextStarY=H-500*S;
+G.init=()=>{G.resize();P={x:W/2,y:H-140*S,vx:0,vy:-760*S,sq:0,face:1,blink:0};plats=[];stars=[];packs=[];boostT=0;saved=0;nextPack=-H*1.6;camY=0;maxH=0;touchX=null;keys={l:0,r:0};nextStarY=H-500*S;
  clouds=Array.from({length:7},()=>({x:Math.random()*W,y:Math.random()*H,s:rnd(0.6,1.4),p:rnd(0.15,0.4)}));
  plats.push({x:W/2-40*S,y:H-60*S,w:80*S,type:'n'});lastY=H-60*S;while(lastY>-H)genPlat();};
 function genPlat(){const h=Math.max(0,-lastY)/6000;const gap=rnd(55,95+Math.min(60,h*60))*S;lastY-=gap;const w=rnd(62,82)*S*(1-Math.min(0.25,h*0.15));
  let type='n';const r=Math.random();if(h>0.15&&r<Math.min(0.3,0.1+h*0.15))type='m';
  const p={x:rnd(8,W-w-8),y:lastY,w,type,dir:pick([-1,1]),sp:rnd(50,110)*S,spring:type==='n'&&Math.random()<0.08,gone:0};plats.push(p);
  if(Math.random()<0.18&&h>0.05)plats.push({x:rnd(8,W-w-8),y:lastY-gap*0.5,w:w*0.9,type:'b',gone:0});
- if(lastY<nextStarY){stars.push({x:rnd(30,W-30),y:lastY-rnd(20,50)*S,t:rnd(0,6),got:0});nextStarY=lastY-rnd(250,450)*S;}}
+ if(lastY<nextStarY){stars.push({x:rnd(30,W-30),y:lastY-rnd(20,50)*S,t:rnd(0,6),got:0});nextStarY=lastY-rnd(250,450)*S;}
+ if(lastY<nextPack){packs.push({x:rnd(50,W-50),y:lastY-40*S,t:0});nextPack=lastY-rnd(2200,3400)*S;}}
 G.down=(x)=>{touchX=x;};G.move=(x)=>{if(touchX!==null)touchX=x;};G.up=()=>{touchX=null;};
 G.key=(k,d)=>{if(k==='ArrowLeft'||k==='a')keys.l=d;if(k==='ArrowRight'||k==='d')keys.r=d;};
 G.update=dt=>{const g=1500*S;let target=0;
  if(touchX!==null)target=clamp((touchX-P.x)*5,-480*S,480*S);if(keys.l)target=-420*S;if(keys.r)target=420*S;
  P.vx=lerp(P.vx,target,Math.min(1,dt*10));if(Math.abs(P.vx)>20)P.face=Math.sign(P.vx);
+ if(boostT>0){boostT-=dt;P.vy=-1500*S;if(Math.random()<dt*60)burst(P.x,P.y-camY+20*S,['#ffd23f','#ff7a2e','#fff'],2,150,6,500);if(boostT<=0)P.vy=-700*S;}
  const oy=P.y;P.vy+=g*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;if(P.x<-20)P.x=W+20;if(P.x>W+20)P.x=-20;P.sq=Math.max(0,P.sq-dt*4);P.blink-=dt;if(P.blink<-3)P.blink=0.15;
  plats.forEach(p=>{if(p.type==='m'){p.x+=p.dir*p.sp*dt;if(p.x<4||p.x+p.w>W-4)p.dir*=-1;}if(p.gone)p.gone+=dt;});
  if(P.vy>0)for(const p of plats){if(p.gone)continue;const feet=P.y+16*S,ofeet=oy+16*S;if(ofeet<=p.y&&feet>=p.y&&P.x>p.x-10*S&&P.x<p.x+p.w+10*S){
@@ -150,16 +156,18 @@ G.update=dt=>{const g=1500*S;let target=0;
    P.y=p.y-16*S;const spr=p.spring&&P.x>p.x+p.w/2-16*S&&P.x<p.x+p.w/2+16*S;P.vy=spr?-1250*S:-780*S;P.sq=1;
    if(spr){tone(300,0.35,'square',0.07,0,1200);floatText('Boing!',P.x,P.y-40,'#ffd27a',32);burst(P.x,p.y,['#ffd27a','#fff'],14,260,5,400);}else sfx.jump();break;}}
  stars.forEach(s=>{s.t+=dt;if(!s.got&&dist(P.x,P.y,s.x,s.y)<34*S){s.got=1;addScore(10,s.x,s.y,'#ffd27a');maxH-=0;bonus+=10;sfx.coin();burst(s.x,s.y,['#ffd27a','#fff3b0'],16,260,6,200);}});
+ packs.forEach(k=>{k.t+=dt;if(!k.got&&dist(P.x,P.y,k.x,k.y)<40*S){k.got=1;boostT=1.7;floatText('Rocket boost!',W/2,H*0.3,'#ffd23f',44);noise(1.4,0.22,500,0,'lowpass');tone(200,1.4,'sawtooth',0.05,0,900);}});packs=packs.filter(k=>!k.got&&k.y-camY<H+60);
  const sy=H*0.42;if(P.y-camY<sy)camY=P.y-sy;
  const h=Math.max(0,Math.round((H-60*S-P.y)/(12*S)));if(h>maxH){maxH=h;setScore(maxH+bonus);}
  plats=plats.filter(p=>p.y-camY<H+60&&p.gone<0.6);stars=stars.filter(s=>s.y-camY<H+60&&!s.got);while(lastY-camY>-80)genPlat();
- if(P.y-camY>H+60){sfx.hit();gameOver();}};
+ if(P.y-camY>H+60){if(!saved){saved=1;P.y=camY+H+40;P.vy=-1420*S;P.x=clamp(P.x,40,W-40);floatText('Saved by the clouds!',W/2,H*0.35,'#fff',38);sfx.good();for(let i=0;i<3;i++)burst(P.x+(i-1)*40*S,H-10,['#fff','#dff3ff'],16,320,9,300);}
+  else{sfx.hit();gameOver();}}};
 let bonus=0;const _init=G.init;G.init=()=>{bonus=0;_init();};
 G.idle=dt=>{T+=0;if(P){P.vy+=1500*S*dt;P.y+=P.vy*dt;if(P.vy>0&&P.y>H-76*S){P.y=H-76*S;P.vy=-780*S;P.sq=1;}P.sq=Math.max(0,P.sq-dt*4);}};
 function cloudShape(x,y,s,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,22*s,0,7);ctx.arc(x+24*s,y-10*s,26*s,0,7);ctx.arc(x+50*s,y,20*s,0,7);ctx.rect(x,y,50*s,20*s);ctx.fill();}
 function drawPlat(p){const y=p.y-camY;if(y<-40||y>H+40)return;ctx.save();ctx.globalAlpha=p.gone?Math.max(0,1-p.gone*2):1;const yy=y+(p.gone?p.gone*300:0);
  if(p.type==='b'){ctx.fillStyle='#b97a45';rr(p.x,yy,p.w,14*S,7*S);ctx.fill();ctx.strokeStyle='#7a4a22';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x+p.w*0.3,yy);ctx.lineTo(p.x+p.w*0.42,yy+14*S);ctx.moveTo(p.x+p.w*0.65,yy);ctx.lineTo(p.x+p.w*0.55,yy+14*S);ctx.stroke();}
- else{const c=p.type==='m'?'#9be7ff':'#ffffff',d=p.type==='m'?'#4cc9f0':'#cfe3ff';ctx.fillStyle=d;rr(p.x,yy+4*S,p.w,16*S,8*S);ctx.fill();ctx.fillStyle=c;ctx.beginPath();
+ else{const c=p.type==='m'?'#ffe9a8':'#ffffff',d=p.type==='m'?'#ffb84d':'#8fc3f2';ctx.fillStyle=d;rr(p.x,yy+4*S,p.w,16*S,8*S);ctx.fill();ctx.fillStyle=c;ctx.beginPath();
   for(let i=0;i<=4;i++)ctx.arc(p.x+p.w*(0.1+i*0.2),yy+2*S,(i%2?9:7)*S,0,7);ctx.rect(p.x+4*S,yy,p.w-8*S,12*S);ctx.fill();
   if(p.spring){const cx=p.x+p.w/2;ctx.fillStyle='#ff6b6b';rr(cx-14*S,yy-14*S,28*S,8*S,4*S);ctx.fill();ctx.strokeStyle='#888';ctx.lineWidth=3*S;ctx.beginPath();for(let i=0;i<4;i++){ctx.moveTo(cx-9*S,yy-6*S+i*2*S);ctx.lineTo(cx+9*S,yy-5*S+i*2*S);}ctx.stroke();}}
  ctx.restore();}
@@ -173,10 +181,16 @@ function drawBobo(){const x=P.x,y=P.y-camY,r=18*S,sq=P.sq*0.25,tilt=clamp(P.vx/(
 G.draw=()=>{const hf=clamp(-camY/(9000*(S||1)),0,1);const [top,bot]=skyAt(hf);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
  if(hf>0.45){ctx.globalAlpha=clamp((hf-0.45)*2.5,0,1);for(let i=0;i<70;i++){const sx=(i*137.5)%W,sy=((i*91.7)-camY*0.05)%H;circ(sx,(sy+H)%H,(i%3)+0.8,'#fff');}ctx.globalAlpha=1;
   circ(W*0.8,H*0.2-camY*0.02%H,40*S,'#ffd27a33');}
+ /* the ground he sets off from, then things to spot */
+ const gy=H-34*S-camY*0.9;if(gy<H+260*S){const hill=(o,h,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-20,H+20);for(let i=0;i<=24;i++)ctx.lineTo(-20+(W+40)*i/24,gy-h*S+Math.sin(i*0.7+o)*18*S);ctx.lineTo(W+20,H+20);ctx.fill();};
+  hill(0,72,'#8ed68a');hill(2,38,'#63bd66');for(let i=0;i<8;i++){const x=W*(i+0.4)/8,b=gy-(44+(i%3)*10)*S;ctx.fillStyle='#8a5a34';ctx.fillRect(x-4*S,b-6*S,8*S,30*S);circ(x,b-24*S,22*S,i%2?'#3f9c55':'#48a85d');circ(x-14*S,b-12*S,14*S,'#3a934f');circ(x+13*S,b-13*S,14*S,'#55b56a');}
+  hill(4,8,'#4aa650');}
+ SPOT.forEach((s,i)=>{const y=spotY(s);if(y<-140||y>H+140)return;emoji(s[0],W*s[2]+Math.sin(performance.now()/1500+i)*14*S,y,s[3]*Math.max(1,S*0.8),0,s[4]<0.25?0.8:0.95);});
  clouds.forEach(c=>{const y=((c.y-camY*c.p)%(H+100)+H+100)%(H+100)-50;ctx.globalAlpha=1-hf*0.9;cloudShape(c.x,y,c.s*S,'#ffffffaa');});ctx.globalAlpha=1;
  plats.forEach(drawPlat);
  stars.forEach(s=>{const y=s.y-camY+Math.sin(s.t*3)*5;ctx.save();ctx.shadowColor='#ffd27a';ctx.shadowBlur=18;star(s.x,y,15*S,'#ffd23f');ctx.restore();star(s.x,y,7*S,'#fff7c2');});
- if(P)drawBobo();
+ packs.forEach(k=>{const y=k.y-camY+Math.sin(k.t*4)*6;ctx.save();ctx.shadowColor='#ff9a3c';ctx.shadowBlur=22;emoji('🚀',k.x,y,42*S,-0.78);ctx.restore();});
+ if(P){if(boostT>0){const y=P.y-camY;ctx.fillStyle='#ff7a2e';ctx.beginPath();ctx.moveTo(P.x-11*S,y+12*S);ctx.lineTo(P.x,y+(44+Math.random()*16)*S);ctx.lineTo(P.x+11*S,y+12*S);ctx.fill();ctx.fillStyle='#ffe066';ctx.beginPath();ctx.moveTo(P.x-6*S,y+12*S);ctx.lineTo(P.x,y+(28+Math.random()*10)*S);ctx.lineTo(P.x+6*S,y+12*S);ctx.fill();}drawBobo();}
  if(state==='play'&&hf>0.62&&hf<0.66)text('Nearly in space!',W/2,90,26,'#fff','center','#0006');};
 
 boot();

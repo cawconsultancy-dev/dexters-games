@@ -63,7 +63,8 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 @media (max-width:560px){.pot{width:42px;height:42px;font-size:9px}.bowl canvas{width:48px;height:48px}.bowl small{max-width:90px}.trow{gap:6px}}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#1d1b3a;color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;z-index:20;opacity:0;transition:opacity .2s;white-space:nowrap}
 .toast.on{opacity:1}
-
+/* tablet: bigger buttons and names, easier for small fingers */
+@media (min-width:760px) and (min-height:700px){.tb{height:50px;min-width:50px;font-size:18px;padding:0 14px}.st{width:84px;font-size:14px;line-height:1.1}.st canvas{width:62px;height:62px}.pot{width:64px;height:64px;font-size:13px}.tools{width:min(1100px,calc(100% - 16px))}.trow{gap:9px}}
 </style>
 </head>
 <body>

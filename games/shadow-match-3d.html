@@ -139,7 +139,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function gen(){const [n,set,turn]=LV[lvl];const pool=shuffle(SETS[set].slice()).slice(0,n);
  shadows=pool.map((e,i)=>({e,rot:turn===0?0:turn===1?pick([Math.PI/2,-Math.PI/2,Math.PI]):pick([Math.PI/2,-Math.PI/2,Math.PI,Math.PI*0.75,-Math.PI*0.75]),flip:turn===2&&Math.random()<0.5,done:false}));
  if(turn===1)shadows.forEach((s,i)=>{if(i%2)s.rot=0;});shuffle(shadows);items=shuffle(pool.map(e=>({e,x:0,y:0,hx:0,hy:0,done:false})));layout();}
-function layout(){if(!items)return;const n=shadows.length,top=W<560?150:110;sz=Math.min(165,(W-30)/(Math.min(n,W<560?3:6)*1.38),(H-top)/5);
+function layout(){if(!items)return;const n=shadows.length,top=W<560?150:110;sz=Math.min(205,(W-30)/(Math.min(n,W<560?3:6)*1.38),(H-top)/(W<560?5:3.5));
  const perRow=W<560?3:n,rowsS=Math.ceil(n/perRow);shadows.forEach((s,i)=>{const r=Math.floor(i/perRow),k=Math.min(perRow,n-r*perRow),c=i%perRow;s.x=W/2+(c-(k-1)/2)*sz*1.35;s.y=top+sz*0.7+r*sz*1.3;});
  const by=H-sz*0.9-(W<560?sz*1.2:0);items.forEach((it,i)=>{const r=Math.floor(i/perRow),k=Math.min(perRow,n-r*perRow),c=i%perRow;it.hx=W/2+(c-(k-1)/2)*sz*1.35;it.hy=by+r*sz*1.2;if(!it.done&&it!==drag){it.x=it.hx;it.y=it.hy;}});}
 G.resize=layout;G.init=()=>{lvStart();gen();hudRedo(gen);};

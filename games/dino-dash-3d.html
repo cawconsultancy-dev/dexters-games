@@ -127,7 +127,7 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
  fit();G.init();show('title');requestAnimationFrame(frame);}
 
 var AH=0;
-const G={title:'Dino Dash 3D',icon:'🦖',sub:'Run, Rexy, run! Jump over the rocks and grab the shiny eggs.',hint:'Tap to jump. Tap again in the air for a double jump.',unit:'metres',scoreIcon:'🦖',lives:3};
+const G={title:'Dino Dash 3D',icon:'🦖',sub:'Run, Rexy, run! Jump over the rocks and grab the shiny eggs.',hint:'Tap to jump. Tap again in the air for a double jump. Catch the shield and the magnet!',unit:'metres',scoreIcon:'🦖',lives:3};
 let S,D,obs,eggs,speed,groundY,spawnD,dist2,inv,hills,clouds2,legT,dustT,eggBonus;
 G.resize=()=>{S=Math.min(W,H,700)/400;groundY=H*0.78;};
 G.init=()=>{G.resize();D={x:W*0.22,y:groundY,vy:0,jumps:0,squash:0};obs=[];eggs=[];speed=260*S;spawnD=300*S;dist2=0;inv=0;legT=0;dustT=0;eggBonus=0;
@@ -278,5 +278,7 @@ boot();
 <script>window.SPLUS={medals:[50,150,400]};window.STAGE={raw:true};</script>
 <script src="lib/stage.js"></script>
 <script src="lib/shell-plus.js"></script>
+<script>window.GIFTS={first:9,r:52,bubble:62,spawn:()=>[W+60,groundY-rnd(80,165)*S],move:(g,dt)=>{g.x-=speed*dt;},me:()=>[D.x+4*S,D.y-42*S],pull:(dt,m)=>eggs.forEach(e=>{if(dist(e.x,e.y,m[0],m[1])<300*S){e.x=lerp(e.x,m[0],Math.min(1,dt*7));e.y=lerp(e.y,m[1],Math.min(1,dt*7));}})};</script>
+<script src="lib/gifts.js"></script>
 </body>
 </html>

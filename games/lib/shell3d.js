@@ -49,6 +49,8 @@
     if (cfg.shadows) { sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 }); sun.shadow.bias = -0.0008; }
     K.sunLight = sun; K.hemi = hemi;
     cfg.build(K);
+    /* where a spot in the flat game shows on the screen in 3D: x, y, size, depth (used by gifts.js) */
+    K.toScreen = (x, y) => { const w = cfg.map(x, y, {}), s = K.project(w[0], w[1], w[2]); return [s[0], s[1], K.ppu(w[0], w[1], w[2]) * (cfg.unit || 0.01), s[2]]; };
     window.__k3 = K; // handy for testing
 
     let lw = 0, lh = 0;

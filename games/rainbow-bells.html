@@ -155,7 +155,7 @@ const SONGS=[
 // 'c' is high C (pink bell)
 function idxOf(tok){return tok==='c'?7:['C','D','E','F','G','A','B'].indexOf(tok);}
 const freq=m=>440*Math.pow(2,(m-69)/12);
-function ring(i,vol){const f=freq(BELLS[i][1]),v=vol||1;tone(f,1.4,'sine',0.2*v);tone(f*2.76,0.5,'sine',0.05*v);tone(f*5.4,0.22,'sine',0.025*v);tone(f*2,0.8,'triangle',0.03*v);}
+function ring(i,vol){notes.push({x:bx[i]+rnd(-12,12),y:by[i]-bs*0.6,l:1.5,c:BELLS[i][2],e:pick(['♪','♫','♩']),w:rnd(0,6)});const f=freq(BELLS[i][1]),v=vol||1;tone(f,1.4,'sine',0.2*v);tone(f*2.76,0.5,'sine',0.05*v);tone(f*5.4,0.22,'sine',0.025*v);tone(f*2,0.8,'triangle',0.03*v);}
 function say(t){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=0.95;ss.speak(u);}catch(e){}}
 let mode=null,song=null,sp=0,mistakes=0,glow,bx,by,bs,rows,seq,inp,showing,showT,showI,waitT,round,msg,msgT,picking;
 G.resize=()=>{rows=W<H*1.05?2:1;const per=rows===2?4:8;bs=Math.min((W*0.94)/per,(rows===2?H*0.24:H*0.36));bx=[];by=[];
@@ -189,16 +189,21 @@ G.update=dt=>{glow=glow.map(v=>Math.max(0,v-dt*2.2));if(msgT>0)msgT-=dt;
  if(mode==='copy'){if(waitT>0){waitT-=dt;if(waitT<=0)nextRound();}
   if(showing){showT+=dt;if(showT>=0.65){showT=0;if(showI<seq.length){const i=seq[showI];ring(i,0.9);flash(i);showI++;}else{showing=false;msg='Your turn!';msgT=1.5;}}}}
  if(mode==='song'&&song&&sp<song.length){const w=song[sp];glow[w]=Math.max(glow[w],0.35+0.25*Math.sin(performance.now()/180));}};
-function drawBell(i){const x=bx[i],y=by[i],s=bs*0.82,c=BELLS[i][2],g=glow[i];ctx.save();ctx.translate(x,y);ctx.scale(1+g*0.08,1+g*0.08);ctx.rotate(Math.sin(performance.now()/60)*0.08*g);
+let notes=[];
+function drawBell(i){const x=bx[i],y=by[i],s=bs*0.96,c=BELLS[i][2],g=glow[i];ctx.save();ctx.translate(x,y);ctx.scale(1+g*0.08,1+g*0.08);ctx.rotate(Math.sin(performance.now()/60)*0.08*g);
  ctx.shadowColor=c;ctx.shadowBlur=10+g*40;
  ctx.fillStyle='#f4f1ea';rr(-s*0.48,s*0.28,s*0.96,s*0.16,s*0.08);ctx.fill();
  ctx.beginPath();ctx.moveTo(-s*0.42,s*0.3);ctx.quadraticCurveTo(-s*0.36,-s*0.05,-s*0.28,-s*0.2);ctx.quadraticCurveTo(-s*0.22,-s*0.42,0,-s*0.44);ctx.quadraticCurveTo(s*0.22,-s*0.42,s*0.28,-s*0.2);ctx.quadraticCurveTo(s*0.36,-s*0.05,s*0.42,s*0.3);ctx.closePath();
  const gr=ctx.createLinearGradient(-s*0.4,0,s*0.4,0);gr.addColorStop(0,shade(c,-30));gr.addColorStop(0.35,shade(c,50));gr.addColorStop(1,shade(c,-45));ctx.fillStyle=gr;ctx.fill();ctx.shadowBlur=0;
  ctx.fillStyle='#f4f1ea';rr(-s*0.06,-s*0.62,s*0.12,s*0.2,s*0.04);ctx.fill();circ(0,-s*0.64,s*0.1,'#fff');
  text(BELLS[i][0],0,s*0.02,s*0.34,'#fff','center',shade(c,-70));ctx.restore();}
-G.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1040');g.addColorStop(1,'#43237a');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
- for(let i=0;i<40;i++)circ((i*137.5)%W,(i*53.7)%(H*0.5),(i%3)*0.5+0.6,'rgba(255,255,255,'+(0.3+0.3*Math.sin(performance.now()/700+i))+')');
- if(!glow)return;for(let i=0;i<8;i++)drawBell(i);
+G.draw=(c,dt)=>{dt=dt||0;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1040');g.addColorStop(1,'#43237a');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+ if(!glow)return;
+ /* a wooden table for each row, a spotlight behind any bell that rings, and notes that float up */
+ for(let r=0;r<rows;r++){const y=(rows===2?by[r*4]:by[0])+bs*0.4,x0=bx[r*4]-bs*0.62,x1=(rows===2?bx[r*4+3]:bx[7])+bs*0.62;ctx.fillStyle='#0004';rr(x0,y+bs*0.16,x1-x0,bs*0.12,12);ctx.fill();const w=ctx.createLinearGradient(0,y,0,y+bs*0.2);w.addColorStop(0,'#e0a868');w.addColorStop(1,'#9c6232');ctx.fillStyle=w;rr(x0,y,x1-x0,bs*0.18,12);ctx.fill();ctx.fillStyle='#ffffff40';rr(x0+8,y+3,x1-x0-16,4,2);ctx.fill();}
+ for(let i=0;i<8;i++)if(glow[i]>0.02){const q=ctx.createRadialGradient(bx[i],by[i],0,bx[i],by[i],bs*1.1);q.addColorStop(0,BELLS[i][2]);q.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=glow[i]*0.6;circ(bx[i],by[i],bs*1.1,q);ctx.globalAlpha=1;}
+ notes.forEach(n=>{n.l-=dt;n.y-=96*dt;ctx.globalAlpha=clamp(n.l,0,1);text(n.e,n.x+Math.sin(n.y/28+n.w)*16,n.y,bs*0.42,n.c,'center','#fff');});ctx.globalAlpha=1;notes=notes.filter(n=>n.l>0);
+ for(let i=0;i<8;i++)drawBell(i);
  if(mode==='song'&&song){const n=song.length,r=Math.min(22,(W*0.9)/Math.min(n,16)/2.4),per=Math.floor((W*0.92)/(r*2.4)),start=Math.max(0,Math.min(sp-2,n-per));
   for(let k=0;k<Math.min(per,n);k++){const j=start+k;if(j>=n)break;const i=song[j],x=W/2+(k-(Math.min(per,n)-1)/2)*r*2.4,y=H*0.16;ctx.globalAlpha=j<sp?0.35:1;circ(x,y,j===sp?r*1.25:r,BELLS[i][2]);text(BELLS[i][0],x,y+1,r*0.95,'#fff','center','#0005');ctx.globalAlpha=1;
    if(j===sp){ctx.strokeStyle='#fff';ctx.lineWidth=3;circ(x,y,r*1.45);ctx.stroke();text('▼',x,y-r*2.1+Math.sin(performance.now()/200)*4,r,'#fff');}}
@@ -208,5 +213,8 @@ G.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a1040'
  if(msgT>0&&msg)text(msg,W/2,mode==='song'?H*0.3:H*0.22,40,'#ffd27a','center','#0007');};
 boot();
 </script>
+<script>window.SPLUS={scene:'show',tint:0.12};window.STAGE={raw:true};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/shell-plus.js"></script>
 </body>
 </html>

@@ -79,7 +79,9 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 #vclips[hidden],#moves[hidden],.recclips[hidden]{display:none}
 .recclips{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:8;background:#ffffffee;border-radius:22px;padding:6px 8px;box-shadow:0 8px 24px #0006;max-width:calc(100% - 16px);overflow-x:auto}
 @media (max-width:560px){.st{width:60px}.st canvas{width:44px;height:44px}.tb{height:38px;font-size:14px;padding:0 9px}}
-
+/* tablet: bigger buttons and names, easier for small fingers */
+@media (min-width:760px) and (min-height:700px){.tb{height:44px;font-size:17px}.st{width:80px;font-size:13px;line-height:1.1}.tools{width:min(1100px,calc(100% - 16px))}}
+@media (min-width:760px) and (min-height:940px){.tb{height:50px;min-width:50px;font-size:18px;padding:0 14px}.st{width:88px;font-size:14px}.st canvas{width:62px;height:62px}.trow{gap:9px}}
 </style>
 </head>
 <body>

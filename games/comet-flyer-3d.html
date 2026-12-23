@@ -127,7 +127,7 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
  fit();G.init();show('title');requestAnimationFrame(frame);}
 
 var AH=0;
-const G={title:'Comet Flyer 3D',icon:'🚀',sub:'Tap to fly your rocket through the space gates. Grab the coins!',hint:'Tap anywhere to boost up.',unit:'gates',scoreIcon:'🚀',lives:3};
+const G={title:'Comet Flyer 3D',icon:'🚀',sub:'Tap to fly your rocket through the space gates. Grab the coins!',hint:'Tap anywhere to boost up. Catch the shield and the magnet!',unit:'gates',scoreIcon:'🚀',lives:3};
 let S,R,gates,coins,layers,planet,spawnX,speed,inv,flame,trail,passed;
 G.resize=()=>{S=Math.min(W,H*0.75,700)/400;};
 G.init=()=>{G.resize();R={x:W*0.28,y:H*0.45,vy:0,rot:0};gates=[];coins=[];trail=[];speed=170*S;inv=0;flame=0;passed=0;spawnX=W+60;
@@ -259,5 +259,7 @@ boot();
 <script>window.SPLUS={medals:[10,25,50]};window.STAGE={raw:true};</script>
 <script src="lib/stage.js"></script>
 <script src="lib/shell-plus.js"></script>
+<script>window.GIFTS={first:8,r:46,bubble:46,spawn:()=>{const g=gates[gates.length-1];return !g||g.x<W-150*S?null:[g.x+190*S,clamp(g.top+g.gp/2+rnd(-40,40)*S,60*S,H-60*S)];},move:(g,dt)=>{g.x-=speed*dt;},me:()=>[R.x,R.y],pull:(dt,m)=>coins.forEach(c=>{if(dist(c.x,c.y,m[0],m[1])<260*S){c.x=lerp(c.x,m[0],Math.min(1,dt*7));c.y=lerp(c.y,m[1],Math.min(1,dt*7));}})};</script>
+<script src="lib/gifts.js"></script>
 </body>
 </html>

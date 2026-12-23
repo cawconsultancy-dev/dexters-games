@@ -173,6 +173,8 @@ function boot(){document.title=G.title;$('tIcon').textContent=G.icon;$('tTitle')
 
 const G={title:'Space Paint by Numbers',icon:'🎨',sub:'Colour in space pictures by number. Tap areas to colour them, tap tiny squares in pixel pictures, or turn your own photo into a picture to paint!',hint:'Pick a colour at the bottom, then tap everything with that number.',unit:'pictures',scoreIcon:'🎨',noPause:true};
 /* ================= colour-area pictures (100 x 100) ================= */
+/* planets have a name of their own: "paint Jupiter", but "paint the rocket" */
+const theName=n=>/^(Jupiter|Saturn|Neptune)$/.test(n)?n:'the '+n;
 const NAVY=['#1b2160','dark blue'],K='#241f3d';
 function starPts(cx,cy,R,r,n,rot){const o=[];n=n||5;rot=rot||-Math.PI/2;for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,d=i%2?r:R;o.push(cx+Math.cos(a)*d,cy+Math.sin(a)*d);}return o;}
 const AREA=[
@@ -209,7 +211,31 @@ const AREA=[
   d:[['circ',49,25,1.4,'#fff'],['star',12,12,3.5],['star',62,10,2.5],['star',12,40,2.5]]},
  {n:'space station',pal:[NAVY,['#3a86ff','blue'],['#8d99ae','grey'],['#f2f2f7','white'],['#ffd23f','yellow'],['#e5243b','red'],['#7bd389','green']],
   s:[['r',1,0,0,100,100,0],['r',3,4,46,92,6,2],['r',2,8,22,22,22,2],['r',2,8,54,22,22,2],['r',2,70,22,22,22,2],['r',2,70,54,22,22,2],['r',4,36,36,28,26,8],['c',5,50,49,7],['r',6,46,62,8,10,2],['p',7,[44,72,56,72,50,84]],['c',4,50,22,8],['r',3,48,28,4,8,1]],
-  d:[['line',19,22,19,44,1.2,K],['line',19,54,19,76,1.2,K],['line',81,22,81,44,1.2,K],['line',81,54,81,76,1.2,K],['line',8,33,30,33,1.2,K],['line',8,65,30,65,1.2,K],['line',70,33,92,33,1.2,K],['line',70,65,92,65,1.2,K],['star',12,10,3],['star',88,90,3],['star',14,90,2.5]]}];
+  d:[['line',19,22,19,44,1.2,K],['line',19,54,19,76,1.2,K],['line',81,22,81,44,1.2,K],['line',81,54,81,76,1.2,K],['line',8,33,30,33,1.2,K],['line',8,65,30,65,1.2,K],['line',70,33,92,33,1.2,K],['line',70,65,92,65,1.2,K],['star',12,10,3],['star',88,90,3],['star',14,90,2.5]]},
+ {n:'Jupiter',pal:[NAVY,['#ffe0b0','cream'],['#d98a4a','brown'],['#ff9f1c','orange'],['#e5243b','red'],['#8d99ae','grey'],['#f2f2f7','white']],
+  s:[['r',1,0,0,100,100,0],['c',2,48,52,36],['band',3,48,52,36,24,7],['band',4,48,52,36,37,6],['band',3,48,52,36,49,7],['band',4,48,52,36,63,6],['band',3,48,52,36,75,6],['e',5,62,59,10,6,0],['c',6,90,14,5],['c',7,10,16,4.5],['c',6,90,88,6]],
+  d:[['eye',36,44,3.4],['eye',56,44,3.4],['smile',46,51,6,0.35,2.8,2],['star',88,48,3],['star',12,86,3],['star',30,8,2.5]]},
+ {n:'comet',pal:[NAVY,['#4cc9f0','light blue'],['#f2f2f7','white'],['#3a86ff','blue'],['#ffd23f','yellow'],['#c77dff','purple']],
+  s:[['r',1,0,0,100,100,0],['p',6,[4,20,66,46,46,72,10,58,26,50,2,40,22,34]],['p',4,[14,24,70,50,50,72,20,54,34,48,14,38,30,34]],['p',2,[28,34,72,54,56,72,34,54,46,50]],['c',2,68,66,22],['c',3,68,66,17],['p',5,starPts(82,20,9,4)],['p',5,starPts(18,84,7,3)]],
+  d:[['eye',61,63,3],['eye',75,63,3],['smile',68,69,5.5,0.35,2.8,1.9],['star',54,14,3],['star',46,90,2.5],['star',92,42,2.5]]},
+ {n:'black hole',pal:[NAVY,['#c77dff','purple'],['#ff7ad9','pink'],['#ff9f1c','orange'],['#ffd23f','yellow'],['#241f3d','black'],['#f2f2f7','white']],
+  s:[['r',1,0,0,100,100,0],['e',2,50,50,47,30,-0.3],['e',3,50,50,40,24,-0.3],['e',4,50,50,33,19,-0.3],['e',5,50,50,26,15.5,-0.3],['c',6,50,50,14],['p',7,starPts(14,14,7,3)],['p',7,starPts(86,86,7,3)],['c',3,88,14,5],['c',4,12,86,5]],
+  d:[['circ',45,48,2.6,'#fff'],['circ',55,48,2.6,'#fff'],['circ',45.6,48.6,1.3,K],['circ',55.6,48.6,1.3,K],['star',50,8,2.5],['star',50,92,2.5]]},
+ {n:'telescope',pal:[NAVY,['#3a86ff','blue'],['#8d99ae','grey'],['#ffd23f','yellow'],['#2bb673','green'],['#e5243b','red'],['#f2f2f7','white']],
+  s:[['r',1,0,0,100,100,0],['e',5,50,102,72,20,0],['p',3,[46,56,52,56,34,94,27,94]],['p',3,[50,56,56,56,75,94,68,94]],['r',3,47.5,56,7,36,1],['p',2,[28,62,20,50,66,22,76,37]],['p',6,[66,22,76,37,84,32,74,16]],['p',7,[28,62,20,50,14,54,21,66]],['c',4,51,56,6],['p',4,starPts(88,12,8,3.6)],['c',7,18,18,9],['c',1,22,15,8]],
+  d:[['star',44,10,3],['star',60,8,2.5],['star',90,52,3],['star',10,36,2.5]]},
+ {n:'space cat',pal:[NAVY,['#ff9f1c','orange'],['#f2f2f7','white'],['#4cc9f0','light blue'],['#ff7ad9','pink'],['#8d99ae','grey'],['#e5243b','red']],
+  s:[['r',1,0,0,100,100,0],['r',3,28,66,44,34,14],['r',6,40,76,20,14,3],['c',7,46,83,2.8],['c',4,54,83,2.8],['c',4,50,40,32],['p',2,[30,34,29,12,46,23]],['p',2,[70,34,71,12,54,23]],['p',5,[33,29,32,17,41,23]],['p',5,[67,29,68,17,59,23]],['c',2,50,43,22],['e',3,50,53,11,7.5,0],['e',5,50,49,3,2.2,0]],
+  d:[['eye',41,40,3.4],['eye',59,40,3.4],['smile',46.5,52,3.5,0.1,3,1.4],['smile',53.5,52,3.5,0.1,3,1.4],['line',34,48,24,46,1.1,K],['line',34,52,24,54,1.1,K],['line',66,48,76,46,1.1,K],['line',66,52,76,54,1.1,K],['star',10,14,3],['star',90,16,3],['star',10,86,3],['star',90,84,3]]},
+ {n:'Moon base',pal:[NAVY,['#b8b29a','grey'],['#f2f2f7','white'],['#4cc9f0','light blue'],['#e5243b','red'],['#ffd23f','yellow'],['#2bb673','green'],['#3a86ff','blue']],
+  s:[['r',1,0,0,100,100,0],['c',4,34,64,22],['r',2,-4,66,108,40,0],['c',7,28,59,6],['c',7,40,57,7],['r',3,60,50,24,24,4],['r',8,65,55,14,9,2],['r',5,68,64,8,10,2],['r',3,54,62,8,7,1],['r',3,71,30,3,20,1],['c',5,72.5,29,4],['c',8,82,14,9],['p',6,starPts(14,16,8,3.6)],['e',1,24,86,8,3,0],['e',1,66,90,11,3.6,0]],
+  d:[['line',34,42,34,66,1.2,K],['line',16,52,52,52,1.2,K],['star',40,12,3],['star',58,20,2.5],['star',94,38,2.5]]},
+ {n:'Neptune',pal:[NAVY,['#3a86ff','blue'],['#4cc9f0','light blue'],['#f2f2f7','white'],['#2b4c9b','deep blue'],['#ffd23f','yellow'],['#c77dff','purple']],
+  s:[['r',1,0,0,100,100,0],['c',2,50,52,29],['band',3,50,52,29,33,6],['band',3,50,52,29,64,6],['e',5,60,44,7,4,0],['e',4,38,66,8,2.4,0],['p',6,starPts(14,16,8,3.6)],['c',4,88,84,6],['c',7,14,74,5]],
+  d:[['eye',41,50,3.4],['eye',57,52,3.4],['smile',48,58,6,0.35,2.8,2],['star',86,14,3],['star',14,84,3]]},
+ {n:'solar system',pal:[NAVY,['#ffd23f','yellow'],['#8d99ae','grey'],['#ff9f1c','orange'],['#3a86ff','blue'],['#e5243b','red'],['#ffe0b0','cream'],['#4cc9f0','light blue'],['#2b4c9b','deep blue']],
+  s:[['r',1,0,0,100,100,0],['c',2,0,50,22],['c',3,29,36,3.4],['c',4,37,58,5],['c',5,48,38,5.4],['c',6,56,62,4.2],['c',7,68,40,10],['e',4,84,66,14,3.6,-0.2],['c',7,84,66,7.6],['c',8,88,24,5.6],['c',9,74,86,5.6]],
+  d:[['eye',5,45,2.6],['eye',14,45,2.6],['smile',9,52,5,0.35,2.8,1.8],['circ',70,43,2.4,'#d9703a'],['star',30,10,2.5],['star',56,14,2.5],['star',34,88,2.5],['star',52,84,2]]}];
 /* ================= pixel pictures ================= */
 function mkGrid(w,h){const g={w,h,c:Array(w*h).fill(0)};
  g.set=(x,y,v)=>{if(x>=0&&y>=0&&x<w&&y<h)g.c[y*w+x]=v;};g.get=(x,y)=>(x<0||y<0||x>=w||y>=h)?0:g.c[y*w+x];
@@ -311,7 +337,7 @@ function openPic(k,i){kind=k;idx=i;help=0;doneShown=false;pop=[];
  if(k==='area'){const B=buildArea(i);P={kind:k,i,B,pal:B.pic.pal,name:B.pic.n,done:loadProg(k,i,B.n+1)};P.done[0]=1;P.need=[];for(let j=1;j<=B.n;j++)if(B.regs[j].lab.d<=0)P.done[j]=1;}
  else{const X=buildPix(k,i);P={kind:k,i,X,pal:X.pal,name:X.n,done:loadProg(k,i,X.w*X.h)};for(let j=0;j<X.c.length;j++)if(!X.c[j])P.done[j]=1;}
  sel=firstLeft()||1;scr='paint';$('gal').hidden=true;$('ptop').hidden=false;$('key').hidden=false;$('donec').hidden=true;buildKey();P.dirty=true;layoutP();
- say(isComplete()?'This one is finished. Well done!':'Let\'s paint the '+P.name+'! Number '+sel+' is '+P.pal[sel-1][1]+'.');}
+ say(isComplete()?'This one is finished. Well done!':'Let\'s paint '+theName(P.name)+'! Number '+sel+' is '+P.pal[sel-1][1]+'.');}
 function itemsOf(n){const o=[];if(P.kind==='area'){for(let j=1;j<=P.B.n;j++)if(P.B.regs[j].k===n&&P.B.regs[j].lab.d>0)o.push(j);}else{for(let j=0;j<P.X.c.length;j++)if(P.X.c[j]===n)o.push(j);}return o;}
 function leftOf(n){return itemsOf(n).filter(j=>!P.done[j]).length;}
 function firstLeft(){for(let n=1;n<=P.pal.length;n++)if(leftOf(n))return n;return 0;}
@@ -339,7 +365,7 @@ function afterPaint(x,y,small){P.dirty=true;saveProg();tone(520+sel*40+Math.rand
  if(isComplete())finish();}
 function wrong(j,k,x,y){shakeId=j;shakeT2=0.35;tone(200,0.08,'sine',0.06);if(P.kind==='area'||Math.random()<0.3)say('That one is number '+k+'.');}
 function finish(){if(doneShown)return;doneShown=true;P.dirty=true;sfx.win();addScore(1);for(let i=0;i<5;i++)setTimeout(()=>burst(rnd(W*0.2,W*0.8),rnd(H*0.2,H*0.6),['#ffd27a','#ff6b9a','#7ad7ff','#9bff8a','#fff'],26,380,7,300),i*170);
- say(pick(['Brilliant painting!','Amazing colouring!','You did it!'])+' You finished the '+P.name+'!');setTimeout(()=>{if(scr!=='paint')return;$('dtitle').textContent='You finished the '+P.name+'! 🎉';$('donec').hidden=false;$('key').hidden=true;},1200);}
+ say(pick(['Brilliant painting!','Amazing colouring!','You did it!'])+' You finished '+theName(P.name)+'!');setTimeout(()=>{if(scr!=='paint')return;$('dtitle').textContent='You finished '+theName(P.name)+'! 🎉';$('donec').hidden=false;$('key').hidden=true;},1200);}
 G.down=(x,y)=>{if(scr!=='paint')return;paintDrag=true;lastCell=-1;tapAt(x,y,false);};
 G.move=(x,y)=>{if(paintDrag&&P&&P.kind!=='area')tapAt(x,y,true);};
 G.up=()=>{paintDrag=false;};

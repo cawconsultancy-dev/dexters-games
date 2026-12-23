@@ -22,6 +22,9 @@
     'patterns-ab': ['Two-step patterns', 'Maths'], 'patterns-aab': ['Three-step patterns', 'Maths'], 'patterns-abc': ['Tricky patterns', 'Maths'], 'patterns-num': ['Number patterns', 'Maths'], 'patterns-brain': ['Brainy number patterns', 'Maths'],
     'fish-add': ['Adding two small numbers', 'Maths'], 'race-on': ['Counting on', 'Maths'], 'race-back': ['Counting back', 'Maths'],
     'words-cvc': ['Three-letter words', 'Words'], 'words-pairs': ['Words with sound buddies (sh, oo, igh)', 'Words'], 'words-big': ['Longer words', 'Words'], 'words-sup': ['Super words', 'Words'],
+    'rail-people': ['People on and off the train', 'Maths'], 'rail-time': ['Trains leaving on time', 'Maths'],
+    'bake-weigh': ['Weighing in grams', 'Maths'], 'bake-pour': ['Measuring in millilitres', 'Maths'], 'bake-rows': ['Rows and times tables', 'Maths'], 'bake-time': ['When will it be ready?', 'Maths'], 'bake-share': ['Sharing equally', 'Maths'],
+    'spell-planets': ['Spelling planets', 'Words'], 'spell-moons': ['Spelling moons and dwarf planets', 'Words'], 'spell-space': ['Spelling space words', 'Words'], 'spell-y1': ['Spelling Year 1 words', 'Words'], 'spell-y2': ['Spelling Year 2 words', 'Words'], 'spell-y3': ['Spelling Year 3 and 4 words', 'Words'], 'spell-mine': ['Spelling your own list', 'Words'],
     'fossils': ['Fossil and dinosaur facts', 'World'],
     'space': ['Space facts', 'Space']
   };

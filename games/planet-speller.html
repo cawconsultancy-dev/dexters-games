@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Planet Speller</title>
+<style>
+html,body{background:#070922;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{width:min(1000px,calc(100% - 20px));background:#141a44f0;color:#fff;padding:14px 14px 16px}
+#sen{margin:0 0 10px;font-size:clamp(19px,2.7vw,27px);font-weight:500;line-height:1.3;min-height:1.3em}#sen b{color:#ffd23f}
+#slots{display:flex;gap:7px;justify-content:center;margin:0 0 12px}
+.sl{flex:0 1 66px;min-width:0;height:72px;border-radius:15px;background:#ffffff14;border:3px dashed #ffffff5c;display:grid;place-items:center;font-size:clamp(23px,4.6vw,46px);font-weight:700;line-height:1}.sl.now{border-color:#ffd23f;background:#ffd23f26}.sl.in{border:3px solid #5fe08f;background:#1f8a45}.sl.see{border-style:solid;color:#ffe48a}
+#keys{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.k{width:72px;height:72px;border-radius:19px;background:#fffaf0;color:#1b1f45;font-size:42px;font-weight:700;box-shadow:0 6px 0 #0007;line-height:1;padding:0 0 4px}.k:active{transform:translateY(4px);box-shadow:0 2px 0 #0007}.k.used{visibility:hidden}.k.no{background:#f2a3ae;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.kb{flex-direction:column;align-items:center}.kb div{display:flex;gap:7px;width:100%;justify-content:center}.kb .k{flex:0 1 74px;min-width:0;height:58px;font-size:clamp(23px,4vw,34px);border-radius:14px}
+#helps{margin-top:12px;gap:10px}#helps .b{font-size:clamp(16px,2.1vw,20px);padding:9px 18px;min-height:46px}
+.lv{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}.lv button{border-radius:20px;padding:10px 18px;font-weight:700;font-size:18px;background:#ffffff24;color:#fff;min-height:52px;line-height:1.15}.lv small{display:block;font-weight:500;font-size:14px;opacity:.85}.lv .on{background:#ffd23f;color:#1b1f45}
+textarea{width:min(640px,100%);height:190px;border-radius:20px;border:0;padding:16px;font:600 24px Fredoka,Arial,sans-serif;color:#1b1f45;background:#fffaf0;-webkit-user-select:text;user-select:text}
+.wl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 18px}.wl span{background:#fff2;border-radius:999px;padding:7px 16px;font-size:20px;font-weight:600}.wl .y{background:#1f8a45}
+@media(max-width:699px){.sl{height:54px;border-radius:11px;gap:4px}#slots{gap:4px}.k{width:56px;height:58px;font-size:32px;border-radius:14px}#keys{gap:7px}.kb div{gap:4px}.kb .k{height:50px;border-radius:9px}}
+@media(max-height:700px){.k{height:56px;width:60px;font-size:33px}.sl{height:56px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar" id="bar" hidden><button class="b" id="home">🏠 Menu</button><span class="pill msg" id="msg" role="status"></span><button class="b w" id="snd"></button></div>
+<div class="panel" id="panel" hidden><p id="sen"></p><div id="slots"></div><div id="keys"></div><div class="row" id="helps"><button class="b bl" id="hear">🔊 Hear it again</button><button class="b p" id="look">👀 Show me</button></div></div>
+<div class="scr" id="menu"></div>
+<script>window.KEY='speller';</script>
+<script src="lib/kit.js"></script>
+<script>
+'use strict';
+const cv=$('c'),g=cv.getContext('2d'),msg=t=>{$('msg').textContent=t;};
+/* ---------- words. After the line is a sentence with _ where the word goes. The school words are from the word lists in the National Curriculum for England (English Appendix 1) ---------- */
+const L=s=>s.trim().split('\n').map(x=>{const p=x.split('|');return{w:p[0],s:p[1],p:p[2]||''};});
+const PACKS=[
+{id:'planets',n:'Planets',e:'🪐',l:L(`Mercury|The closest planet to the Sun is _.|mercury
+Venus|The hottest planet is _.|venus
+Earth|We live on planet _.|earth
+Mars|The red planet is _.|mars
+Jupiter|The biggest planet is _.|jupiter
+Saturn|The planet with the brightest rings is _.|saturn
+Uranus|The planet that spins on its side is _.|uranus
+Neptune|The planet furthest from the Sun is _.|neptune`)},
+{id:'moons',n:'Moons and dwarf planets',e:'🌙',l:L(`Moon|People have walked on the _.|moon
+Pluto|A famous dwarf planet is _.|pluto
+Ceres|The dwarf planet in the asteroid belt is _.|ceres
+Eris|A dwarf planet even further away than Pluto is _.|eris
+Haumea|The egg-shaped dwarf planet is _.|haumea
+Makemake|A dwarf planet named after a god from Easter Island is _.|makemake
+Titan|The biggest moon of Saturn is _.|titan
+Europa|The smooth, icy moon of Jupiter is _.|europa
+Io|The moon with the most volcanoes is _.|io
+Callisto|A moon of Jupiter covered in craters is _.|callisto
+Ganymede|The biggest moon of all is _.|ganymede
+Charon|The biggest moon of Pluto is _.|charon
+Triton|The biggest moon of Neptune is _.|triton
+Mimas|A moon of Saturn with one giant crater is _.|mimas
+Phobos|A small moon of Mars is _.|phobos
+Deimos|The smaller moon of Mars is _.|deimos`)},
+{id:'space',n:'Space words',e:'🚀',l:L(`star|The Sun is a _.
+Sun|All the planets go round the _.|sun
+rocket|The _ blasted off.
+orbit|The planets _ the Sun.
+moon|There is a full _ tonight.|moon
+planet|Mars is a _.|mars
+space|The astronaut floated in _.
+crater|The rock made a big _.
+comet|A _ has a long, bright tail.
+galaxy|Our _ is called the Milky Way.
+gravity|The pull that keeps us on the ground is _.
+asteroid|A big rock in space is an _.
+meteor|We saw a _ streak across the sky.
+telescope|I looked at Saturn through a _.|saturn
+astronaut|The _ put on a space suit.
+satellite|The _ goes round the Earth.|earth
+solar|We live in the _ system.
+alien|The green _ waved at me.
+lunar|The word _ means to do with the Moon.|moon
+eclipse|The Moon hid the Sun in an _.
+rover|The _ drove across Mars.|mars
+nebula|Stars are born in a _.
+volcano|The biggest _ we know of is on Mars.|mars
+launch|Three, two, one, _!`)},
+{id:'y1',n:'Year 1 words',e:'⭐',l:L(`the|Look at _ stars.
+do|What shall we _ today?
+to|We are going _ the park.
+today|It is sunny _.
+of|I drank a cup _ milk.
+said|"Hello," _ the alien.
+says|Mum _ it is time for bed.
+are|You _ my friend.
+were|We _ playing outside.
+was|It _ raining yesterday.
+is|My dog _ asleep.
+his|The boy put on _ hat.
+has|A spider _ eight legs.
+you|I will help _.
+your|Put on _ shoes.
+they|I waved and _ waved back.
+be|I want to _ an astronaut.
+he|Dad said _ was hungry.
+me|Please pass _ the ball.
+she|Mum said _ was busy.
+we|Shall _ play a game?
+no|There is _ milk left.
+go|Ready, steady, _!
+so|It was _ cold that it snowed.
+by|I sat _ the window.
+my|This is _ bike.
+here|Come over _.
+there|The ball is over _.
+where|I know _ the treasure is.
+love|I _ my family.
+come|Please _ and play.
+some|I ate _ grapes.
+one|I have _ nose.
+once|I went to France _.
+ask|If you are stuck, _ for help.
+friend|Sam is my best _.
+school|Lots of children go to _.
+put|Please _ your toys away.
+push|You can _ the door open.
+pull|You can _ the rope.
+full|My glass is _ of water.
+house|We live in a _.
+our|This is _ garden.`)},
+{id:'y2',n:'Year 2 words',e:'🌟',l:L(`door|Please shut the _.
+floor|The cat slept on the _.
+poor|The _ dog had a sore paw.
+because|I am happy _ it is my birthday.
+find|I can't _ my other sock.
+kind|It is _ to share.
+mind|I don't _ the rain.
+behind|I hid _ the sofa.
+child|One _ had a red hat.
+children|The _ played in the snow.
+wild|A lion is a _ animal.
+climb|Monkeys can _ trees.
+most|I ate the _ pizza.
+only|There is _ one cake left.
+both|I put on _ my shoes.
+old|The castle is very _.
+cold|Snow is very _.
+gold|The pirate found _ coins.
+hold|Please _ my hand.
+told|Dad _ me a funny joke.
+every|I brush my teeth _ day.
+everybody|Hello, _!
+even|Two, four and six are _ numbers.
+great|We had a _ time.
+break|Be careful not to _ the glass.
+steak|Grandad had _ for his dinner.
+pretty|What a _ flower!
+beautiful|The sunset was _.
+after|We played _ lunch.
+fast|A cheetah is very _.
+last|I got the _ biscuit.
+past|It is half _ three.
+father|Another word for dad is _.
+class|There are ten children in the _.
+grass|The cow ate the _.
+pass|Please _ the ball to me.
+plant|We will _ some seeds.
+path|We walked along the _.
+bath|I had bubbles in my _.
+hour|There are sixty minutes in an _.
+move|Please _ out of the way.
+prove|I can _ that I am right.
+improve|If you practise, you will _.
+sure|Are you _ about that?
+sugar|Sweets have lots of _ in them.
+eye|Close one _.
+could|We _ see the sea.
+should|You _ wear a coat today.
+would|I _ like some juice.
+who|I know _ took the last biscuit.
+whole|I ate the _ apple.
+any|Are there _ pears left?
+many|How _ legs has a spider?
+clothes|I put my _ on.
+busy|The shop was very _.
+people|There were lots of _ on the train.
+water|Fish live in _.
+again|Can we play that _?
+half|I ate _ of the cake.
+money|I keep my _ in a jar.
+parents|Mums and dads are _.
+Christmas|We put up a tree at _.`)},
+{id:'y3',n:'Year 3 and 4 words',e:'💫',l:L(`accident|The spilt milk was an _.
+address|I wrote the _ on the letter.
+answer|I know the _!
+appear|The magician made a rabbit _.
+arrive|The train will _ at noon.
+believe|Do you _ in aliens?
+bicycle|I ride my _ to the park.
+breath|Take a deep _.
+build|Let us _ a space base.
+calendar|My birthday is on the _.
+caught|I _ the ball.
+centre|The Sun is in the _ of the Solar System.|sun
+century|A hundred years is a _.
+circle|A wheel is a _.
+complete|I will _ my puzzle.
+continue|After lunch we will _ the game.
+decide|I can't _ which cake to have.
+describe|Can you _ the monster?
+different|These two socks are _.
+difficult|That was a _ sum.
+disappear|The magician made a coin _.
+early|We got up very _.
+earth|The worm lives in the _.
+eight|An octopus has _ arms.
+enough|I have had _ to eat.
+exercise|Running is good _.
+experiment|We did a science _.
+extreme|Pluto is a place of _ cold.|pluto
+famous|The singer is very _.
+favourite|My _ colour is blue.
+February|The month after January is _.
+forward|Take one step _.
+fruit|An apple is a _.
+group|A _ of children sang a song.
+guard|The _ blew his whistle.
+guide|The _ showed us round the castle.
+heard|I _ a loud bang.
+heart|I can feel my _ beating.
+height|Mum measured my _.
+history|We learned about knights in _.
+imagine|I like to _ I am in space.
+important|It is _ to drink water.
+interest|I have an _ in dinosaurs.
+island|The pirates landed on an _.
+learn|I want to _ to swim.
+library|We borrow books from the _.
+medicine|The doctor gave me some _.
+minute|There are sixty seconds in a _.
+natural|Wood is a _ material.
+naughty|The _ puppy ate my sock.
+often|We _ go to the beach.
+opposite|Hot is the _ of cold.
+ordinary|It was just an _ day.
+particular|I like one _ book best.
+peculiar|That is a very _ smell.
+perhaps|There are clouds, so _ it will rain.
+popular|Football is a _ game.
+possible|Anything is _!
+potatoes|Chips are made from _.
+pressure|I pumped up the tyre to the right _.
+probably|It will _ rain later.
+promise|I _ to tidy my room.
+quarter|I ate a _ of the pizza.
+question|Can I ask you a _?
+regular|We go for _ walks.
+remember|Did you _ your coat?
+sentence|Start a _ with a capital letter.
+separate|Put the red bricks in a _ box.
+special|Today is a _ day.
+straight|Use a ruler to draw a _ line.
+strange|I heard a _ noise.
+strength|It takes _ to lift a rock.
+surprise|The party was a big _.
+thought|I _ it was Monday.
+through|The train went _ the tunnel.
+various|There were _ kinds of cheese.
+weight|The scales show my _.
+woman|The _ drove the bus.`)}];
+let typed=null;const SK=id=>'spell-'+id,mine=()=>{const m=typed||store.get('mine',[]);return Array.isArray(m)?m.filter(w=>typeof w==='string'&&/^[A-Za-z][A-Za-z']{1,14}$/.test(w)).slice(0,30):[];};
+const packOf=id=>id==='mine'?{id,n:'My own words',e:'✏️',l:mine().map(w=>({w,s:'',p:''}))}:PACKS.find(p=>p.id===id);
+/* ---------- things to launch. Each word right first time adds one to his own solar system ---------- */
+const BODY=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','moon','pluto','ceres','eris','haumea','makemake','titan','europa','io','callisto','ganymede','charon','triton','mimas','phobos','deimos','enceladus','kepler-22b','kepler-16b','kepler-186f','kepler-452b','trappist-1e','proxima-b','51-pegasi-b','55-cancri-e','k2-18b','wasp-12b','wasp-76b','hd-189733-b','gj-1214-b','kelt-9b','toi-700-d','lhs-1140-b'];
+const nice=b=>/\d|-/.test(b)?b.replace(/-([a-z])$/,' $1').replace(/^(kepler|trappist|proxima|pegasi|wasp|toi|lhs|kelt|gj|hd|k2)/,m=>({kepler:'Kepler',trappist:'TRAPPIST',proxima:'Proxima',wasp:'WASP',toi:'TOI',lhs:'LHS',kelt:'KELT',gj:'GJ',hd:'HD',k2:'K2'}[m]||m)).replace('pegasi','Pegasi').replace('cancri','Cancri').replace(/^(51|55)-/,'$1 '):b[0].toUpperCase()+b.slice(1);
+const got=()=>{const a=store.get('sky',[]);return Array.isArray(a)?a.filter(b=>BODY.includes(b)):[];};
+const IMG={};function pic(b){if(!IMG[b]){const i=new Image();i.src='../img/planets/'+b+'.jpg';IMG[b]=i;}return IMG[b];}
+let W=1,H=1,D=1,T0=0,last=0,stars=[];
+function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;stars=Array.from({length:190},()=>[Math.random()*W,Math.random()*H,rnd(.5,1.9),Math.random()*6]);}
+/* a round world: the flat map slides past inside a circle, with a shaded edge */
+function world(b,x,y,r,spin){const i=pic(b);g.save();g.translate(x,y);if(b==='saturn'||b==='uranus'){ring(r,b,true);}g.beginPath();g.arc(0,0,r,0,TAU);g.save();g.clip();if(i.complete&&i.naturalWidth){const w=r*4,o=((spin||0)*r)%w;g.drawImage(i,-r-o,-r,w,r*2);g.drawImage(i,-r-o+w-1,-r,w,r*2);}else{g.fillStyle='#8892c8';g.fillRect(-r,-r,r*2,r*2);}const G=g.createRadialGradient(-r*.4,-r*.4,r*.2,0,0,r*1.06);G.addColorStop(0,'#ffffff30');G.addColorStop(.5,'#0000');G.addColorStop(1,b==='sun'?'#0000':'#000000b8');g.fillStyle=G;g.fillRect(-r,-r,r*2,r*2);g.restore();if(b==='saturn'||b==='uranus')ring(r,b,false);g.restore();}
+function ring(r,b,back){g.save();g.rotate(b==='uranus'?1.2:-.35);g.strokeStyle=b==='uranus'?'#cfeef5aa':'#e6cf9fdd';g.lineWidth=b==='uranus'?r*.07:r*.34;g.beginPath();g.ellipse(0,0,r*1.72,r*.42,0,back?Math.PI:0,back?TAU:Math.PI);g.stroke();if(b==='saturn'){g.strokeStyle='#5a4a3099';g.lineWidth=r*.04;g.beginPath();g.ellipse(0,0,r*1.78,r*.44,0,back?Math.PI:0,back?TAU:Math.PI);g.stroke();}g.restore();}
+function rocket(x,y,s,a,fire,fuel){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);if(fire){g.fillStyle='#ff8c2e';g.beginPath();g.moveTo(-17,62);g.quadraticCurveTo(0,62+rnd(60,100),17,62);g.fill();g.fillStyle='#fff3b0';g.beginPath();g.moveTo(-9,62);g.quadraticCurveTo(0,62+rnd(26,52),9,62);g.fill();}
+ g.fillStyle='#e0445a';for(const k of [-1,1]){g.beginPath();g.moveTo(k*26,12);g.quadraticCurveTo(k*56,30,k*50,70);g.lineTo(k*22,50);g.fill();}g.fillStyle='#59607e';g.fillRect(-17,50,34,13);g.fillStyle='#f3f5ff';g.beginPath();g.moveTo(-30,-34);g.lineTo(-30,40);g.quadraticCurveTo(-28,54,-17,54);g.lineTo(17,54);g.quadraticCurveTo(28,54,30,40);g.lineTo(30,-34);g.quadraticCurveTo(0,-46,-30,-34);g.fill();g.fillStyle='#0000001c';g.beginPath();g.moveTo(12,-39);g.lineTo(30,-34);g.lineTo(30,40);g.quadraticCurveTo(28,54,12,54);g.fill();
+ /* the fuel gauge fills one piece for each letter */if(fuel){const n=fuel[1],h=66/n;for(let i=0;i<n;i++){g.fillStyle=i<fuel[0]?'#2bd46b':'#c9cee6';g.beginPath();g.roundRect(-13,40-(i+1)*h+1,26,Math.max(2,h-2.4),3);g.fill();}}g.fillStyle='#2f74e8';g.beginPath();g.ellipse(0,-37,31,9,0,0,TAU);g.fill();g.restore();}
+/* ---------- the round ---------- */
+let mode='menu',lv=store.get('level',0),pack=null,list=[],qi=0,Q=null,pos=0,wrong=0,helped=false,busy=false,right=0,flown=[],fly=null,res=[],body='';if(![0,1,2].includes(lv))lv=0;
+const LV=[['👨‍🚀 Cadet','See the word first'],['🧑‍✈️ Pilot','Listen, then spell'],['🌟 Commander','Whole keyboard']];
+function start(id){pack=packOf(id);if(!pack||!pack.l.length)return;run++;hush();const n=Math.min(6,pack.l.length);let q=shuffle(pack.l).slice(0,n);/* the easier, shorter words come first in a round until he is doing well */if(Learn.level(SK(id))<1&&pack.l.length>8)q=shuffle(shuffle(pack.l).slice(0,Math.ceil(pack.l.length*.75)).sort((a,b)=>a.w.length-b.w.length).slice(0,Math.max(n,Math.ceil(pack.l.length*.4)))).slice(0,n);list=Learn.weave(SK(id),q,x=>x.w,k=>pack.l.find(x=>x.w===k),3);qi=0;right=0;flown=[];res=[];mode='play';$('menu').hidden=true;$('bar').hidden=false;$('panel').hidden=false;ask();}
+const speak=()=>{const s=Q.s?Q.s.replace('_',Q.w):'';return Q.w+'. '+(s?s+' ':'')+(s?Q.w+'.':'');};
+function ask(){run++;$('keys').style.visibility='';Q=list[qi];pos=0;wrong=0;helped=false;busy=false;fly=null;const mineSky=got();body=Q.p&&BODY.includes(Q.p)?Q.p:pick(BODY.filter(b=>!mineSky.includes(b)&&!flown.some(f=>f.b===b)).slice(0,10))||pick(BODY);msg('Word '+(qi+1)+' of '+list.length);sen(false);keys();if(lv===0)show(true);else say((qi?'':'Spell the word. ')+speak());}
+function sen(full){$('sen').innerHTML=Q.s?esc(Q.s).replace('_',full?'<b>'+esc(Q.w)+'</b>':'<b>_____</b>'):full?'<b>'+esc(Q.w)+'</b>':'Listen, then spell the word.';}
+function slots(see){$('slots').innerHTML=[...Q.w].map((c,i)=>'<span class="sl'+(i<pos?' in':see?' see':i===pos?' now':'')+'">'+(i<pos||see?esc(c):'')+'</span>').join('');}
+function keys(){slots(false);const K=$('keys');K.className='';if(lv===2){K.className='kb';const cap=/^[A-Z]/.test(Q.w);K.innerHTML=['qwertyuiop','asdfghjkl','zxcvbnm'+(Q.w.includes("'")?"'":'')].map(r=>'<div>'+[...r].map(c=>'<button class="k" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>').join('');if(cap)$('sen').insertAdjacentHTML('beforeend',' <small style="opacity:.75;font-size:.75em">Names start with a capital letter.</small>');}
+ else{let t=[...Q.w];if(lv===1){const pool='aeiouaeiourstlnmdhpgbcykw',low=Q.w.toLowerCase();let k=0;while(k<3){const c=pick([...pool]);if(!low.includes(c)&&!t.includes(c)){t.push(c);k++;}}}let s=shuffle(t);for(let i=0;i<6&&s.join('').startsWith(Q.w);i++)s=shuffle(t);K.innerHTML=s.map(c=>'<button class="k" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');}
+ K.querySelectorAll('.k').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();key(b);}));}
+/* look, say, cover: the word is shown, then hidden */
+function show(first){busy=true;slots(true);sen(true);$('keys').style.visibility='hidden';say(first?(qi?'':'Look at the word. ')+speak()+' Now you spell it.':Q.w+'. '+[...Q.w].join(', ')+'.');later(()=>{busy=false;$('keys').style.visibility='';slots(false);sen(false);},(first?2400:2600)+Q.w.length*240);}
+function key(b){audio();if(busy||mode!=='play'||b.classList.contains('used'))return;const want=Q.w[pos],c=b.dataset.c,ok=lv===2?c===want.toLowerCase():c===want;if(!ok){wrong++;sfx.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');later(()=>b.classList.remove('no'),500);if(wrong%3===0){helped=true;pos=0;$('keys').querySelectorAll('.used').forEach(x=>x.classList.remove('used'));toast('Have a good look, then try again');later(()=>show(false),500);busy=true;}return;}
+ pos++;if(lv<2)b.classList.add('used');tone(380+pos*48,.13,'triangle',.13,0,440+pos*52);slots(false);if(pos>=Q.w.length)win();}
+function win(){busy=true;const ok=!wrong&&!helped;Learn.log(SK(pack.id),Q.w,ok,Q.w);res.push([Q.w,ok]);if(ok){right++;const s=got();if(!s.includes(body)){s.push(body);store.set('sky',s);}}sen(true);say((ok?pick(['Brilliant! ','Perfect! ','Well done! ']):'You got there! ')+Q.w+'! Blast off!');sfx.good();fly={t:-.5,b:body};for(let i=0;i<7;i++)noise(.7,.2,rnd(120,250),'lowpass',.5+i*.32);later(()=>{if(!flown.some(f=>f.b===body))flown.push({b:body,a:-1.1,r:flown.length});fly=null;qi++;qi<list.length?ask():finish();},3900);}
+$('hear').onclick=()=>{audio();if(!busy)say(speak());};$('look').onclick=()=>{audio();if(busy)return;helped=true;pos=0;$('keys').querySelectorAll('.used').forEach(x=>x.classList.remove('used'));show(false);};
+addEventListener('keydown',e=>{if(mode!=='play'||busy||e.metaKey||e.ctrlKey||e.key.length!==1)return;const b=[...$('keys').querySelectorAll('.k:not(.used)')].find(x=>x.dataset.c.toLowerCase()===e.key.toLowerCase());if(b)key(b);});
+function finish(){run++;mode='end';$('panel').hidden=true;$('bar').hidden=true;party();sfx.win();const t='You spelled '+right+' of '+list.length+' right first time.';say('Mission complete! '+t);screen('<h1>Mission complete!</h1><p class="sub">'+t+' '+(right?'Each one joined your solar system.':'The tricky ones will come back for another go.')+'</p><div class="wl">'+res.map(r=>'<span class="'+(r[1]?'y':'')+'">'+(r[1]?'✓ ':'')+esc(r[0])+'</span>').join('')+'</div><div class="row"><button class="b g big" id="ag">Another mission</button><button class="b p big" id="sk">🪐 My solar system</button><button class="b big" id="mm">🏠 Menu</button></div>');$('ag').onclick=()=>{audio();start(pack.id);};$('sk').onclick=()=>{audio();sky();};$('mm').onclick=()=>{audio();menu();};}
+/* ---------- menus ---------- */
+function screen(h){$('menu').hidden=false;$('menu').innerHTML='<div class="in">'+h+'</div>';}
+function menu(){run++;hush();mode='menu';fly=null;flown=[];$('panel').hidden=true;$('bar').hidden=true;screen('<h1>Planet Speller</h1><p class="sub">Spell the word to fuel the rocket and launch a new world!</p><div class="lv">'+LV.map((l,i)=>'<button data-l="'+i+'" class="'+(i===lv?'on':'')+'">'+l[0]+'<small>'+l[1]+'</small></button>').join('')+'</div><div class="cards">'+PACKS.map(p=>'<button class="card" data-p="'+p.id+'"><span class="em">'+p.e+'</span>'+p.n+'</button>').join('')+'<button class="card" data-p="mine"><span class="em">✏️</span>My own words<small>'+(mine().length?mine().length+' words':'Type in your own list')+'</small></button><button class="card" id="sk"><span class="em">🌌</span>My solar system<small>'+got().length+' of '+BODY.length+' worlds</small></button></div>');
+ $('menu').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{audio();sfx.tap();lv=+b.dataset.l;store.set('level',lv);menu();});$('menu').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{audio();sfx.good();b.dataset.p==='mine'?own():start(b.dataset.p);});$('sk').onclick=()=>{audio();sfx.tap();sky();};}
+function own(){const m=mine();screen('<h2>✏️ My own words</h2><p class="sub">Type this week\'s spellings, one on each line (up to 30). They are kept on this device only.</p><textarea id="ta" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Words to spell"></textarea><div class="row" style="margin-top:14px"><button class="b g big" id="go">Save and play</button><button class="b" id="bk">Back</button></div>');$('ta').value=m.join('\n');const save=()=>{const raw=$('ta').value.replace(/[’‘]/g,"'").split(/[\s,;]+/).filter(Boolean),ok=[...new Set(raw.filter(w=>/^[A-Za-z][A-Za-z']{1,14}$/.test(w)))].slice(0,30);typed=ok;if(!store.set('mine',ok))toast('This device is full, so the list could not be saved for next time');return[raw.length,ok.length];};$('bk').onclick=()=>{save();menu();};$('go').onclick=()=>{audio();const[a,b]=save();if(!b){toast('Type at least one word');return;}if(b<a)toast('Some were left out: use 2 to 15 letters');start('mine');};}
+function sky(){run++;mode='sky';$('panel').hidden=true;$('bar').hidden=false;$('menu').hidden=true;const n=got().length;msg(n?'My solar system: '+n+(n===1?' world':' worlds'):'Spell a word right first time to add a world!');if(n)say('This is your solar system. You have '+n+(n===1?' world.':' worlds.')+' Tap one to hear its name.');}
+$('home').onclick=()=>{audio();sfx.tap();menu();};soundButton($('snd'));
+/* ---------- drawing ---------- */
+let sp=[];
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(last||now))/1000);last=now;T0+=dt;g.setTransform(D,0,0,D,0,0);const G=g.createLinearGradient(0,0,0,H);G.addColorStop(0,'#070922');G.addColorStop(.7,'#1a1750');G.addColorStop(1,'#33206b');g.fillStyle=G;g.fillRect(0,0,W,H);stars.forEach(s=>{g.globalAlpha=.45+.45*Math.sin(T0*1.6+s[3]);g.fillStyle='#fff';g.beginPath();g.arc(s[0],s[1],s[2],0,TAU);g.fill();});g.globalAlpha=1;
+ if(mode==='sky')drawSky();else if(mode!=='end')drawPlay(dt);}
+function drawPlay(dt){const pt=mode==='play'?H-$('panel').offsetHeight-12:H,top=W<700?112:66,h=pt-top,small=W<700,cx=W*(small?.62:.62),cy=top+h*.5,R=Math.min(h*.5,W*(small?.36:.36));
+ const orb=i=>[R*(.42+i*.125)*(small?1:1.55),R*(.42+i*.125)*.62];g.strokeStyle='#ffffff2c';g.lineWidth=1.5;for(let i=0;i<6;i++){const o=orb(i);g.beginPath();g.ellipse(cx,cy,o[0],o[1],0,0,TAU);g.stroke();}
+ const sr=R*.19;let S=g.createRadialGradient(cx,cy,sr*.6,cx,cy,sr*2.3);S.addColorStop(0,'#ffcf5caa');S.addColorStop(1,'#ffcf5c00');g.fillStyle=S;g.beginPath();g.arc(cx,cy,sr*2.3,0,TAU);g.fill();world('sun',cx,cy,sr,T0*.1);
+ const pr=clamp(R*.1,8,22);flown.forEach((f,i)=>{f.a+=dt*(.32-i*.03);const o=orb(i);world(f.b,cx+Math.cos(f.a)*o[0],cy+Math.sin(f.a)*o[1],pr,T0*.4);});if(mode!=='play')return;
+ /* the launch pad on the left */const s=clamp(h/330,.45,1.15),px=Math.max(70*s,W*(small?.17:.15)),py=pt-88*s;g.fillStyle='#3d3578';g.beginPath();g.ellipse(px,pt+14*s,150*s,46*s,0,0,TAU);g.fill();g.fillStyle='#8790b5';g.fillRect(px-62*s,py+66*s,124*s,10*s);g.fillStyle='#e0445a';g.fillRect(px+50*s,py-60*s,8*s,128*s);g.fillStyle='#ffd23f';for(let i=0;i<4;i++)g.fillRect(px+28*s,py+(-46+i*30)*s,24*s,5*s);
+ let x=px,y=py,a=0,fire=false,z=1;if(fly){fly.t+=dt;const t=clamp(fly.t/3,0,1),e=t*t*(3-2*t);fire=fly.t>-.3&&t<1;const o=orb(Math.min(5,flown.length)),ex=cx+Math.cos(-1.1)*o[0],ey=cy+Math.sin(-1.1)*o[1],c1x=px,c1y=top-h*.25,q=u=>[(1-u)*(1-u)*px+2*u*(1-u)*c1x+u*u*ex,(1-u)*(1-u)*py+2*u*(1-u)*c1y+u*u*ey];const A=q(e),B=q(Math.min(1,e+.02));x=A[0];y=A[1];if(e<.98)a=Math.atan2(B[1]-A[1],B[0]-A[0])+Math.PI/2;z=lerp(1,.3,e);if(fire&&Math.random()<.8)sp.push([x-Math.sin(a)*70*s*z,y+Math.cos(a)*70*s*z,rnd(5,12)*s,1]);if(t>=1)fire=false;}
+ sp.forEach(p=>{p[3]-=dt*1.2;p[2]+=dt*14;g.fillStyle='rgba(230,230,250,'+Math.max(0,p[3]*.5)+')';g.beginPath();g.arc(p[0],p[1],p[2],0,TAU);g.fill();});sp=sp.filter(p=>p[3]>0).slice(-90);
+ rocket(x,y,s*z,a,fire,[pos,Q.w.length]);const bx=x+Math.sin(a)*72*s*z,by=y-Math.cos(a)*72*s*z;world(body,bx,by,lerp(38*s,pr,fly?clamp(fly.t/3,0,1):0),T0*.5);}
+function skyAt(i,n){const per=[5,8,11,17],top=W<700?112:70;let k=0,j=i;while(j>=per[k]){j-=per[k];k++;}const c=Math.min(per[k],n-(i-j)),cx=W/2,cy=top+(H-top)/2,f=(k+1.25)/4.55,a=j/c*TAU+T0*(.09-k*.014)+k;return[cx+Math.cos(a)*(W*.47)*f,cy+Math.sin(a)*((H-top)*.46)*f,k];}
+function drawSky(){const L=got(),top=W<700?112:70,cx=W/2,cy=top+(H-top)/2;g.strokeStyle='#ffffff24';g.lineWidth=1.5;for(let k=0;k<4;k++){const f=(k+1.25)/4.55;g.beginPath();g.ellipse(cx,cy,W*.47*f,(H-top)*.46*f,0,0,TAU);g.stroke();}const r=Math.min(W,H)*.042;world('sun',cx,cy,r*1.25,T0*.1);let tag=null;L.forEach((b,i)=>{const p=skyAt(i,L.length);world(b,p[0],p[1],r*(tapB===b?1.5:1),T0*.5+i);if(tapB===b)tag=[p[0],p[1]];});if(tag){const b=tapB,p=tag;g.font='700 20px Fredoka,Arial,sans-serif';g.textAlign='center';g.fillStyle='#ffd23f';g.fillText(nice(b),clamp(p[0],90,W-90),p[1]-r*1.5-12);}}
+let tapB='';cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(mode!=='sky')return;const L=got();let b='',bd=60;L.forEach((x,i)=>{const p=skyAt(i,L.length),d=Math.hypot(p[0]-e.clientX,p[1]-e.clientY);if(d<bd){bd=d;b=x;}});tapB=b;if(b){sfx.pop();say(nice(b));}});
+addEventListener('resize',size);size();menu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

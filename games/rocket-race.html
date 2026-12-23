@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Rocket Race</title>
@@ -89,10 +90,36 @@ voiceOn=store.get('voice',true);
 
 
 const MODES=[
- {id:'20',em:'🚀',name:'Race to 20',desc:'A short race',n:20,max:4,col:'#2bb24c'},
- {id:'50',em:'🌍',name:'Race to 50',desc:'Zoom across the galaxy',n:50,max:6,col:'#3a86ff'},
- {id:'100',em:'🌌',name:'Race to 100',desc:'The big space race, with black holes',n:100,max:10,col:'#9b5de5'},
+ {id:'20',em:'🚀',name:'Race to 20',desc:'A short race to the Moon',n:20,max:4,col:'#2bb24c'},
+ {id:'50',em:'🌍',name:'Race to 50',desc:'Zoom to Mars and dodge the black holes',n:50,max:6,col:'#3a86ff'},
+ {id:'100',em:'🌌',name:'Race to 100',desc:'The big space race to Saturn',n:100,max:10,col:'#9b5de5'},
  {id:'back',em:'🔥',name:'Countdown from 30',desc:'Count backwards to blast off!',n:30,max:6,back:true,col:'#ff5a3a'}];
+/* ---------- drawings: the two racers, the places they are racing to, and the wheel ---------- */
+const ROCKET='<svg viewBox="0 0 60 84"><defs><linearGradient id="rkb" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e6ebff"/><stop offset="1" stop-color="#a9b4dc"/></linearGradient></defs><path class="flm" d="M21 64Q30 92 39 64Z" fill="#ffb02e"/><path class="flm" d="M25 64Q30 80 35 64Z" fill="#fff3b0"/><path d="M16 44L4 64L18 60ZM44 44L56 64L42 60Z" fill="#e63946"/><path d="M30 3C46 18 46 44 41 64H19C14 44 14 18 30 3Z" fill="url(#rkb)" stroke="#8b96c4" stroke-width="1.5"/><path d="M30 3C38 10 42 19 43 27H17C18 19 22 10 30 3Z" fill="#e63946"/><circle cx="30" cy="40" r="8" fill="#ffd400"/><circle cx="30" cy="40" r="5.6" fill="#5ec8ff"/><path d="M26.500 38Q28 35 31 35" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>';
+const UFO='<svg viewBox="0 0 84 60"><ellipse cx="42" cy="54" rx="24" ry="4" fill="#7ee08155"/><path d="M24 28C24 6 60 6 60 28Z" fill="#a8ecff" opacity=".85"/><ellipse cx="42" cy="22" rx="9" ry="10" fill="#6fd66f"/><circle cx="38.500" cy="20" r="2.600" fill="#12203a"/><circle cx="45.500" cy="20" r="2.600" fill="#12203a"/><path d="M38 26q4 3 8 0" stroke="#12203a" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M4 36C10 24 74 24 80 36C74 50 10 50 4 36Z" fill="#8f7bff"/><path d="M4 36C10 27 74 27 80 36C70 40 14 40 4 36Z" fill="#c3b6ff"/><g fill="#ffd400"><circle cx="18" cy="41" r="3"/><circle cx="34" cy="44" r="3"/><circle cx="50" cy="44" r="3"/><circle cx="66" cy="41" r="3"/></g></svg>';
+const PLACES={
+ earth:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#2f8fe8"/><path d="M12 18Q22 8 30 14Q34 22 26 26Q20 34 12 30ZM36 30Q48 26 54 34Q50 48 40 50Q34 42 36 30Z" fill="#5fcf6a"/><circle cx="30" cy="30" r="27" fill="none" stroke="#ffffff50" stroke-width="3"/></svg>',
+ 20:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#dfe3ee"/><g fill="#b7bed0"><circle cx="20" cy="20" r="6"/><circle cx="40" cy="26" r="4"/><circle cx="28" cy="42" r="7"/><circle cx="45" cy="41" r="3"/></g><path d="M30 3A27 27 0 0 1 30 57A36 36 0 0 0 30 3Z" fill="#00000018"/></svg>',
+ 50:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#e0653a"/><path d="M5 24Q18 18 30 25T56 24M7 40Q20 34 34 41T54 41" stroke="#b0401f" stroke-width="5" fill="none" opacity=".6"/><path d="M20 5Q30 11 40 5Q30 1 20 5Z" fill="#fff"/><path d="M30 3A27 27 0 0 1 30 57A36 36 0 0 0 30 3Z" fill="#00000020"/></svg>',
+ 100:'<svg viewBox="-12 0 84 60"><path d="M-6 38Q30 14 66 22" stroke="#d9b47a" stroke-width="7" fill="none"/><circle cx="30" cy="30" r="22" fill="#f2cf86"/><path d="M9 24H51M9 34H51" stroke="#d9a85a" stroke-width="4" opacity=".6"/><path d="M-6 38Q26 50 66 22" stroke="#f6e2b8" stroke-width="7" fill="none" stroke-linecap="round"/></svg>',
+ back:'<svg viewBox="0 0 60 60"><path d="M30 2L36 21L56 16L42 30L56 44L36 39L30 58L24 39L4 44L18 30L4 16L24 21Z" fill="#ff8c42"/><circle cx="30" cy="30" r="13" fill="#ffd400"/><circle cx="30" cy="30" r="7" fill="#fff6c8"/></svg>'};
+const PLACE={20:'the Moon',50:'Mars',100:'Saturn'};
+/* a strip along the top that shows how far each racer has got */
+function lane(){const m=G.m,at=v=>(4+v/m.n*86).toFixed(1)+'%',L=G.lp,h=['me','al'].map(w=>'<span class="lt '+w+'" style="--a:'+at(L[w])+';--b:'+at(G[w])+'">'+(w==='me'?ROCKET:UFO)+'</span>').join('');G.lp={me:G.me,al:G.al};
+ return '<div class="lane"><span class="pl s">'+PLACES.earth+'</span>'+h+'<span class="pl e">'+PLACES[m.id]+'</span></div>';}
+/* a wheel with a slice for every number; it really stops on the number you spun */
+function wheel(){const n=G.m.max,C=['#ff6b6b','#ffb52e','#2bb24c','#3a86ff','#9b5de5','#ff7ac0'],P=(a,r)=>(100+Math.sin(a)*r).toFixed(1)+' '+(100-Math.cos(a)*r).toFixed(1);let s='';
+ for(let i=0;i<n;i++){const a=(i-.5)/n*Math.PI*2,b=(i+.5)/n*Math.PI*2,m=i/n*Math.PI*2,p=P(m,68).split(' ');s+='<path d="M100 100L'+P(a,92)+'A92 92 0 0 1 '+P(b,92)+'Z" fill="'+C[(n%6===1&&i===n-1)?2:i%6]+'" stroke="#fff" stroke-width="3"/><text x="'+p[0]+'" y="'+p[1]+'" transform="rotate('+(i/n*360).toFixed(1)+' '+p.join(' ')+')" text-anchor="middle" dominant-baseline="central" font-size="'+(n>8?25:32)+'" font-weight="700" fill="#fff" stroke="#0004" stroke-width="4" paint-order="stroke">'+(i+1)+'</text>';}
+ return '<svg viewBox="0 0 200 206"><circle cx="100" cy="100" r="98" fill="#fff"/><g class="whl" id="whl" style="transform:rotate('+(G.ang||0)+'deg)">'+s+'</g><circle cx="100" cy="100" r="29" fill="#fff"/><circle cx="100" cy="100" r="25" fill="#231f55"/><text x="100" y="102" text-anchor="middle" dominant-baseline="central" font-size="'+(G.waiting||G.choose?34:15)+'" font-weight="700" fill="#ffd400">'+(G.waiting?G.waiting.roll:G.choose?'?':G.turn==='me'?'SPIN':'🛸')+'</text><path d="M100 26L86 -2H114Z" fill="#ffd400" stroke="#fff" stroke-width="3"/></svg>';}
+/* everything under or beside the board, shared with the 3D race */
+function rowHTML(){const G2=G.choose;return '<div class="row"><div class="spin" id="spin">'+wheel()+'</div><div class="side"><div class="msg" id="msg">'+(G.turn==='me'?(G2?(G.holes.size?'Which one is better? Look for stars and black holes!':'Which one is better? Look for the stars!'):G.waiting?'Tap the square you will land on!':'Your turn: tap the wheel!'):'Alien is having a go...')+'</div>'+
+ (G2?'<div class="two">'+G2.map(r=>'<button class="btn t2" data-r="'+r+'">'+r+'</button>').join('')+'</div>':G.two&&G.turn==='me'&&!G.waiting?'<button class="btn dbl" id="dbl">✌️ Two spins, you pick<small>'+G.two+' left</small></button>':'')+'</div></div>';}
+function wireRow(){$('spin').onclick=()=>{if(G.turn!=='me'||G.busy||G.waiting||G.choose)return;spin('me');};
+ const d=$('dbl');if(d)d.onclick=()=>{if(G.busy||G.waiting||G.choose)return;G.two--;const a=rint(1,G.m.max);let b;do{b=rint(1,G.m.max);}while(b===a);G.choose=[a,b];sTap();draw();say(a+' or '+b+'? You choose!');};
+ document.querySelectorAll('.t2').forEach(b=>b.onclick=()=>{if(!G.choose)return;const r=+b.dataset.r;G.choose=null;G.ang=-(r-1)/G.m.max*360;sTap();G.waiting={roll:r,target:Math.min(G.m.n,G.me+r)};draw();say(r+'. Where will you land?');});}
+/* counting on is remembered; a jump he got wrong is spun again when he is next on that square */
+function hopKey(from,r){return G.m.back?lab(from)+'-'+r:from+'+'+r;}
+function hopLog(ok){const w=G.waiting,from=G.me;if(w.logged||!from||from+w.roll>G.m.n)return;w.logged=true;const t=lab(from+w.roll);Learn.log(G.m.back?'race-back':'race-on',hopKey(from,w.roll),ok,G.m.back?lab(from)+' count back '+w.roll+' = '+t:from+' count on '+w.roll+' = '+t);}
 /* the number written on a square: counting up, or counting back in Countdown */
 function lab(i){return G.m.back?G.m.n-i:i;}
 function labFrom(i){return i?lab(i):(G.m.back?G.m.n:'the start');}
@@ -101,20 +128,23 @@ function showMenu(){G=null;menuScreen({hero:'🚀🛸',title:'Rocket Race',sub:'
 function start(m){GEN++;const stars=new Set();while(stars.size<Math.floor(m.n/9)){const s=rint(3,m.n-3);stars.add(s);}
  /* black holes on the big boards: land on one and slip back 3 */
  const holes=new Set();let guard=0;while(m.n>=50&&holes.size<Math.floor(m.n/14)&&guard++<400){const s=rint(6,m.n-4);if(!stars.has(s)&&!stars.has(s-3)&&!holes.has(s-3)&&!holes.has(s+3))holes.add(s);}
- G={m,me:0,al:0,turn:'me',stars,holes,busy:false,waiting:null};draw();say(m.back?'Count back from '+m.n+' to zero. Then blast off!':'Spin the wheel to start. First to '+m.n+' wins!');}
-function draw(){const m=G.m;let h=topBar('🚀 '+(G.me?lab(G.me):(m.back?m.n:'Start')),'🛸 '+(G.al?lab(G.al):(m.back?m.n:'Start')))+'<div class="board" id="board" style="--r:'+Math.ceil(m.n/10)+'">';
+ G={m,me:0,al:0,lp:{me:0,al:0},sh:{me:0,al:0},two:m.n>=50?3:1,choose:null,ang:0,turn:'me',stars,holes,busy:false,waiting:null};draw();say(m.back?'Count back from '+m.n+' to zero. Then blast off!':'Spin the wheel to start. First to '+m.n+' wins!');}
+function hop(w){const a=G.sh[w],b=G[w];if(a===b||!a)return a===b?' still':'';const p=i=>[(i-1)%10,Math.floor((i-1)/10)],[x,y]=p(a),[u,v]=p(b);return '" style="--dx:'+(x-u)+';--dy:'+(y-v);}
+function draw(){const m=G.m;let h=topBar('🚀 '+(G.me?lab(G.me):(m.back?m.n:'Start')),'🛸 '+(G.al?lab(G.al):(m.back?m.n:'Start')))+lane()+'<div class="board" id="board" style="--r:'+Math.ceil(m.n/10)+'">';
  for(let i=1;i<=m.n;i++){const row=Math.floor((i-1)/10);let c='sq';if(row%2)c+=' alt';if(G.stars.has(i))c+=' star';if(G.holes.has(i))c+=' hole';if(i===m.n)c+=' goal';
-  h+='<div class="'+c+'" data-n="'+i+'"><span class="nm">'+lab(i)+'</span>'+(G.holes.has(i)?'<span class="st">🕳️</span>':'')+(G.stars.has(i)?'<span class="st">⭐</span>':'')+(i===m.n?'<span class="st">🏁</span>':'')+(G.me===i?'<span class="tok me">🚀</span>':'')+(G.al===i?'<span class="tok al">🛸</span>':'')+'</div>';}
- h+='</div><div class="row"><div class="spin" id="spin">'+(G.waiting?G.waiting.roll:'?')+'</div><div class="msg" id="msg" style="flex:1;text-align:left">'+(G.turn==='me'?(G.waiting?'Tap the square you will land on!':'Your turn: tap the wheel!'):'Alien is having a go...')+'</div></div>';
- app.innerHTML=h;wireHome();
- $('spin').onclick=()=>{if(G.turn!=='me'||G.busy||G.waiting)return;spin('me');};
+  h+='<div class="'+c+'" data-n="'+i+'"><span class="nm">'+lab(i)+'</span>'+(G.holes.has(i)?'<span class="st">🕳️</span>':'')+(G.stars.has(i)?'<span class="st">⭐</span>':'')+(i===m.n?'<span class="st">🏁</span>':'')+(G.me===i?'<span class="tok me'+hop('me')+'">'+ROCKET+'</span>':'')+(G.al===i?'<span class="tok al'+hop('al')+'">'+UFO+'</span>':'')+'</div>';}
+ G.sh={me:G.me,al:G.al};h+='</div>'+rowHTML();
+ app.innerHTML=h;wireHome();wireRow();
  document.querySelectorAll('.sq').forEach(s=>s.onclick=()=>pick(+s.dataset.n,s));}
-function spin(who){const r=rint(1,G.m.max);G.busy=true;const sp=$('spin');sp.classList.add('go');tone(300,0.6,'triangle',0.08,0,900);
+function spin(who){let r=rint(1,G.m.max);
+ if(who==='me'&&G.me){const pre=hopKey(G.me,''),b=Learn.due(G.m.back?'race-back':'race-on',40).find(k=>k.indexOf(pre)===0);if(b){const q=+b.slice(pre.length);if(q>=1&&q<=G.m.max)r=q;}}
+ G.busy=true;const w=$('whl'),old=G.ang||0,want=-(r-1)/G.m.max*360;G.ang=old-720-((old-want)%360+360)%360;if(w){w.style.transition='transform .95s cubic-bezier(.15,.7,.25,1)';void w.getBoundingClientRect();w.style.transform='rotate('+G.ang+'deg)';}
+ const db=$('dbl');if(db)db.style.visibility='hidden';for(let i=0;i<9;i++)tone(900-i*40,0.03,'square',0.04,0.02+i*i*0.011);
  after(()=>{G.busy=false;if(!G)return;if(who==='me'){const from=G.me,target=Math.min(G.m.n,from+r);G.waiting={roll:r,target};draw();say('You spun '+r+'. Where will you land?');}
-  else{say('Alien spun '+r);move('al',r);}},850);}
+  else{say('Alien spun '+r);move('al',r);}},1080);}
 function pick(n,el){if(!G||!G.waiting||G.busy)return;const w=G.waiting;
- if(n===w.target){sGood();G.waiting=null;move('me',w.roll);}
- else{sBad();el.classList.add('wrong','shake');const from=G.me;
+ if(n===w.target){hopLog(true);sGood();G.waiting=null;move('me',w.roll);}
+ else{hopLog(false);sBad();el.classList.add('wrong','shake');const from=G.me;
   /* hint: light up each hop from the rocket */
   for(let k=1;k<=w.roll;k++){const q=document.querySelector('.sq[data-n="'+Math.min(G.m.n,from+k)+'"]');if(q)after(()=>q.classList.add('hint'),k*250);}
   const cw=G.m.back?'Count back ':'Count on ';$('msg').textContent=cw+w.roll+' from '+labFrom(from)+'. Follow the green squares!';say(cw+w.roll+' from '+labFrom(from));}}
@@ -124,18 +154,18 @@ function move(who,r){G.busy=true;const start=G[who],end=Math.min(G.m.n,start+r);
  after(step,200);}
 function land(who){if(!G)return;const p=G[who];
  if(p>=G.m.n){G.busy=false;return finish(who);}
- if(G.stars.has(p)){const z=Math.min(G.m.n,p+3);G[who]=z;draw();tone(500,0.4,'triangle',0.12,0,1200);
+ if(G.stars.has(p)){const z=Math.min(G.m.n,p+3);G[who]=z;draw();tone(500,0.4,'triangle',0.12,0,1200);if(window.Stage)Stage.sparks(innerWidth*.4,innerHeight*.5,30,['#ffd400','#fff','#ff9e3d'],420);
   if(who==='me')say('Star! Zoom forward 3 to '+lab(z));
   if(z>=G.m.n){G.busy=false;return finish(who);}}
  if(G.holes.has(p)){G[who]=Math.max(0,p-3);draw();tone(500,0.6,'triangle',0.12,0,90);const mm=$('msg');if(mm)mm.textContent=(who==='me'?'Black hole! You slip':'Black hole! The alien slips')+' back 3 to '+lab(p-3)+'.';if(who==='me')say('Black hole! Back 3 to '+lab(p-3));}
  after(()=>{if(!G)return;G.busy=false;G.turn=who==='me'?'al':'me';draw();if(G.turn==='al')after(()=>{if(G)spin('al');},700);},G.holes.has(p)?1700:who==='me'&&G.stars.has(p)?1500:500);}
-function finish(who){const m=G.m;if(who==='me'){store.set('wins_'+m.id,store.get('wins_'+m.id,0)+1);resultScreen({title:'You win!',emoji:'🚀🏁',big:m.back?'Blast off!':'First to '+m.n+'!',line:m.back?'You counted all the way back to zero!':'Your rocket beat the alien!',good:true,again:()=>start(m)});}
- else resultScreen({title:'So close!',emoji:'🛸🏁',big:'Alien wins',line:'Have another race, you can beat it!',again:()=>start(m)});G=null;}
+function finish(who){const m=G.m;if(who==='me'){store.set('wins_'+m.id,store.get('wins_'+m.id,0)+1);resultScreen({title:'You win!',emoji:'<div class="arr"><span>'+PLACES[m.id]+'</span><b>'+ROCKET+'</b></div>',big:m.back?'Blast off!':'First to '+m.n+'!',line:m.back?'You counted all the way back to zero!':'Your rocket landed on '+PLACE[m.id]+' before the alien!',good:true,again:()=>start(m)});}
+ else resultScreen({title:'So close!',emoji:'<div class="arr"><span>'+PLACES[m.id]+'</span><b class="u">'+UFO+'</b></div>',big:'Alien wins',line:'Have another race, you can beat it!',again:()=>start(m)});G=null;}
 onHome=()=>{G=null;};
 showMenu();
 
 </script>
-<script>window.STAGE={scene:'space',css:'\n.board{gap:6px;padding:12px;border-radius:26px;background:#0d0f3399;box-shadow:0 16px 40px #0006,inset 0 0 0 3px #ffffff26}\n.sq{border-radius:14px;font-weight:700;font-size:clamp(14px,2.7vw,27px);background:linear-gradient(#fff,#dfe7ff);box-shadow:inset 0 -5px 0 #0000001c,0 3px 0 #0003;color:#231f55}\n.sq.alt{background:linear-gradient(#f1ecff,#cfc6ff)}.sq.star{background:linear-gradient(#fff6c2,#ffd75c)}.sq.goal{background:linear-gradient(#ffe27a,#ff9e3d)}.sq.hole{background:radial-gradient(circle,#0a0618 20%,#43207a 70%,#7d4fd0);color:#fff}\n.sq.hint{background:linear-gradient(#dcffe6,#7be08f);animation:pop .35s}.sq.wrong{background:linear-gradient(#ffd6d6,#ff8a8a)}\n.sq .tok{font-size:clamp(24px,4.4vw,46px);z-index:3;animation:pop .3s}.sq .st{font-size:.62em}\n.spin{width:clamp(130px,17vw,190px);height:clamp(130px,17vw,190px);font-size:clamp(54px,7vw,84px);box-shadow:0 8px 0 #0005,0 18px 40px #0006,inset 0 0 0 10px #ffffff40;flex:none}\n.spin:not(.go){animation:stgFloat 1.8s ease-in-out infinite}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.board){display:grid;max-width:1140px;grid-template-columns:minmax(0,1fr) 250px;align-content:center;align-items:center}#app:has(.board) .top{grid-column:1/-1}#app .board{width:min(100%,calc((100dvh - 130px)*10/var(--r)));justify-self:center}#app:has(.board) .row{flex-direction:column}#app:has(.board) .row .msg{text-align:center!important;flex:none!important;min-height:110px}#app:has(#b3){display:grid;max-width:1160px;grid-template-columns:minmax(0,1fr) 230px;align-items:center}#app:has(#b3) .top{grid-column:1/-1}#app:has(#b3) .row{flex-direction:column}#app:has(#b3) .row .msg{text-align:center!important;flex:none!important;min-height:110px}}#b3 canvas{filter:drop-shadow(0 20px 30px #0006)}'};</script>
+<script>window.STAGE={scene:'space',css:'\n.board{gap:6px;padding:12px;border-radius:26px;background:#0d0f3399;box-shadow:0 16px 40px #0006,inset 0 0 0 3px #ffffff26}\n.sq{border-radius:14px;font-weight:700;font-size:clamp(14px,2.7vw,27px);background:linear-gradient(#fff,#dfe7ff);box-shadow:inset 0 -5px 0 #0000001c,0 3px 0 #0003;color:#231f55}\n.sq.alt{background:linear-gradient(#f1ecff,#cfc6ff)}.sq.star{background:linear-gradient(#fff6c2,#ffd75c)}.sq.goal{background:linear-gradient(#ffe27a,#ff9e3d)}.sq.hole{background:radial-gradient(circle,#0a0618 20%,#43207a 70%,#7d4fd0);color:#fff}\n.sq.hint{background:linear-gradient(#dcffe6,#7be08f);animation:pop .35s}.sq.wrong{background:linear-gradient(#ffd6d6,#ff8a8a)}\n.home{white-space:nowrap}.sq:has(.tok.me) .nm{transform:translate(18%,24%)}.sq:has(.tok.me):has(.tok.al) .nm{transform:none}.sq .nm{position:relative;z-index:4;text-shadow:0 0 5px #fff,0 0 5px #fff}.sq.hole .nm{text-shadow:0 0 5px #000}.sq .tok{width:max(62%,24px);z-index:3;animation:rrHop .34s ease-out}.sq .tok.al{width:max(80%,28px)}.sq .tok svg{display:block;width:100%;height:auto;overflow:visible}.sq .tok.me{top:-38%;left:-22%}.sq .tok.still{animation:none}@keyframes rrHop{0%{transform:translate(calc(var(--dx,0)*150%),calc(var(--dy,0)*110%))}50%{margin-top:-14px}100%{transform:none}}.flm{transform-origin:30px 62px;animation:rrFl .16s linear infinite alternate}@keyframes rrFl{to{transform:scale(.8,1.25)}}\n.lane{position:relative;width:100%;height:58px;border-radius:30px;background:repeating-linear-gradient(90deg,#fff5 0 10px,#fff0 10px 24px) 50% 50%/calc(100% - 130px) 4px no-repeat,#0d0f3399;box-shadow:inset 0 0 0 3px #ffffff26}.lane .pl{position:absolute;top:5px;width:48px;height:48px}.lane .pl svg{width:100%;height:100%;overflow:visible}.lane .s{left:8px}.lane .e{right:12px}.lt{position:absolute;top:50%;left:var(--b);animation:rrLn .34s ease-out}@keyframes rrLn{from{left:var(--a)}}.lt svg{display:block;overflow:visible}.lt.me{width:27px;margin:-34px 0 0 4px;transform:rotate(90deg)}.lt.al{width:42px;margin-top:-6px}\n.arr{position:relative;display:inline-block;width:190px;height:170px}.arr span svg{width:150px;height:150px;margin-top:20px}.arr b{position:absolute;left:50%;top:0;width:52px;margin-left:-26px;animation:rrLand 1.5s cubic-bezier(.2,.8,.3,1)}.arr b.u{width:84px;margin-left:-42px;top:12px}.arr b svg{display:block;overflow:visible}@keyframes rrLand{from{transform:translateY(-240px)}}\n.side{display:flex;flex-direction:column;gap:10px;align-items:center;flex:1}.side .btn{width:auto}.dbl{background:#ff5a8a;font-size:19px;padding:10px 16px}.two{display:flex;gap:12px}.t2{min-width:84px;font-size:40px;background:#2bb24c}.sq .st{font-size:.62em}\n.spin{width:clamp(140px,19vw,220px);height:auto;border:0;background:none;box-shadow:none;border-radius:0;flex:none}.spin svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 8px 0 #0004) drop-shadow(0 16px 20px #0005)}.whl{transform-origin:100px 100px}\n.spin:not(.go){animation:stgFloat 1.8s ease-in-out infinite}\n@media (min-width:900px) and (min-aspect-ratio:11/10){body.stg #app:has(.board){display:grid;max-width:1140px;grid-template-columns:minmax(0,1fr) 250px;align-content:center;align-items:center}#app:has(.board) .top{grid-column:1/-1}#app .board{width:min(100%,calc((100dvh - 204px)*10/var(--r)));justify-self:center}#app:has(.board) .row{flex-direction:column}#app:has(.board) .row .msg{min-height:84px}#app:has(.board) .side{flex:none;min-height:180px}#app:has(.board) .lane,#app:has(#b3) .lane{grid-column:1/-1}#app:has(#b3){display:grid;max-width:1160px;grid-template-columns:minmax(0,1fr) 230px;align-items:center}#app:has(#b3) .top{grid-column:1/-1}#app:has(#b3) .row{flex-direction:column}#app:has(#b3) .row .msg{min-height:84px}#app:has(#b3) .side{flex:none;min-height:180px}}#b3 canvas{filter:drop-shadow(0 20px 30px #0006)}'};</script>
 <script src="lib/stage.js"></script>
 </body>
 </html>

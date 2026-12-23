@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12234a">
@@ -151,7 +152,7 @@ $('credit').textContent=MAP.credit;
 const ENG=MAP.nations.find(n=>n.n==='England');
 document.addEventListener('click',e=>{const b=e.target.closest('.pz');if(b){audioInit();sfx.tap();mode=+b.dataset.n;$('pick').hidden=true;choosing=false;
   const fam=MAP.counties.filter(c=>FAMOUS.includes(c.n)).sort(()=>Math.random()-0.5),rest=MAP.counties.filter(c=>!FAMOUS.includes(c.n)).sort(()=>Math.random()-0.5);
-  order=(mode===3?fam.slice(0,7).concat(rest.slice(0,3)):fam.slice(0,4).concat(rest.slice(0,6))).sort(()=>Math.random()-0.5);round=0;setScore(0);next();return;}
+  order=(mode===3?fam.slice(0,7).concat(rest.slice(0,3)):fam.slice(0,4).concat(rest.slice(0,6))).sort(()=>Math.random()-0.5);order=Learn.weave('uk-counties',order,c=>c.n,k=>MAP.counties.find(c=>c.n===k));round=0;setScore(0);next();return;}
  const a=e.target.closest('.ans');if(a&&!answered&&state==='play')choose(a);});
 const _start=start;start=function(){_start();choosing=true;round=-1;target=null;$('answers').hidden=true;$('pick').hidden=false;};
 const _go=gameOver;gameOver=function(o){$('answers').hidden=true;_go(o);};
@@ -161,7 +162,7 @@ function next(){if(round>=order.length){gameOver({title:score>=8?'County champio
  let pool=MAP.counties.filter(c=>c!==target);if(mode===4){pool.sort((a,b)=>Math.hypot(a.c[0]-target.c[0],a.c[1]-target.c[1])-Math.hypot(b.c[0]-target.c[0],b.c[1]-target.c[1]));pool=pool.slice(0,6);}
  const opts=[target,...pool.sort(()=>Math.random()-0.5).slice(0,mode-1)].sort(()=>Math.random()-0.5);
  $('answers').innerHTML=opts.map(o=>'<button class="ans" data-n="'+o.n+'">'+o.n+'</button>').join('');$('answers').hidden=false;layout();say('Which county is this?');}
-function choose(btn){answered=true;const ok=btn.dataset.n===target.n;document.querySelectorAll('.ans').forEach(b=>{if(b.dataset.n===target.n)b.classList.add('right');});
+function choose(btn){answered=true;const ok=btn.dataset.n===target.n;Learn.log('uk-counties',target.n,ok,target.n);document.querySelectorAll('.ans').forEach(b=>{if(b.dataset.n===target.n)b.classList.add('right');});
  const [x,y]=scr(target.c);if(ok){addScore(1,x,y-30);sfx.good();burst(x,y,['#ffd27a','#fff','#06d6a0'],18,240,5,200);say(pick(['Yes! ','Brilliant! ','Well done! '])+target.n+'.');}
  else{btn.classList.add('wrong');sfx.hit();say('This one is '+target.n+'.');}
  setTimeout(()=>{if(state==='play'){round++;next();}},2400);}

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12234a">
@@ -144,7 +145,7 @@ const G={title:'City Finder',icon:'📍',sub:'Can you find London, Glasgow, Card
 const NATC={England:'#ffc2d1','Scotland':'#bde4ff','Wales':'#c7f5df','Northern Ireland':'#fff0b3'};
 let view,round,dots,target,answered,choosing=false,mode=3,order,flash=0,pulse=0;
 $('credit').textContent=MAP.credit;
-document.addEventListener('click',e=>{const b=e.target.closest('.pz');if(!b)return;audioInit();sfx.tap();mode=+b.dataset.n;$('pick').hidden=true;choosing=false;order=MAP.cities.slice().sort(()=>Math.random()-0.5).slice(0,10);round=0;setScore(0);next();});
+document.addEventListener('click',e=>{const b=e.target.closest('.pz');if(!b)return;audioInit();sfx.tap();mode=+b.dataset.n;$('pick').hidden=true;choosing=false;order=Learn.weave('uk-cities',MAP.cities.slice().sort(()=>Math.random()-0.5).slice(0,10),c=>c.n,k=>MAP.cities.find(c=>c.n===k));round=0;setScore(0);next();});
 const _start=start;start=function(){_start();choosing=true;round=-1;dots=[];$('pick').hidden=false;};
 function layout(){const top=W<500?150:116,ah=H-top-20,aw=W-20;const s=Math.min(aw/MAP.W,ah/MAP.H);view={s,ox:(W-MAP.W*s)/2,oy:top+(ah-MAP.H*s)/2};}
 G.resize=layout;G.init=()=>{layout();round=-1;dots=[];target=null;};
@@ -154,7 +155,7 @@ function next(){if(round>=order.length){gameOver({title:score>=8?'Map master!':'
  say('Where is '+target.n+'?');}
 function scr(c){return[view.ox+c.x*view.s,view.oy+c.y*view.s];}
 G.down=(x,y)=>{if(choosing||!target||answered)return;let best=null,bd=1e9;dots.forEach(c=>{const [sx,sy]=scr(c);const d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=c;}});if(!best||bd>Math.max(34,26*view.s*2))return;
- answered=best;const [tx,ty]=scr(target);if(best===target){addScore(1,tx,ty-30);sfx.good();burst(tx,ty,['#ffd27a','#fff','#06d6a0'],18,240,5,200);say(pick(['Yes! ','Well done! ','Brilliant! '])+target.n+' is in '+target.nat+'.');}
+ answered=best;Learn.log('uk-cities',target.n,best===target,target.n);const [tx,ty]=scr(target);if(best===target){addScore(1,tx,ty-30);sfx.good();burst(tx,ty,['#ffd27a','#fff','#06d6a0'],18,240,5,200);say(pick(['Yes! ','Well done! ','Brilliant! '])+target.n+' is in '+target.nat+'.');}
  else{sfx.hit();say('That is '+best.n+'. '+target.n+' is here, in '+target.nat+'.');}flash=1;setTimeout(()=>{if(state==='play'){round++;next();}},2600);};
 G.update=dt=>{flash=Math.max(0,flash-dt*0.5);pulse+=dt;};G.idle=dt=>{pulse+=dt;};
 G.draw=()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#7cc4f0');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);if(!view)layout();

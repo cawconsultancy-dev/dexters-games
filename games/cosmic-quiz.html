@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Cosmic Quiz</title>
 <style>
@@ -369,7 +370,7 @@
     var idxs = shuffleArray(q.options.map(function (_, i) { return i; }));
     var newOptions = idxs.map(function (i) { return q.options[i]; });
     var newAnswer = idxs.indexOf(q.answer);
-    return { q: q.q, options: newOptions, answer: newAnswer, fact: q.fact };
+    return { q: q.q, options: newOptions, answer: newAnswer, fact: q.fact, key: q.q };
   }
 
   var state = { worldIndex: 0, qIndex: 0, roundStars: 0, wrongOnThis: false, progress: {}, sessionQuestions: [] };
@@ -438,7 +439,11 @@
     state.worldIndex = idx;
     state.qIndex = 0;
     state.roundStars = 0;
-    state.sessionQuestions = shuffleArray(WORLDS[idx].questions.map(shuffledQuestion)).slice(0, ROUND);
+    /* questions he missed in this world come back until he has got them twice */
+    var here = WORLDS[idx].questions, back = Learn.due('space', 40).map(function (k) { return here.filter(function (q) { return q.q === k; })[0]; }).filter(Boolean).slice(0, 3);
+    var rest = shuffleArray(here.filter(function (q) { return back.indexOf(q) < 0; })).slice(0, ROUND - back.length);
+    back.forEach(function (q, i) { rest.splice(Math.min(1 + i * 3, rest.length), 0, q); });
+    state.sessionQuestions = rest.map(shuffledQuestion);
     showScreen("screen-question");
     renderQuestion();
   }
@@ -525,6 +530,7 @@
     var q = currentQuestion();
     var allBtns = document.querySelectorAll(".option-btn");
     if (i === q.answer) {
+      Learn.log('space', q.key, !state.wrongOnThis, q.q);
       for (var j = 0; j < allBtns.length; j++) allBtns[j].classList.add("disabled");
       btn.classList.add("correct");
       var msg = document.getElementById("feedback-msg");

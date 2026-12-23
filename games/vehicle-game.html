@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Vehicle Game</title>
 <style>
@@ -444,8 +445,14 @@
       const bag = shuffle(pool);
       for(let i=0;i<N;i++) qs.push(questionFor(mode, bag[i % bag.length]));
     }
-    return qs;
+    return Learn.weave(skillOf(mode), qs, keyOf, remake);
   }
+
+  /* ================= what he has missed comes back (lib/learn.js) ================= */
+  function skillOf(mode){ return 'vehicles-'+(mode==='mixed' ? ['name','wheels','type'][Math.floor(Math.random()*3)] : mode); }
+  function keyOf(q){ return q.kind+':'+q.shape.id; }
+  function remake(k){ const p=k.split(':'), v=VEHICLES.find(x=>x.id===p[1]); return v && !(p[0]==='wheels'&&v.wheels===null) ? questionFor(p[0],v) : null; }
+  function logAnswer(q,ok){ Learn.log('vehicles-'+q.kind, keyOf(q), ok, q.kind==='name' ? q.shape.name : q.kind==='wheels' ? 'wheels on: '+q.shape.name : q.shape.name+' is this type: '+q.shape.type); }
 
   /* ================= state ================= */
   const state = { screen:'menu', mode:null, round:[], qIndex:0, score:0, streak:0, bestStreak:0, locked:false, muted: safeGet('vehicles_muted')==='1' };
@@ -559,6 +566,7 @@
       else if(b===btn) b.classList.add('incorrect');
       else b.classList.add('dim');
     });
+    logAnswer(q, correct);
     if(correct){
       state.score++; state.streak++; if(state.streak>state.bestStreak) state.bestStreak=state.streak;
       playCorrect(); burstAt(document.getElementById('burst'), '✨');

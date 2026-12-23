@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dexter's Games</title>
 <script src="voice.js"></script>
-<meta name="description" content="101 free games for ages 4 to 7 from Dexter's Learning Tube. Rockets, monsters, puzzles, planets, animals and more. No adverts, no sign-up.">
+<meta name="description" content="102 free games for ages 4 to 7 from Dexter's Learning Tube. Rockets, monsters, puzzles, planets, animals and more. No adverts, no sign-up.">
 <meta name="theme-color" content="#12234a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/logo-192.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dexter's Games">
 <meta property="og:title" content="Dexter's Games">
-<meta property="og:description" content="101 free games for ages 4 to 7. No adverts, no sign-up.">
+<meta property="og:description" content="102 free games for ages 4 to 7. No adverts, no sign-up.">
 <meta property="og:image" content="https://cawconsultancy-dev.github.io/dexters-games/img/share.png">
 <meta property="og:url" content="https://cawconsultancy-dev.github.io/dexters-games/">
 <meta name="twitter:card" content="summary_large_image">
@@ -204,6 +204,14 @@ footer a{color:var(--gold-2)}
 .vrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .vnote{font-size:14px!important;margin-top:10px!important}
 .vstate{font-weight:600;font-size:16px!important}.vstate:empty{display:none}
+.btn.plain{background:#eceaf8;color:#1d1b3a;box-shadow:0 4px 0 #cdc8e6}.gbox .btn[hidden]{display:none}
+.pgs{background:#f6f1ff;color:#1d1b3a}.pgs .passh p{color:#4a4870}
+.pg-card{background:#fff;border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 2px 0 #e2dcf5;min-width:0}.pg-card h3{margin:0 0 8px;font-size:21px}.pg-card p{margin:0 0 10px;font-size:16px;line-height:1.4;color:#4a4870}
+.pg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 16px}.pg-card .pg-big{font-size:34px;font-weight:700;color:#1d1b3a;margin:0}.pg-note{font-size:14px!important;color:#6b6990!important;margin:12px 0 0!important}
+.pg-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:146px}.pg-bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:14px;color:#4a4870}.pg-bars i{display:block;width:100%;max-width:44px;background:#8a7be0;border-radius:7px 7px 3px 3px}.pg-bars .now i{background:#4b38b8}.pg-bars b{font-weight:600;font-size:14px}.pg-bars span{font-weight:600;color:#1d1b3a}
+.pg-top{display:grid;gap:8px}.pg-top div{display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px}.pg-top img{width:62px;height:45px;object-fit:cover;border-radius:10px}.pg-top small,.pg-sk small,.pg-li small{display:block;font-weight:500;font-size:14px;color:#6b6990}
+.pg-sk,.pg-li{list-style:none;margin:0;padding:0}.pg-sk li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid #ece8f8;font-size:17px;font-weight:600}.pg-sk li:first-child,.pg-li li:first-child{border-top:0}.pg-li li{padding:8px 0;border-top:1px solid #ece8f8;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.lv{flex:none;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:600}.lv.yes{background:#d6f5e0;color:#0d5a2c}.lv.mid{background:#fff0c4;color:#6b4a00}.lv.go{background:#ffe0d6;color:#8a2c0c}.lv.new{background:#e9e6f8;color:#3e3a6b}
 .vbtn.big{min-height:52px;font-size:18px}
 </style>
 </head>
@@ -285,6 +293,18 @@ footer a{color:var(--gold-2)}
      <p id="installed" hidden>You're using the installed app. It works offline too.</p>
     </div>
    </div>
+   <div class="gbox">
+    <h3>How it's going</h3>
+    <p>See what's been played this week, what's known well and what needs another go. Questions that are missed come back in the games until they stick.</p>
+    <button class="btn navy" id="pgOpen">See how it's going</button>
+   </div>
+   <div class="gbox">
+    <h3>Back up the scores</h3>
+    <p>Save the scores, space finds, recordings and songs to one file, then put them back on this device or a new one. Keep the file somewhere private.</p>
+    <p class="vstate" id="bkMsg" role="status"></p>
+    <div class="vrow"><button class="btn navy" id="bkMake">Make a backup</button><button class="btn plain" id="bkPick">Put a backup back</button><button class="btn navy" id="bkYes" hidden>Yes, put it back</button><button class="btn plain" id="bkNo" hidden>Cancel</button></div>
+    <input type="file" id="bkFile" accept=".txt,text/plain" hidden>
+   </div>
    <div class="gbox voicebox">
     <h3>Choose the voice</h3>
     <p>Tap a voice to hear it. Your choice is used in every game on this device.</p>
@@ -309,6 +329,7 @@ footer a{color:var(--gold-2)}
  <div class="stage"><iframe id="frame" title="Game" allow="autoplay; fullscreen; microphone; camera"></iframe><img class="wm br" id="wm" src="img/logo-192.png" alt=""></div>
 </div>
 <div class="psheet" id="psheet" role="dialog" aria-modal="true" aria-label="My space finds"><div class="pin"><div class="passh"><h2>🪐 My space finds</h2><p id="pcount"></p><button class="pbtn" id="pclose">Close</button></div><div class="pgrid" id="pgrid"></div></div></div>
+<div class="psheet pgs" id="pgsheet" role="dialog" aria-modal="true" aria-label="How it's going"><div class="pin"><div class="passh"><h2>How it's going</h2><p>Kept on this device only.</p><button class="pbtn" id="pgClose">Close</button></div><div id="pgBody"></div></div></div>
 <div class="win" id="win" role="dialog" aria-modal="true" aria-label="New space find"><div><img class="o" id="winImg" alt=""><h2 id="winName"></h2><p id="winWhat"></p><button class="play" id="winOk">Brilliant!</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -339,7 +360,7 @@ const GAMES=[
  ['word-monster','Feed the Word Monster','👾','monsters','Build words for a hungry monster'],
  ['letter-trails','Magic Letter Trails','🪄','monsters','Follow the sparkly trails'],
  ['story-shuffle','Story Shuffle','📚','monsters','Fix the mixed-up picture stories'],
- ['reading-race','Reading Race','🏁','monsters','Read as many words as you can in one minute and beat your record',1],
+ ['reading-race','Reading Race','🏁','monsters','Read as many words as you can in one minute and beat your record'],
  ['monster-match','Monster Match','👾','monsters','Flip the cards and find the monster pairs'],
  ['shape-puzzles','Shape Shifter Puzzles','🧩','puzzles','Turn and fit shapes to make a rocket, fish and more'],
  ['pattern-train','Pattern Train','🚂','puzzles','What comes next on the train?'],
@@ -408,6 +429,7 @@ const GAMES=[
  ['bird-watch-tally','Bird Watch Tally','🐦','animals','Count the birds in the garden, then make a tally chart and a bar chart',1],
  ['animal-number-run','Animal Number Run','🦒','animals','Double up from an ant to a blue whale'],
  ['animal-number-run-3d','Animal Number Run 3D','🦒','animals','Double up from an ant to a blue whale, now in 3D'],
+ ['fossil-dig','Fossil Dig','🦴','animals','Dig up the bones, build the skeleton and bring it to life',1],
  ['dino-dash','Dino Dash','🦖','animals','Jump the rocks and grab the shiny eggs'],
  ['dino-dash-3d','Dino Dash 3D','🦖','animals','Jump the rocks and cacti in a 3D desert'],
  ['vehicle-game','Vehicle Game','🚒','vehicles','Names, wheels and types'],
@@ -466,7 +488,7 @@ function closePlanets(){$('psheet').classList.remove('on');document.body.style.o
 $('passOpen').onclick=openPlanets;$('pclose').onclick=closePlanets;
 $('pgrid').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PLANETS.find(x=>x[0]===b.dataset.p);speak(p[1]+'. '+p[2]+'.');toast(p[1]+': '+p[2]);};
 /* one second at a time while a mission game is open and on the screen */
-setInterval(()=>{if(!open||document.hidden||!pass.ids.includes(open)||mdone(open))return;pass.t[open]=(pass.t[open]||0)+1;store.set('pass',pass);if(mdone(open)){award();toast('⭐ Mission done!');}},1000);
+setInterval(()=>{if(open&&!document.hidden&&window.Progress)Progress.tick(open);if(!open||document.hidden||!pass.ids.includes(open)||mdone(open))return;pass.t[open]=(pass.t[open]||0)+1;store.set('pass',pass);if(mdone(open)){award();toast('⭐ Mission done!');}},1000);
 function checkWin(){const next=PLANETS.find(p=>p[0]===store.get('newPlanet',''));if(!next)return;
  $('winImg').src=`img/planets/${next[0]}.jpg`;$('winName').textContent=`You found ${next[1].replace(/^The /,'the ')}!`;$('winWhat').textContent=next[2][0].toUpperCase()+next[2].slice(1)+'.';
  document.querySelectorAll('.win .s').forEach(s=>s.remove());for(let i=0;i<18;i++){const s=document.createElement('span');s.className='s';s.textContent=['⭐','🌟','✨','🎉'][i%4];s.style.left=(i*5.6)+'%';s.style.animationDelay=-(i*0.37%2.6)+'s';$('win').appendChild(s);}
@@ -507,10 +529,10 @@ function loadFrame(u){const f=$('frame'),url=u==='about:blank'?u:new URL(u,docum
 function openGame(id,fromHash){try{Welcome.stop();}catch(e){}const g=G[id];if(!g)return;open=id;placeWM();$('pTitle').textContent=g.name;loadFrame('games/'+id+'.html');$('player').classList.add('on');document.body.style.overflow='hidden';Music.level(0.45);
  const r=[id,...store.get('recent',[]).filter(x=>x!==id)].slice(0,6);store.set('recent',r);
  if(!fromHash)history.pushState({g:id},'','#play='+id);setTimeout(()=>$('back').focus(),50);}
-function closeGame(){if(!open)return;open=null;$('player').classList.remove('on');loadFrame('about:blank');document.body.style.overflow='';newDay();renderRecent();renderPass();Music.level(1);checkWin();}
+function closeGame(){if(!open)return;open=null;if(window.Progress)Progress.flush();$('player').classList.remove('on');loadFrame('about:blank');document.body.style.overflow='';newDay();renderRecent();renderPass();Music.level(1);checkWin();}
 $('back').onclick=()=>{if(history.state&&history.state.g)history.back();else{closeGame();history.replaceState(null,'',location.pathname);}};
 addEventListener('popstate',()=>{const m=location.hash.match(/^#play=(.+)$/);if(m)openGame(m[1],true);else closeGame();});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('win').classList.contains('on'))$('winOk').click();else if($('psheet').classList.contains('on'))closePlanets();else if(open)$('back').click();});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('win').classList.contains('on'))$('winOk').click();else if($('psheet').classList.contains('on'))closePlanets();else if($('pgsheet').classList.contains('on'))Progress.close();else if(open)$('back').click();});
 {const m=location.hash.match(/^#play=(.+)$/);if(m&&G[m[1]]){history.replaceState(null,'',location.pathname);setTimeout(()=>openGame(m[1]),0);}}
 
 setTimeout(()=>{if(!open)checkWin();},400);
@@ -520,7 +542,7 @@ $('toGrown').onclick=()=>$('grown').scrollIntoView({behavior:'smooth'});
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);}
 const URL_APP='https://cawconsultancy-dev.github.io/dexters-games/';
 function shareLink(){try{if(/github\.io$/.test(location.hostname))return location.origin+location.pathname.replace(/index\.html$/,'');}catch(e){}return URL_APP;}
-const SHARE_TXT="101 free games for ages 4 to 7. No adverts, no sign-up.";
+const SHARE_TXT="102 free games for ages 4 to 7. No adverts, no sign-up.";
 function copyText(t){return new Promise(res=>{const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();res(ok);}catch(e){res(false);}};
  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>res(true),fb);else fb();}catch(e){fb();}});}
 function shareSheet(link){let sh=$('shareSheet');if(!sh){sh=document.createElement('div');sh.id='shareSheet';sh.className='shsheet';
@@ -593,5 +615,7 @@ if(window.speechSynthesis){speechSynthesis.addEventListener&&speechSynthesis.add
 /* offline */
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!open){done=true;location.reload();}});}
 </script>
+<script src="games/lib/learn.js"></script>
+<script src="progress.js"></script>
 </body>
 </html>

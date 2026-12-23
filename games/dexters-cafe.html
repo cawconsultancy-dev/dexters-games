@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dexter's Café</title>
@@ -93,7 +94,7 @@ function getBest(m){try{return parseInt(localStorage.getItem('cafe_best_'+m+'_'+
 function setBest(m,v){try{if(v>getBest(m))localStorage.setItem('cafe_best_'+m+'_'+level,v);}catch(e){}}
 
 let G=null;const ROUND=8;
-function menuScreen(){speechSynthesis&&speechSynthesis.cancel();
+function menuScreen(){G=null;speechSynthesis&&speechSynthesis.cancel();
  app.innerHTML='<h1>☕ Dexter\'s Café</h1><p class="sub">Price the food, take the coins, give the change</p>'+
  '<div class="lv">'+Object.keys(LEVELS).map(k=>'<button data-lv="'+k+'" class="'+(k===level?'on':'')+'">'+LEVELS[k].name+'<br><small>up to '+LEVELS[k].max+'p</small></button>').join('')+'</div>'+
  '<div class="modes">'+
@@ -114,7 +115,11 @@ function makeOrders(mode,prices){const L=LEVELS[level],out=[];
    if(mode==='change'&&level==='easy'&&Math.random()<0.5)p=pick([50,60,70,80,90,95]);}
   if(mode==='two'){const a=rnd(level==='easy'?1:4,Math.floor(L.max*0.6)),b=rnd(level==='easy'?1:3,Math.max(3,L.max-a));let f2;do{f2=pick(FOODS);}while(f2===f);out.push({f,f2,p1:a,p2:b,p:a+b,who:pick(PEOPLE)});continue;}
   out.push({f,p,who:pick(PEOPLE)});}
- return out;}
+ if(mode!=='two'&&!prices&&Learn.level('money-'+mode)>=1)out.forEach(o=>{if(o.p%5===0)o.p+=o.p+2<=L.max||mode==='change'&&o.p<97?2:-2;});
+ if(prices)return out;
+ return Learn.weave('money-'+mode,out,o=>orderKey(mode,o),k=>{const n=k.split('+').map(Number);if(n.some(v=>!(v>0))||n.reduce((a,b)=>a+b,0)>(mode==='change'?99:L.max))return null;
+  if(mode==='two'){if(n.length<2)return null;const f=pick(FOODS);let f2;do{f2=pick(FOODS);}while(f2===f);return{f,f2,p1:n[0],p2:n[1],p:n[0]+n[1],who:pick(PEOPLE)};}return n.length===1?{f:pick(FOODS),p:n[0],who:pick(PEOPLE)}:null;});}
+function orderKey(mode,o){return mode==='two'?o.p1+'+'+o.p2:String(o.p);}
 function start(mode,prices){G={mode,orders:makeOrders(mode==='shop'?'change':mode,prices),i:0,score:0,tries:0,prices};next();}
 function coinsFor(mode){const L=LEVELS[level];return mode==='pay'||mode==='two'?L.coins:[1,2,5,10,20,50];}
 function next(){if(G.i>=ROUND)return done();G.paid=[];G.tries=0;G.busy=false;draw(true);}
@@ -135,11 +140,12 @@ function draw(first){const o=G.orders[G.i],two=G.mode==='two',pay=G.mode==='pay'
  document.getElementById('undo').onclick=()=>{G.paid.pop();draw();};
  document.getElementById('go').onclick=check;
  if(first)say(two?'The '+o.f[1]+' costs '+spoken(o.p1)+' and the '+o.f2[1]+' costs '+spoken(o.p2)+'. How much for both?':pay?'Pay '+spoken(o.p)+' for the '+o.f[1]:'The '+o.f[1]+' costs '+spoken(o.p)+'. The customer gives you one pound. How much change?');}
+function logOrder(ok){const o=G.orders[G.i],m=G.mode==='shop'?'change':G.mode;Learn.log('money-'+m,orderKey(m,o),ok,m==='two'?money(o.p1)+' + '+money(o.p2):m==='change'?'change from £1 for '+money(o.p):'paying '+money(o.p));}
 function check(){if(G.busy)return;const sum=G.paid.reduce((a,b)=>a+b,0),t=target(),m=document.getElementById('msg');
- if(sum===t){G.busy=true;sTill();const wh=document.querySelector('.who');if(wh)wh.classList.add('happy');G.score+=G.tries===0?2:1;const fewest=minCoins(t);
+ if(sum===t){G.busy=true;if(G.tries===0)logOrder(true);sTill();const wh=document.querySelector('.who');if(wh)wh.classList.add('happy');G.score+=G.tries===0?2:1;const fewest=minCoins(t);
   m.textContent=(G.mode==='two'?'Yes! '+money(G.orders[G.i].p1)+' + '+money(G.orders[G.i].p2)+' = '+money(t):'Yes! '+money(t))+(G.paid.length===fewest?' with the fewest coins! 🌟':'. Well done!');say('Yes! '+spoken(t)+'. Well done!');
-  G.i++;setTimeout(next,1700);}
- else{sBad();G.tries++;const a=document.getElementById('tray');a.classList.remove('wrong');void a.offsetWidth;a.classList.add('wrong');
+  G.i++;const g=G;setTimeout(()=>{if(G===g)next();},1700);}
+ else{sBad();if(G.tries===0)logOrder(false);G.tries++;const a=document.getElementById('tray');a.classList.remove('wrong');void a.offsetWidth;a.classList.add('wrong');
   const tip=sum<t?'Not enough yet. You need '+money(t-sum)+' more.':'Too much! Take '+money(sum-t)+' back.';
   m.textContent=G.mode==='change'&&G.tries>=2?tip+' Count on from '+money(G.orders[G.i].p)+' to £1.':tip;say(tip.replace(/(\d+)p/g,'$1 p'));}}
 function minCoins(t){let n=0;for(const c of [50,20,10,5,2,1]){n+=Math.floor(t/c);t%=c;}return n;}

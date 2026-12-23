@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fish Tank Dash</title>
@@ -99,7 +100,7 @@ function start(m){GEN++;G={m,q:0,score:0,lvl:0,show:1600};ask();}
 function place(n,emoji){const pts=[];let guard=0;while(pts.length<n&&guard++<500){const x=10+Math.random()*80,y=12+Math.random()*76;if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>14))pts.push([x,y]);}
  while(pts.length<n)pts.push([10+Math.random()*80,12+Math.random()*76]);return pts.map(p=>'<span class="fish" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:-'+(Math.random()*3).toFixed(1)+'s">'+emoji+'</span>').join('');}
 function ask(){G.lock=false;const m=G.m;
- if(m.id==='add'){const hi=Math.min(4+G.lvl,10),a=rint(1,hi),b=rint(1,hi),n=a+b;G.ans=n;G.sum=[a,b];const e=shuffle(FISH);const opts=[n];for(const c of shuffle([n+1,n-1,n+2,n-2,n+3])){if(opts.length<4&&c>0&&!opts.includes(c))opts.push(c);}
+ if(m.id==='add'){const hi=Math.min(4+G.lvl+Learn.level('fish-add'),10),again=G.q%3===1?(Learn.due('fish-add',1)[0]||'').split('+').map(Number):[],a=again.length===2?again[0]:rint(1,hi),b=again.length===2?again[1]:rint(1,hi),n=a+b;G.ans=n;G.sum=[a,b];const e=shuffle(FISH);const opts=[n];for(const c of shuffle([n+1,n-1,n+2,n-2,n+3])){if(opts.length<4&&c>0&&!opts.includes(c))opts.push(c);}
   app.innerHTML=topBar('Sum '+(G.q+1)+' of 12','⭐ '+G.score)+'<div class="msg">How many fish altogether?</div><div class="tanks"><div class="tank" id="t0">'+place(a,e[0])+'</div><div class="tank" id="t1">'+place(b,e[1])+'</div></div><div class="nums" id="nums"></div><div class="msg" id="msg"></div>';
   wireHome();say('How many fish altogether?');const N=$('nums');shuffle(opts).forEach(v=>{const b2=document.createElement('button');b2.className='num';b2.textContent=v;b2.onclick=()=>pickNum(b2,v);N.appendChild(b2);});return;}
  if(m.id==='more'||m.id==='less'){const less=m.id==='less',r=RATIOS[Math.min(G.lvl,RATIOS.length-1)];let big=rint(5,14),small=Math.max(1,Math.round(big*r));if(small===big)small--;
@@ -121,7 +122,7 @@ function pickTank(i){if(G.lock)return;G.lock=true;reveal();const [a,b]=G.counts,
  if(ok){G.score++;G.lvl++;G.show=Math.max(900,G.show-100);sGood();$('msg').textContent=praise()+' '+tx+'.';say(tx);}
  else{G.lvl=Math.max(0,G.lvl-1);sBad();$('msg').textContent=tx+'. Have another look next time!';say(tx);}
  next();}
-function pickNum(b,v){if(G.lock)return;G.lock=true;reveal();const ok=v===G.ans;
+function pickNum(b,v){if(G.lock)return;G.lock=true;reveal();const ok=v===G.ans;if(G.m.id==='add'&&G.sum)Learn.log('fish-add',G.sum.join('+'),ok,G.sum[0]+' + '+G.sum[1]+' = '+G.ans);
  document.querySelectorAll('.num').forEach(x=>{if(+x.textContent===G.ans)x.classList.add('right');});
  if(ok){G.score++;G.lvl++;sGood();$('msg').textContent=praise()+' '+(G.sum?G.sum[0]+' + '+G.sum[1]+' = '+G.ans:G.ans+' fish!');}else{b.classList.add('wrong');G.lvl=Math.max(0,G.lvl-1);sBad();$('msg').textContent=G.sum?G.sum[0]+' + '+G.sum[1]+' = '+G.ans:'There were '+G.ans+' fish.';}
  say(G.sum?G.sum[0]+' and '+G.sum[1]+' make '+G.ans:G.ans+' fish');next();}

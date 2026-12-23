@@ -79,22 +79,22 @@
 
   /* the screen, with the 3D board where the grid of squares was */
   window.draw = function () {
-    const m = G.m; let h = topBar('🚀 ' + (G.me ? lab(G.me) : (m.back ? m.n : 'Start')), '🛸 ' + (G.al ? lab(G.al) : (m.back ? m.n : 'Start')));
+    const m = G.m; let h = topBar('🚀 ' + (G.me ? lab(G.me) : (m.back ? m.n : 'Start')), '🛸 ' + (G.al ? lab(G.al) : (m.back ? m.n : 'Start'))) + lane();
     const r = Math.ceil(m.n / 10);
-    h += '<div id="b3" style="width:100%;height:' + Math.round(innerWidth >= 900 && innerWidth > innerHeight * 1.1 ? innerHeight - 140 : Math.min(innerHeight * 0.68, Math.min(innerWidth - 28, 1100) * (0.42 + r * 0.075))) + 'px"></div>';
-    h += '<div class="row"><div class="spin" id="spin">' + (G.waiting ? G.waiting.roll : '?') + '</div><div class="msg" id="msg" style="flex:1;text-align:left">' + (G.turn === 'me' ? (G.waiting ? 'Tap the square you will land on!' : 'Your turn: tap the wheel!') : 'Alien is having a go...') + '</div></div>';
-    app.innerHTML = h; wireHome();
+    h += '<div id="b3" style="width:100%;height:' + Math.round(innerWidth >= 900 && innerWidth > innerHeight * 1.1 ? innerHeight - 214 : Math.min(innerHeight * 0.68, Math.min(innerWidth - 28, 1100) * (0.42 + r * 0.075))) + 'px"></div>';
+    h += rowHTML();
+    app.innerHTML = h; wireHome(); wireRow();
     const box = $('b3'); box.appendChild(cvs);
     if (built !== key()) build(m);
     for (const who of ['me', 'al']) { const t = tok[who]; if (G[who] !== t.to) { t.from = t.at; t.to = G[who]; t.t = 0; } }
     fit(box);
-    $('spin').onclick = () => { if (G.turn !== 'me' || G.busy || G.waiting) return; spin('me'); };
+    G.sh = { me: G.me, al: G.al };
   };
   /* tapping a square: right answer moves on; wrong answer shakes it and lights the hops to count */
   window.pick = function (n) {
     if (!G || !G.waiting || G.busy) return; const w = G.waiting;
-    if (n === w.target) { sGood(); G.waiting = null; move('me', w.roll); return; }
-    sBad(); wrongT.set(n, 1.2); shakeT.set(n, 0.4); const from = G.me;
+    if (n === w.target) { hopLog(true); sGood(); G.waiting = null; move('me', w.roll); return; }
+    hopLog(false); sBad(); wrongT.set(n, 1.2); shakeT.set(n, 0.4); const from = G.me;
     for (let k = 1; k <= w.roll; k++) { const q = Math.min(G.m.n, from + k); after(() => hints.set(q, 1), k * 250); }
     const cw = (G.m.back ? 'Count back ' : 'Count on ') + w.roll + ' from ' + labFrom(from); $('msg').textContent = cw + '. Follow the green squares!'; say(cw);
   };

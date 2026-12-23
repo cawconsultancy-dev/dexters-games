@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Shapes Game</title>
 <style>
@@ -398,7 +399,7 @@
         qs.push(questionFor(mode, shape));
       }
     }
-    return qs;
+    return Learn.weave(skillOf(mode), qs, keyOf, remake);
   }
 
   /* ================= sound ================= */
@@ -423,6 +424,14 @@
   }
   function playCorrect(){ tone([523.25,659.25,783.99], 0.16); if(window.Stage){ Stage.good(); } }
   function playWrong(){ tone([180], 0.28); if(window.Stage) Stage.bad(); }
+
+  /* ================= what he has missed comes back (lib/learn.js) ================= */
+  const WHAT={'What is this 3D shape called?':'name','How many faces? (flat sides)':'faces','How many edges? (straight lines)':'edges','How many vertices? (corners)':'vertices'};
+  function skillOf(mode){ return 'shapes-'+(mode==='mixed' ? ['name','sides','corners'][Math.floor(Math.random()*3)] : mode); }
+  function keyOf(q){ return (q.kind==='solid' ? 'solid-'+WHAT[q.prompt] : q.kind)+':'+q.shape.id; }
+  function remake(k){ const i=k.indexOf(':'), kind=k.slice(0,i), id=k.slice(i+1); if(kind.indexOf('solid-')===0){ const s=SOLIDS.find(x=>x.id===id); return s ? solidQuestion(s,kind.slice(6)) : null; }
+    const s=SHAPES.find(x=>x.id===id); return s && (kind==='name'||s.countable) ? questionFor(kind,s) : null; }
+  function logAnswer(q,ok){ const w=q.kind==='solid' ? WHAT[q.prompt] : q.kind; Learn.log('shapes-'+q.kind, keyOf(q), ok, w==='name' ? q.shape.name : w+' of a '+q.shape.name.toLowerCase()); }
 
   /* ================= state ================= */
   const state = {
@@ -562,6 +571,7 @@
       else b.classList.add('dim');
     });
 
+    logAnswer(q, correct);
     if(correct){
       state.score++; state.streak++;
       if(state.streak>state.bestStreak) state.bestStreak = state.streak;

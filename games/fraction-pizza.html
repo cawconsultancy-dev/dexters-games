@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fraction Pizza</title>
@@ -101,7 +102,9 @@ function cutLine(f,cut){const a=f.round?12:14,b=200-a;
  return '<line x1="'+a+'" y1="'+cut.at+'" x2="'+b+'" y2="'+cut.at+'" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';}
 
 let G=null;const ROUND=8;
-function menuScreen(){try{speechSynthesis.cancel();}catch(e){}
+/* the next question only comes if he is still in the same game */
+function later(ms){const g=G;setTimeout(()=>{if(G===g)next();},ms);}
+function menuScreen(){G=null;try{speechSynthesis.cancel();}catch(e){}
  app.innerHTML='<h1>🍕 Fraction Pizza</h1><p class="sub">Halves, quarters, thirds, eighths and more</p><div class="modes">'+
  '<button class="btn mode" data-m="cut"><span class="em">🔪</span><span>Cut it<small>Swipe across the food to cut it into halves or quarters</small></span></button>'+
  '<button class="btn mode" data-m="serve" style="background:#2bb24c"><span class="em">🍽️</span><span>Serve it<small>Put a half, a quarter or three-quarters on the plate</small></span></button>'+
@@ -110,15 +113,16 @@ function menuScreen(){try{speechSynthesis.cancel();}catch(e){}
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audioInit();start(b.dataset.m);});}
 function start(mode){G={mode,i:0,score:0};next();}
 function next(){if(G.i>=ROUND)return done();G.tries=0;G.busy=false;G.food=pick(FOODS);G.cuts=[];G.served=[];
- if(G.mode==='cut')G.want=pick([2,4]);
- if(G.mode==='serve'){G.cutsDone=pick([2,4]);G.cuts=G.cutsDone===2?[pick(['v','h'])]:['v','h'];
-  G.ask=G.cutsDone===2?{n:1,d:2,w:'a half'}:pick([{n:1,d:4,w:'a quarter'},{n:2,d:4,w:'a half'},{n:3,d:4,w:'three-quarters'},{n:4,d:4,w:'the whole '+G.food.name}]);}
+ const dueNow=G.i%3===1?Learn.due('fractions-'+G.mode,1)[0]:null;
+ if(G.mode==='cut')G.want=dueNow&&FR[+dueNow]?+dueNow:pick([2,4]);
+ if(G.mode==='serve'){G.cutsDone=dueNow?+dueNow.split('|')[1]===2?2:4:pick([2,4]);G.cuts=G.cutsDone===2?[pick(['v','h'])]:['v','h'];
+  G.ask=G.cutsDone===2?{n:1,d:2,w:'a half'}:pick([{n:1,d:4,w:'a quarter'},{n:2,d:4,w:'a half'},{n:3,d:4,w:'three-quarters'},{n:4,d:4,w:'the whole '+G.food.name}].filter((a,i,all)=>!dueNow||a.n+'/'+a.d+'|4'===dueNow||!all.some(b=>b.n+'/'+b.d+'|4'===dueNow)));}
  if(G.mode==='fair'){G.fair=Math.random()<0.5;const t=pick(['v','h']);G.uneven=G.fair?null:{t,at:pick([62,72,128,138])};G.fairCut=t;}
- if(G.mode==='name'){const n=pick(G.i<3?[2,3,4]:[3,4,5,6,8]),k=n===2?1:1+Math.floor(Math.random()*(n-1));G.fr=[k,n];const o=[[k,n]],same=(a,b)=>a[0]*b[1]===b[0]*a[1];
+ if(G.mode==='name'){const lv=Learn.level('fractions-name'),again=dueNow;let n=pick(G.i<3&&lv<1?[2,3,4]:lv<2?[3,4,5,6,8]:[4,5,6,8,10]),k=n===2?1:1+Math.floor(Math.random()*(n-1));if(again&&/^\d+\/\d+$/.test(again)){k=+again.split('/')[0];n=+again.split('/')[1];}G.fr=[k,n];const o=[[k,n]],same=(a,b)=>a[0]*b[1]===b[0]*a[1];
   /* the tempting wrong ones: the empty part, the parts swapped for each other, one slice out */
   for(const c of [[n-k,n],[k,n-k],[k+1,n],[k,n+1],[k-1,n],[1,n],[2,n],[k,n+2],[1,n+1]]){if(o.length>=4)break;if(c[0]>0&&c[1]>1&&c[0]<c[1]&&!o.some(q=>same(q,c)))o.push(c);}G.opts=o.sort(()=>Math.random()-.5);}
  draw(true);}
-const FNAME={2:'half',3:'third',4:'quarter',5:'fifth',6:'sixth',7:'seventh',8:'eighth',9:'ninth',10:'tenth'},NW=['','one','two','three','four','five','six','seven'];
+const FNAME={2:'half',3:'third',4:'quarter',5:'fifth',6:'sixth',7:'seventh',8:'eighth',9:'ninth',10:'tenth'},NW=['','one','two','three','four','five','six','seven','eight','nine'];
 function frWords([k,n]){return NW[k]+' '+(n===2?'half':FNAME[n]+(k>1?'s':''));}
 function header(){return '<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">'+(G.i+1)+' of '+ROUND+'</span><span class="pill">⭐ '+G.score+'</span></div>';}
 function draw(first){const f=G.food;
@@ -164,8 +168,11 @@ function hookSwipe(){const b=document.getElementById('board');let st=null,line=n
   const n=pieceList(G.cuts).length;document.getElementById('msg').textContent=n+' pieces';};
  function st0x(p,dx){return p[0]-dx/2;}function st0y(p,dy){return p[1]-dy/2;}
  b.addEventListener('pointerdown',down);b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{st=null;if(line)line.remove();});}
-function win(t){if(G.busy)return;G.busy=true;sGood();G.score+=G.tries===0?2:1;document.getElementById('msg').textContent=t+' 🌟';say(t);G.i++;setTimeout(next,1800);}
-function miss(t){if(G.busy)return;sBad();G.tries++;document.getElementById('msg').textContent=t;say(t);}
+/* what he gets right first time is remembered, and a fraction he missed comes back later in the round or next time */
+function logIt(ok){const m=G.mode,k=m==='cut'?String(G.want):m==='serve'?G.ask.n+'/'+G.ask.d+'|'+G.cutsDone:m==='fair'?(G.fair?'equal':'unequal'):G.fr[0]+'/'+G.fr[1];
+ Learn.log('fractions-'+m,k,ok,m==='cut'?'cutting into '+FR[G.want].name:m==='serve'?(G.ask.n===4?'serving the whole thing':'serving '+G.ask.w):m==='fair'?(G.fair?'spotting equal pieces':'spotting unequal pieces'):frWords(G.fr)+' ('+G.fr[0]+'/'+G.fr[1]+')');}
+function win(t){if(G.busy)return;if(G.tries===0)logIt(true);G.busy=true;sGood();G.score+=G.tries===0?2:1;document.getElementById('msg').textContent=t+' 🌟';say(t);G.i++;later(1800);}
+function miss(t){if(G.busy)return;if(G.tries===0)logIt(false);sBad();G.tries++;document.getElementById('msg').textContent=t;say(t);}
 function checkCut(){const n=pieceList(G.cuts).length,fr=FR[G.want];
  if(n===G.want)win('Yes! '+fr.n+' equal pieces. That is '+fr.name+'!');
  else miss(n<G.want?'That is '+n+' piece'+(n>1?'s':'')+'. '+fr.name[0].toUpperCase()+fr.name.slice(1)+' means '+fr.n+' equal pieces.':'Too many pieces! Press Start again.');}
@@ -173,7 +180,7 @@ function checkServe(){const n=G.served.length,d=G.cutsDone,a=G.ask;
  if(n*a.d===a.n*d)win(a.n===4?'The whole '+G.food.name+'! Four quarters make one whole.':'Yes! '+a.w[0].toUpperCase()+a.w.slice(1)+(a.n===2&&a.d===4?'. Two quarters make a half!':'!'));
  else{const tip=a.w==='three-quarters'?'Three-quarters is 3 of the 4 pieces.':a.w==='a quarter'?'A quarter is 1 of the 4 pieces.':a.w==='a half'&&d===4?'A half is 2 of the 4 pieces.':a.w==='a half'?'A half is 1 of the 2 pieces.':'The whole thing means every piece.';miss('Not quite. '+tip);}}
 function checkFair(yes){if(yes===G.fair)win(G.fair?'Yes! Two equal pieces are halves.':'Right! One piece is bigger, so they are not halves.');
- else miss(G.fair?'Look again. The pieces are the same size, so they are halves.':'Look again. One piece is bigger than the other.');if(G.tries&&!G.busy){G.busy=true;G.i++;setTimeout(next,2300);}}
+ else miss(G.fair?'Look again. The pieces are the same size, so they are halves.':'Look again. One piece is bigger than the other.');if(G.tries&&!G.busy){G.busy=true;G.i++;later(2300);}}
 function done(){const best=getBest(G.mode);setBest(G.mode,G.score);const max=ROUND*2,st=G.score>=max-2?3:G.score>=max/2?2:1;
  app.innerHTML='<h1>All served! 🍕</h1><div class="result"><div class="stars">'+'⭐'.repeat(st)+'</div><div class="big">'+G.score+'</div><div class="sub">points out of '+max+'</div><p class="sub">'+(G.score>best?'New best score!':'Best score: '+best)+'</p></div>'+
  '<button class="btn yes" id="again">🔁 Play again</button><button class="btn home" style="width:100%" id="home">🏠 Menu</button>';

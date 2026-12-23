@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dexter's Countries Game</title>
 <style>
@@ -386,8 +387,14 @@
       const bag = shuffle(COUNTRIES);
       for(let i=0;i<N;i++) qs.push(questionFor(mode, bag[i % bag.length]));
     }
-    return qs;
+    return Learn.weave(skillOf(mode), qs, keyOf, remake);
   }
+
+  /* ================= what he has missed comes back (lib/learn.js) ================= */
+  function skillOf(mode){ return 'countries-'+(mode==='mixed' ? ['name','capital','continent'][Math.floor(Math.random()*3)] : mode); }
+  function keyOf(q){ return q.kind+':'+q.shape.name; }
+  function remake(k){ const i=k.indexOf(':'), c=COUNTRIES.find(x=>x.name===k.slice(i+1)); return c ? questionFor(k.slice(0,i),c) : null; }
+  function logAnswer(q,ok){ Learn.log('countries-'+q.kind, keyOf(q), ok, q.kind==='name' ? 'flag of '+withThe(q.shape) : q.kind==='capital' ? q.shape.capital+' is the capital of '+withThe(q.shape) : withThe(q.shape)+' is in '+q.shape.continent); }
 
   /* ================= state ================= */
   const state = { screen:'menu', mode:null, round:[], qIndex:0, score:0, streak:0, bestStreak:0, locked:false, muted: safeGet('countries_muted')==='1' };
@@ -501,6 +508,7 @@
       else if(b===btn) b.classList.add('incorrect');
       else b.classList.add('dim');
     });
+    logAnswer(q, correct);
     if(correct){
       state.score++; state.streak++; if(state.streak>state.bestStreak) state.bestStreak=state.streak;
       playCorrect(); burstAt(document.getElementById('burst'), '✨');

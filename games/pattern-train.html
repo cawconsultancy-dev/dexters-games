@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Pattern Train</title>
@@ -108,20 +109,25 @@ const MODES=[
 let G=null;
 function showMenu(){G=null;menuScreen({hero:'🚂',title:'Pattern Train',sub:'Choo choo! What comes next on the train?',modes:MODES,start,best:m=>{const b=store.get('best_'+m.id,0);return b?' · best '+b+'/10':'';}});}
 function make(m){const t=rand(TYPES[m.id]);if(m.id==='brain')return brainy(t);
- if(t==='NUM'){const step=rand([1,2,5,10,3]),s=step*rint(0,4)+(step===1?rint(1,10):0),seq=[];for(let i=0;i<5;i++)seq.push(s+i*step);const ans=s+5*step;
+ if(t==='NUM'){const lv=Learn.level('patterns-num'),step=rand(lv<1?[1,2,5,10,3]:lv<2?[2,3,4,5,10,20]:[3,4,6,8,9,20,25]),s=step*rint(0,4)+(step===1?rint(1,10):0),seq=[];for(let i=0;i<5;i++)seq.push(s+i*step);const ans=s+5*step;
   const opts=shuffle([ans,ans+step,ans-1].filter((v,i,a)=>a.indexOf(v)===i&&v>=0));while(opts.length<3)opts.push(ans+2*step);return{show:seq,ans:String(ans),opts:opts.map(String),num:true,rule:'counting in '+step+'s'};}
  const set=shuffle(rand(SETS));const unit=t.split('').map(ch=>set[ch.charCodeAt(0)-65]);const seq=[];
  const len=unit.length*2+rint(0,unit.length-1);for(let i=0;i<len+1;i++)seq.push(unit[i%unit.length]);const ans=seq.pop();
  const opts=shuffle(set.slice(0,3));return{show:seq,ans,opts,num:false};}
 function engine(){return '<svg class="eng" viewBox="0 0 150 120"><g class="puff"><circle cx="38" cy="14" r="11" fill="#fff"/><circle cx="22" cy="4" r="8" fill="#fff" opacity=".8"/></g><rect x="30" y="30" width="17" height="26" rx="4" fill="#3a3f5c"/><rect x="25" y="24" width="27" height="10" rx="4" fill="#ffd45c"/><rect x="14" y="52" width="84" height="40" rx="16" fill="#e8483f"/><rect x="14" y="52" width="84" height="15" rx="8" fill="#fff" opacity=".28"/><rect x="84" y="24" width="56" height="70" rx="8" fill="#c8302c"/><rect x="78" y="16" width="68" height="13" rx="6" fill="#ffd45c"/><rect x="96" y="38" width="32" height="25" rx="5" fill="#bfeaff"/><circle cx="66" cy="50" r="9" fill="#ffd45c"/><path d="M4 94l14 -16v16z" fill="#ffd45c"/><g fill="#2a2e48" stroke="#ffd45c" stroke-width="5"><circle cx="38" cy="100" r="14"/><circle cx="72" cy="100" r="14"/><circle cx="116" cy="96" r="19"/></g><circle cx="24" cy="70" r="6" fill="#fff"/><circle cx="23" cy="70" r="3" fill="#1d1b3a"/></svg>';}
-function start(m){GEN++;G={m,q:0,score:0};ask();}
-function ask(){const p=make(G.m);G.p=p;G.miss=0;
+/* a train he missed is kept as "what was showing = the answer" so exactly the same one can come back */
+function trainKey(p){return p.show.join(' ')+' = '+p.ans+(p.rule?' | '+p.rule:'');}
+function trainAgain(k){const a=k.split(' | '),b=a[0].split(' = ');if(b.length!==2)return null;const show=b[0].split(' '),ans=b[1];
+ if(a[1]){const n=+ans,last=+show[show.length-1],d=Math.abs(n-last)||1,opts=[n];for(const c of shuffle([n+1,n-1,n+d,last+(n>last?1:-1),n+2])){if(opts.length>=4)break;if(c>=0&&!opts.includes(c)&&c!==last)opts.push(c);}return{show:show.map(Number),ans,opts:shuffle(opts).map(String),num:true,rule:a[1]};}
+ const set=SETS.find(s=>s.includes(ans));return set?{show,ans,opts:shuffle(set),num:false}:null;}
+function start(m){GEN++;const list=[];for(let i=0;i<10;i++)list.push(make(m));G={m,q:0,score:0,list:Learn.weave('patterns-'+m.id,list,trainKey,trainAgain)};ask();}
+function ask(){const p=G.list[G.q];G.p=p;G.miss=0;
  app.innerHTML=topBar('Train '+(G.q+1)+' of 10','⭐ '+G.score)+'<div class="track"><div class="train" id="train">'+engine()+''+p.show.map(x=>'<div class="car">'+(p.num?'<span style="font-size:.7em;font-weight:800;color:#fff">'+x+'</span>':x)+'</div>').join('')+'<div class="car q" id="q">?</div></div><div class="rail"></div></div>'+
  '<div class="msg" id="msg">What comes next?</div><div class="opts" id="opts"></div>';
  wireHome();say(p.num?'What number comes next? '+p.show.join(', '):'What comes next on the train?');
  const O=$('opts');p.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>tap(b,o);O.appendChild(b);});}
 function tap(b,o){if(G.lock)return;
- if(o===G.p.ans){G.lock=true;b.classList.add('right');if(G.miss===0)G.score++;sGood();const q=$('q');q.classList.remove('q');q.innerHTML=G.p.num?'<span style="font-size:.7em;font-weight:800;color:#fff">'+o+'</span>':o;q.classList.add('pop');
+ if(o===G.p.ans){G.lock=true;Learn.log('patterns-'+G.m.id,trainKey(G.p),G.miss===0,G.p.show.join(G.p.num?', ':' ')+(G.p.num?', then ':' then ')+G.p.ans);b.classList.add('right');if(G.miss===0)G.score++;sGood();const q=$('q');q.classList.remove('q');q.innerHTML=G.p.num?'<span style="font-size:.7em;font-weight:800;color:#fff">'+o+'</span>':o;q.classList.add('pop');
   $('msg').textContent=praise()+(G.p.num?' It was '+G.p.rule+'.':'');say(praise()+(G.p.num?' It was '+G.p.rule:''));
   after(()=>{tone(200,0.6,'square',0.05,0,120);noise(0.5,0.08,2000);const t=$('train');if(t)t.classList.add('go');},700);
   after(()=>{if(!G)return;G.lock=false;G.q++;if(G.q<10)ask();else end();},2500);}

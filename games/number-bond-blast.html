@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dexter's Number Bond Blast</title>
@@ -59,7 +60,7 @@ const MODES=[
  {id:'50',em:'5️⃣0️⃣',name:'Make 50',desc:'Fives that add to 50',target:()=>50,step:5},
  {id:'100',em:'💯',name:'Make 100',desc:'Tens that add to 100',target:()=>100,step:10},
  {id:'1000',em:'🚀',name:'Make 1,000',desc:'Hundreds that add to 1,000',target:()=>1000,step:100},
- {id:'mix',em:'🎲',name:'Mystery target',desc:'A new target every wave: 6 to 20',target:()=>6+Math.floor(Math.random()*15),step:1}];
+ {id:'mix',em:'🎲',name:'Mystery target',desc:'A new target every wave. It grows as you get better',target:()=>{const lv=Learn.level('bonds-mix');return (lv<1?6:lv<2?11:21)+Math.floor(Math.random()*(lv<1?15:20));},step:1}];
 let st=null;
 function menu(){st=null;app.innerHTML='<img src="../img/logo-192.png" alt="" style="width:110px;height:110px;margin-top:6px" onerror="this.remove()"><h1>Number Bond Blast</h1><p class="sub">Tap two asteroids that add up to the target to blast them!</p><div class="modes" id="modes"></div><button class="btn" id="voice" style="background:#6a4c93">Voice: '+(voiceOn?'on':'off')+'</button>';
  const m=document.getElementById('modes');
@@ -69,10 +70,14 @@ function start(md){st={md,wave:0,blasts:0,t0:Date.now()};wave();}
 function makePairs(T,step){const pairs=[],used=new Set();let guard=0;
  while(pairs.length<4&&guard++<200){const a=step*(1+Math.floor(Math.random()*(T/step-1)));const b=T-a;const key=Math.min(a,b)+'-'+Math.max(a,b);if(used.has(key)&&guard<150)continue;used.add(key);pairs.push([a,b]);}
  return pairs;}
-function wave(){const md=st.md,T=md.target();st.T=T;st.sel=null;st.left=8;
+/* pairs he missed take the place of new ones */
+function bringBack(pairs,back){const k=p=>Math.min(...p)+'+'+Math.max(...p);back.slice(0,2).forEach((b,i)=>{if(!pairs.some(p=>k(p)===k(b)))pairs[i]=b.slice();});return pairs;}
+function pairKey(a){const b=st.T-a;return Math.min(a,b)+'+'+Math.max(a,b);}
+function pairSay(a){const b=st.T-a;return Math.min(a,b)+' + '+Math.max(a,b)+' = '+st.T;}
+function wave(){const md=st.md;let T=md.target();const back=Learn.due('bonds-'+md.id,3).map(k=>k.split('+').map(Number)).filter(p=>p.length===2&&p[0]>0&&p[1]>0);if(md.id==='mix'&&back.length)T=back[0][0]+back[0][1];st.T=T;st.bad=new Set();st.sel=null;st.left=8;
  app.innerHTML='<div class="top"><button class="btn home" id="home">🏠 Menu</button><span class="pill">Wave '+(st.wave+1)+' of 3</span><span class="pill">💥 '+st.blasts+'</span></div><div class="target">Make <b>'+T+'</b></div><div id="field"><div class="gun" id="gun">🚀</div></div><div class="msg" id="msg"></div>';
  document.getElementById('home').onclick=menu;say('Make '+T);
- const f=document.getElementById('field'),vals=makePairs(T,md.step).flat().sort(()=>Math.random()-0.5);
+ const f=document.getElementById('field'),vals=bringBack(makePairs(T,md.step),back.filter(p=>p[0]+p[1]===T)).flat().sort(()=>Math.random()-0.5);
  const W=f.clientWidth,H=f.clientHeight,s=Math.max(64,Math.min(176,Math.min(W/4.4,H/2.7)));
  /* place 8 asteroids on a jittered 4 x 2 grid so they never overlap */
  vals.forEach((v,i)=>{const c=i%4,r=Math.floor(i/4);const x=(W/4)*c+(W/4-s)/2+(Math.random()-0.5)*(W/4-s)*0.6,y=(H/2)*r+(H/2-s)/2+(Math.random()-0.5)*(H/2-s)*0.6;
@@ -84,9 +89,9 @@ function tap(el){if(el.classList.contains('boom'))return;const msg=document.getE
  if(!st.sel){st.sel=el;el.classList.add('sel');sTap();return;}
  if(st.sel===el){el.classList.remove('sel');st.sel=null;return;}
  const a=+st.sel.dataset.v,b=+el.dataset.v,first=st.sel;st.sel=null;first.classList.remove('sel');
- if(a+b===st.T){zap(first);zap(el);first.classList.add('boom');el.classList.add('boom');sBoom();st.blasts++;st.left-=2;msg.textContent=a+' + '+b+' = '+st.T+' 💥';say(a+' and '+b+' make '+st.T);
+ if(a+b===st.T){const pk=pairKey(a);if(!st.bad.has(pk))Learn.log('bonds-'+st.md.id,pk,true,pairSay(a));zap(first);zap(el);first.classList.add('boom');el.classList.add('boom');sBoom();st.blasts++;st.left-=2;msg.textContent=a+' + '+b+' = '+st.T+' 💥';say(a+' and '+b+' make '+st.T);
   if(st.left<=0){st.wave++;setTimeout(()=>{if(!st)return;if(st.wave<3)wave();else result();},1200);}}
- else{sBad();[first,el].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');});msg.textContent=a+' + '+b+' = '+(a+b)+'. We need '+st.T+'!';say(a+' and '+b+' make '+(a+b)+'. Try again');}}
+ else{const pk=pairKey(a);if(!st.bad.has(pk)&&a<st.T){st.bad.add(pk);Learn.log('bonds-'+st.md.id,pk,false,pairSay(a));}sBad();[first,el].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');});msg.textContent=a+' + '+b+' = '+(a+b)+'. We need '+st.T+'!';say(a+' and '+b+' make '+(a+b)+'. Try again');}}
 function result(){const secs=Math.round((Date.now()-st.t0)/1000),md=st.md;const prev=getBest(md.id);setBest(md.id,secs);sWin();
  const rec=!prev||secs<prev;
  app.innerHTML='<h1>All asteroids blasted!</h1><div class="result"><div style="font-size:70px">💥🚀</div><div class="big">'+secs+' seconds</div><p class="sub">'+(rec?'New record! ':'')+'Best time: '+getBest(md.id)+' seconds</p></div><button class="btn" id="again" style="background:#2bb24c">Play again</button><button class="btn" id="menu" style="background:#6a4c93">Choose a mission</button>';

@@ -22,7 +22,7 @@ const sfx = {
   tap() { tone(660, .07, 'triangle', .09); }, good() { [523, 659, 784].forEach((f, i) => tone(f, .2, 'triangle', .13, i * .07)); }, win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .26, 'triangle', .13, i * .11)); },
   bad() { tone(210, .22, 'triangle', .11, 0, 150); }, pop() { tone(420, .09, 'sine', .14, 0, 900); }, thud() { tone(130, .16, 'sine', .2, 0, 60); noise(.08, .16, 300, 'lowpass'); }
 };
-function say(t) { if (!sound || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .92; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+function say(t) { if (!sound || !t || document.hidden) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .92; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {} }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); }); addEventListener('pagehide', hush);
 function soundButton(b) { const show = () => { b.textContent = sound ? '🔊' : '🔇'; b.setAttribute('aria-label', sound ? 'Sound on' : 'Sound off'); }; show(); b.addEventListener('click', () => { audio(); sound = !sound; store.set('sound', sound); if (out) out.gain.value = sound ? 1 : 0; if (!sound) hush(); show(); }); }

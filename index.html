@@ -357,15 +357,18 @@ const GAMES=[
  ['star-catcher','Star Catcher','🌟','rockets','Catch what the sign says, dodge the black holes'],
  ['comet-flyer','Comet Flyer','🚀','rockets','Fly your rocket through the space gates'],
  ['comet-flyer-3d','Comet Flyer 3D','🚀','rockets','Fly your 3D rocket through glowing space towers'],
+ ['moon-lander','Moon Lander','🌙','rockets','Land softly on the Moon, Mars, Titan and more. Each one pulls on you differently',1],
  ['word-monster','Feed the Word Monster','👾','monsters','Build words for a hungry monster'],
- ['planet-speller','Planet Speller','🚀','monsters','Spell the word to fuel the rocket and launch a planet',1],
+ ['planet-speller','Planet Speller','🚀','monsters','Spell the word to fuel the rocket and launch a planet'],
  ['letter-trails','Magic Letter Trails','🪄','monsters','Follow the sparkly trails'],
  ['story-shuffle','Story Shuffle','📚','monsters','Fix the mixed-up picture stories'],
  ['reading-race','Reading Race','🏁','monsters','Read as many words as you can in one minute and beat your record'],
+ ['sentence-theatre','Silly Sentence Theatre','🎭','monsters','Build a silly sentence, watch it happen on stage, then say it out loud',1],
  ['monster-match','Monster Match','👾','monsters','Flip the cards and find the monster pairs'],
  ['shape-puzzles','Shape Shifter Puzzles','🧩','puzzles','Turn and fit shapes to make a rocket, fish and more'],
  ['pattern-train','Pattern Train','🚂','puzzles','What comes next on the train?'],
  ['fish-tank','Fish Tank Dash','🐠','puzzles','Quick! Which tank has more fish?'],
+ ['splash-lab','Splash Lab','🛟','puzzles','Guess what floats and what sinks, load a boat and make an egg float',1],
  ['pipe-flow','Pipe Flow','🚰','puzzles','Turn the pipes to water the flowers'],
  ['compass-treasure-hunt','Compass Treasure Hunt','🧭','puzzles','Follow north, south, east and west clues to dig up the treasure'],
  ['chess','Chess','♟️','brain','Play the computer or a friend, with tips for every piece'],
@@ -393,6 +396,7 @@ const GAMES=[
  ['space-mix','Space Mix','🎧','drums','Be a space DJ: pick a beat, sing on three tracks, add funny voices and mix it up'],
  ['loop-rocket','Loop Rocket','🚀','drums','Switch 35 music loops on and off, then chop and twist your own voice'],
  ['cosmic-quiz','Cosmic Quiz','🪐','space','Planets, stars, moons and black holes'],
+ ['star-dots','Star Dot-to-Dot','✨','space','Join real stars in counting order and find pictures in the sky',1],
  ['galaxy-treasure-hunt','Galaxy Treasure Hunt','🗺️','space','Fly planet to planet on missions'],
  ['galaxy-treasure-hunt-3d','Galaxy Treasure Hunt 3D','🗺️','space','Fly your 3D rocket round the solar system on missions'],
  ['planet-number-run','Planet Number Run','🌍','space','Double up from asteroids to the universe'],
@@ -414,10 +418,11 @@ const GAMES=[
  ['number-ball-run','Number Ball Run','🟦','numbers','Roll into the same number to double it'],
  ['number-ball-run-3d','Number Ball Run 3D','🟦','numbers','Roll into the same number to double it, now in 3D'],
  ['number-bond-blast','Number Bond Blast','💥','numbers','Make 10, 20, 100 and 1,000'],
+ ['times-tunnel','Times Table Tunnel','✖️','numbers','Fly through the gate with the right answer, from the 2s to the 12s',1],
  ['clock-rocket','Clock Rocket','🕒','numbers','Tell the time to fuel your rocket'],
  ['dexters-cafe',"Dexter's Café",'☕','numbers','Price the food, pay with coins and give change from £1'],
  ['fraction-pizza','Fraction Pizza','🍕','numbers','Cut pizzas and cakes, then name the fraction'],
- ['mini-bakery',"Dexter's Mini Bakery",'🧁','numbers','Weigh, pour, bake, decorate and share out cakes and biscuits',1],
+ ['mini-bakery',"Dexter's Mini Bakery",'🧁','numbers','Weigh, pour, bake, decorate and share out cakes and biscuits'],
  ['shapes-game','Shapes Game','🔺','numbers','Sides, corners and 3D shapes that spin'],
  ['countries-game','Countries Game','🏳️','world','Flags, capitals and continents'],
  ['country-number-run','Country Number Run','🙂','world','Smiley flags from Vatican City to Russia'],
@@ -435,7 +440,7 @@ const GAMES=[
  ['dino-dash','Dino Dash','🦖','animals','Jump the rocks and grab the shiny eggs'],
  ['dino-dash-3d','Dino Dash 3D','🦖','animals','Jump the rocks and cacti in a 3D desert'],
  ['vehicle-game','Vehicle Game','🚒','vehicles','Names, wheels and types'],
- ['railway',"Dexter's Railway",'🚂','vehicles','Lay your own track, drive the train and pick up passengers',1],
+ ['railway',"Dexter's Railway",'🚂','vehicles','Lay your own track, drive the train and pick up passengers'],
  ['vehicle-drop','Vehicle Drop','🚢','vehicles','Drop and merge from roller skate to cruise ship'],
  ['turbo-lanes','Turbo Lanes','🏎️','vehicles','Dodge the traffic and collect the coins'],
  ['turbo-lanes-3d','Turbo Lanes 3D','🏎️','vehicles','Race down a 3D road, dodge the traffic and grab the coins'],
@@ -447,8 +452,8 @@ const GAMES=[
  ['voice-lab',"Dexter's Voice Lab",'🎙️','studios','Record your voice, then hear it as a chipmunk, robot, giant and more'],
  ['planet-face','Planet Face','🪐','studios','Put your face on a planet, then make a video or take a photo'],
  ['bubble-pop','Bubble Pop Party','🫧','fun','Pop bubbles, grab rainbows and freeze time'],
- ['space-base','Space Base Builder','🏗️','fun','Build your own base on the Moon or Mars, then walk round it',1],
- ['family-games','Family Games','🎲','fun','Four in a row, draughts, snakes and ladders, and dots and boxes for two',1],
+ ['space-base','Space Base Builder','🏗️','fun','Build your own base on the Moon or Mars, then walk round it'],
+ ['family-games','Family Games','🎲','fun','Four in a row, draughts, snakes and ladders, and dots and boxes for two'],
  ['fruit-swipe','Fruit Swipe','🍉','fun','Slice the fruit, dodge the cactus'],
  ['sky-hopper','Sky Hopper','🌤️','fun','Bounce Bobo up through the clouds to space'],
  ['sky-hopper-3d','Sky Hopper 3D','🌤️','fun','Bounce Bobo up 3D clouds all the way to space'],
@@ -525,8 +530,8 @@ renderRecent();renderPass();
 /* player */
 let open=null;
 /* where the logo sits in each game (bottom right unless that corner has buttons or busy play); checked game by game on 22/11/2026 */
-const WM={'crazy-snake':'mr','crazy-snake-3d':'mr','chess':'tr','space-chess':'tr','push-crate':'bl','push-crate-3d':'bl','space-mix':'none','loop-rocket':'none','exoplanet-directory':'none','space-studio-3d':'tl','animal-studio':'tl','world-studio':'tl','body-studio':'tl','planet-face':'mr','magic-paint':'tl soft','marble-run':'mr','space-base':'none','planet-speller':'mr','mini-bakery':'mr','family-games':'bl'};
-const WMP={'space-studio':'tl','colour-mixer':'tl','voice-lab':'tl','railway':'none','planet-speller':'none','mini-bakery':'none'};
+const WM={'moon-lander':'none','sentence-theatre':'none','splash-lab':'none','star-dots':'none','times-tunnel':'none','crazy-snake':'mr','crazy-snake-3d':'mr','chess':'tr','space-chess':'tr','push-crate':'bl','push-crate-3d':'bl','space-mix':'none','loop-rocket':'none','exoplanet-directory':'none','space-studio-3d':'tl','animal-studio':'tl','world-studio':'tl','body-studio':'tl','planet-face':'mr','magic-paint':'tl soft','marble-run':'mr','space-base':'none','planet-speller':'mr','mini-bakery':'mr','family-games':'bl'};
+const WMP={'space-studio':'tl','colour-mixer':'tl','voice-lab':'tl','railway':'none','planet-speller':'none','mini-bakery':'none','moon-lander':'none','sentence-theatre':'none','splash-lab':'none','star-dots':'none','times-tunnel':'none'};
 function placeWM(){if(!open)return;const p=innerHeight>innerWidth;$('wm').className='wm '+((p&&WMP[open])||WM[open]||'br');}
 addEventListener('resize',placeWM);
 /* swap the game without adding a step to the history, so one tap on Games always goes back */

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script src="../voice.js"></script>
+<script src="lib/learn.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Silly Sentence Theatre</title>
+<style>#panel{width:min(1000px,calc(100% - 20px));background:#fffaf0;padding:12px 14px 14px}#sen{margin:0 0 8px;font-size:clamp(21px,3.300vw,34px);font-weight:600;line-height:1.35}#sen b{font-weight:700}#sen i{font-style:normal;color:#a79fc4;border-bottom:4px dashed #cfc8e6;padding:0 10px}#sen .now{color:#7a4fd0;border-color:#7a4fd0;background:#efe8ff;border-radius:10px 10px 0 0}.w-who{color:#d0432f}.w-did{color:#1f8a45}.w-what{color:#2f64d8}.w-where{color:#a8620a}.w-adj{color:#a0389a}#ask{margin:0 0 8px;font-weight:700;color:#7a4fd0;font-size:clamp(18px,2.400vw,24px)}#ask:empty{display:none}#opts{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.op{background:#fff;border:3px solid #e2dcf4;border-radius:20px;padding:8px 14px;font-weight:700;font-size:clamp(17px,2.200vw,22px);color:#2a2350;box-shadow:0 5px 0 #0002;display:flex;align-items:center;gap:8px;min-height:58px}.op span{font-size:1.7em;line-height:1}.op:active{transform:translateY(3px)}.op.more{background:#efe8ff}.op.wd{font-size:clamp(20px,2.800vw,28px);min-width:62px;justify-content:center}.op.gone{visibility:hidden}.op.no{animation:sh .35s}.op.hint{border-color:#ffb02e;background:#fff2cf}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}#after{margin-top:4px}@media(max-width:699px){.op{padding:6px 10px;font-size:16px;min-height:52px}#after .b{font-size:17px;padding:10px 14px}}@media(max-height:480px){#panel{left:auto;right:10px;transform:none;width:52%;bottom:10px;max-height:calc(100% - 84px);overflow:auto;touch-action:pan-y;padding:9px}#sen{font-size:19px}.op{min-height:46px;font-size:15px;padding:4px 9px}#after .b{font-size:15px;padding:8px 12px;min-height:44px}}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar" id="bar" hidden><button class="b" id="home">🏠 Menu</button><span class="pill msg" id="msg" role="status"></span><button class="b w" id="snd"></button></div>
+<div class="panel" id="panel" hidden><p id="sen"></p><p id="ask"></p><div id="opts"></div><div class="row" id="after" hidden><button class="b bl" id="hear">🔊 Hear it</button><button class="b p" id="again">🎬 Watch again</button><button class="b g" id="isaid">😊 I said it!</button></div></div>
+<div class="scr" id="menu"></div>
+<script>window.KEY='theatre';window.STAGE={raw:1};</script>
+<script src="lib/stage.js"></script>
+<script src="lib/kit.js"></script>
+<script src="lib/play.js"></script>
+<script>
+'use strict';
+/* Build a silly sentence, watch it happen on stage, then say it out loud. "Fix the sentence" gives him the words of one in a muddle. */
+const WHO=[['🦖','dinosaur'],['🤖','robot'],['🐧','penguin'],['🧑‍🚀','astronaut'],['👽','alien'],['🤴','prince'],['🐱','cat'],['🐵','monkey'],['🐙','octopus'],['🧙','wizard'],['👾','monster'],['🦸','superhero'],['🐻','bear'],['🐸','frog']],
+DID=[['😋','ate'],['💃','danced with'],['🦘','jumped over'],['🤭','tickled'],['🎨','painted'],['🤗','hugged'],['🏃','chased'],['🤾','threw'],['⚽','kicked'],['🤹','balanced'],['🙈','hid behind'],['🔍','found']],
+WHAT=[['🥧','a giant pie'],['🍮','a wobbly pudding'],['🎸','a purple guitar'],['🐘','a tiny elephant'],['🧦','some stripy socks'],['🎂','a huge cake'],['🥁','a noisy drum'],['🎈','a red balloon'],['🐟','a slippery fish'],['🍌','a big banana'],['🦆','a rubber duck'],['🧀','some smelly cheese'],['🚗','a shiny car'],['🥦','some green broccoli']],
+WHERE=[['🌙','on the Moon','space'],['🌊','under the sea','ocean'],['🌳','in the forest','forest'],['🏝️','on a desert island','island'],['🚜','on the farm','meadow'],['☕','in the café','cafe'],['📚','in the library','library'],['🏰','near the castle','magic'],['🍳','in the kitchen','kitchen'],['🏁','at the race track','race']],
+ADJ=[['😴','sleepy'],['🤪','silly'],['😄','happy'],['😵','dizzy'],['🐘','enormous'],['🐜','tiny'],['🦁','brave'],['😋','hungry']];
+const PARTS={3:['who','did','what'],4:['who','did','what','where'],5:['adj','who','did','what','where']},SET={who:WHO,did:DID,what:WHAT,where:WHERE,adj:ADJ},ASK={who:'Who is it?',did:'What did they do?',what:'What thing?',where:'Where were they?',adj:'What are they like?'};
+let size_=store.get('n',4),kind='make',s={},pi=0,place='',t=-1,open=0,phase='',words=[],placed=[],slips=0,said=store.get('said',0),crumbs=[],used={};
+function menu(){open=0;t=-1;place='';Play.menu('Silly Sentence Theatre','Make a sentence and watch it happen. Then say it out loud!',[['make','🎭','Make my own','Pick each part'],['mix','🎲','Surprise me','A silly one, ready made'],['fix','🧩','Fix the sentence','Put the words in order']],k=>{kind=k;begin();},Play.levels([['3','3 parts','who, did, what'],['4','4 parts','and where'],['5','5 parts','and what they are like']],String(size_)));Play.onLevel(v=>{size_=+v;store.set('n',size_);});}
+/* nobody gets kicked, thrown or eaten: those only go with things (and nobody eats a balloon) */
+const NOT={kicked:['🐘','🐟','🦆'],threw:['🐘','🐟','🦆'],ate:['🐘','🦆','🎈']},okWhat=x=>!(s.did&&(NOT[s.did[1]]||[]).includes(x[0]));
+const fresh=k=>shuffle(SET[k].filter(x=>!(used[k]||[]).includes(x)&&(k!=='what'||okWhat(x))));
+function begin(){Play.play();s={};pi=0;t=-1;open=0;place='';phase='build';slips=0;crumbs=[];$('panel').hidden=false;$('after').hidden=true;$('sen').hidden=false;$('opts').hidden=false;msg('🎭 Said out loud: '+said);
+ if(kind==='make'){step();return;}PARTS[size_].forEach(k=>s[k]=fresh(k)[0]);if(kind==='mix'){$('opts').innerHTML='';line();later(show,500);return;}
+ const full=text().split(' ');words=shuffle(full.map((w,i)=>({w,i})));if(words.every((w,i)=>w.i===i))words.reverse();placed=[];fixDraw();say('Put the words in order. Start with the word that has a capital letter.');}
+/* ---------- picking the parts ---------- */
+function step(){const k=PARTS[size_][pi],o=fresh(k).slice(0,H<480&&size_===5?3:W<700||H<480?4:6);line();$('ask').textContent=ASK[k];$('opts').innerHTML=o.map((x,i)=>'<button class="op" data-i="'+i+'"><span>'+x[0]+'</span>'+x[1]+'</button>').join('')+'<button class="op more" data-i="m"><span>🔄</span>more</button>';Play.rest($('opts'));$('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();if(b.dataset.i==='m'){sfx.tap();step();return;}sfx.pop();s[k]=o[b.dataset.i];used[k]=[...(used[k]||[]),s[k]].slice(-4);say(s[k][1]);if(++pi<PARTS[size_].length)step();else{line();$('opts').innerHTML='';$('ask').textContent='';later(show,900);}});if(!pi)say(ASK[k]);Play.size();}
+function text(){const a=s.adj?s.adj[1]+' ':'';return'The '+a+s.who[1]+' '+s.did[1]+' '+s.what[1]+(s.where?' '+s.where[1]:'')+'.';}
+function line(){let h='<b class="cap">The</b> ';PARTS[size_].forEach((k,i)=>{h+=s[k]?'<b class="w-'+k+'">'+s[k][1]+'</b> ':'<i'+(i===pi&&kind==='make'?' class="now"':'')+'>'+({who:'who',did:'did',what:'what',where:'where',adj:'like'})[k]+'</i> ';});$('sen').innerHTML=h.trim()+'<b class="cap">.</b>';}
+/* ---------- putting a muddle in order ---------- */
+function fixDraw(){$('ask').textContent=placed.length?'What comes next?':'Which word starts the sentence?';$('sen').innerHTML=placed.map(p=>'<b>'+p.w+'</b>').join(' ')+' <i class="now">?</i>';$('opts').innerHTML=words.map((w,i)=>'<button class="op wd'+(placed.includes(w)?' gone':'')+'" data-i="'+i+'">'+w.w+'</button>').join('');$('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{audio();const w=words[b.dataset.i],n=placed.length,want=words.find(x=>x.i===n);if(w.w===want.w&&!placed.includes(w)){if(w!==want){const j=w.i;w.i=want.i;want.i=j;}placed.push(w);sfx.pop();say(w.w.replace('.',''));if(placed.length===words.length){if(window.Learn)Learn.log('sentences-order',size_+' parts',slips===0,size_+'-part sentences');sfx.good();$('opts').innerHTML='';$('ask').textContent='';line();later(show,700);}else fixDraw();}else{slips++;sfx.bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');if(slips%2===0){const e=[...$('opts').children].find(x=>words[x.dataset.i]===want);if(e)e.classList.add('hint');}}});Play.size();}
+/* ---------- the show ---------- */
+function show(){phase='show';place=s.where?s.where[2]:'meadow';t=0;crumbs=[];$('sen').innerHTML='<b>'+text()+'</b>';$('opts').hidden=true;$('ask').textContent='';say(text());tone(392,.2,'triangle',.12);tone(523,.3,'triangle',.12,.16);Play.size();later(()=>{phase='say';$('after').hidden=false;Play.rest($('after'));$('ask').textContent='Your turn. Say the whole sentence out loud!';say('Your turn. Say it out loud.');Play.size();},5600);}
+$('again').onclick=()=>{audio();$('after').hidden=true;show();};$('hear').onclick=()=>{audio();say(text());};$('isaid').onclick=()=>{audio();said++;store.set('said',said);sfx.win();Play.cheer();for(let i=0;i<14;i++)noise(.05,.12,1800,'bandpass',i*.07+Math.random()*.04);msg('🎭 Said out loud: '+said);$('ask').textContent=pick(['Bravo!','Lovely speaking!','Brilliant sentence!']);$('after').hidden=true;later(begin,2300);};
+let sy=0,sh=0;function size(){const p=$('panel');const ph=p.hidden?0:p.offsetHeight;sy=top0-8;sh=Math.max(120,(H<480&&!p.hidden?H:H-ph-14)-sy);}
+function frame(dt){
+ Play.scene(place||'show',mode==='play'?sy+sh+(H<480?14:26):0,{magic:-1,library:-1,island:1,kitchen:1}[place]);const stageW=W,small=H<480&&mode==='play',mid=small?W*.225:W/2,flr=mode==='play'?sy+sh*.86:H*.8;if(mode==='play'&&t>=0){t+=dt;open=lerp(open,1,Math.min(1,dt*2.4));}else open=lerp(open,0,Math.min(1,dt*4));
+ if(mode==='play'&&open>.02&&s.who&&s.what){const z=Math.min(sh*.42,W*(small?.105:.24),210);if(place==='island'){g.fillStyle='#e0b567';g.beginPath();g.ellipse(mid,flr+sh*.1,small?W*.25:W*.56,sh*.17,0,0,TAU);g.fill();g.fillStyle='#f5d999';g.beginPath();g.ellipse(mid,flr+sh*.085,small?W*.245:W*.55,sh*.15,0,0,TAU);g.fill();}act(mid,flr,z,Math.max(0,t-1.1)*(calm?.5:1),small?W*.4:W,flr-sy);}
+ /* curtains */
+ const cw=Math.max(30,(stageW/2)*(1-open*.84)+6),n=7;for(const side of[0,1])for(let i=0;i<n;i++){const w=cw/n,x=side?W-(i+1)*w:i*w,G=g.createLinearGradient(x,0,x+w,0);G.addColorStop(0,'#b02740');G.addColorStop(.5,'#ee5a72');G.addColorStop(1,'#93203a');g.fillStyle=G;g.fillRect(x,0,w+1,H);}
+ const m=Math.max(6,Math.round(W/130)),w=W/m,hh=mode==='play'?Math.min(top0*.72,60):46;for(let i=0;i<m;i++){const G=g.createLinearGradient(0,0,0,hh+26);G.addColorStop(0,'#8e1c35');G.addColorStop(1,'#e8506a');g.fillStyle=G;g.beginPath();g.moveTo(i*w,0);g.lineTo((i+1)*w,0);g.lineTo((i+1)*w,hh);g.quadraticCurveTo((i+.5)*w,hh+34,i*w,hh);g.fill();g.strokeStyle='#f6c952';g.lineWidth=5;g.beginPath();g.moveTo((i+1)*w,hh);g.quadraticCurveTo((i+.5)*w,hh+34,i*w,hh);g.stroke();}
+}
+/* room is how far they may run and fly sideways, top how high */
+function act(cx,fl,z,t,room,top){const e=s.who[0],o=s.what[0],d=s.did[1],a=s.adj?s.adj[1]:'';let k=a==='enormous'?(d==='jumped over'?1.15:1.45):a==='tiny'?.55:1,ax=cx-z*.75,ay=0,ar=0,ox=cx+z*.75,oy=0,oz=z*.82,or=0,oa=1,before=false,u=t%4.4,extra=[];const sw=Math.sin,hop=Math.max(z*.35,Math.min(z*1.25,top-z*k-6)),fly=Math.max(z*.3,Math.min(z*1.3,top-z*.95));
+ if(t<.7)ax=lerp(-z,cx-z*.75,Math.min(1,t/.7));ay=-Math.abs(sw(t*5))*z*.06;
+ const m=Math.max(0,t-.9);
+ if(d==='ate'){const b=Math.min(4,Math.floor(m*1.25));oz*=1-b*.24;ax=lerp(ax,cx-z*.05,Math.min(1,m*1.4));if(b>0&&b<4)for(let i=0;i<2;i++)crumbs.push([ox-z*.2,fl-z*.4,rnd(-90,90),-rnd(60,200),1]);if(b>=4)oa=0;ar=sw(t*9)*.06;}
+ else if(d==='danced with'){ax=cx-z*.6+sw(t*3)*z*.3;ox=cx+z*.6+sw(t*3)*z*.3;ar=sw(t*6)*.2;or=-sw(t*6)*.2;ay=-Math.abs(sw(t*6))*z*.16;oy=-Math.abs(sw(t*6+1))*z*.16;extra.push(['🎵',cx+sw(t*2)*z,-z*1.25]);}
+ else if(d==='jumped over'){ox=cx;const q=clamp(m*.75%2.2,0,1);ax=lerp(cx-z*1.35,cx+z*1.35,q);ay=-sw(q*Math.PI)*hop;ar=(q-.5)*.5;}
+ else if(d==='tickled'){ax=lerp(ax,ox-z*.62,Math.min(1,m*2));ar=sw(t*22)*.07;or=sw(t*26)*.16;extra.push(['😂',ox+z*.35,-z*1.0-Math.abs(sw(t*4))*z*.1]);}
+ else if(d==='painted'){ax=lerp(ax,ox-z*.7,Math.min(1,m*2));ar=sw(t*7)*.1;extra.push(['🖌️',ox-z*.2+sw(t*7)*z*.25,-z*.5+Math.cos(t*5)*z*.2]);const c=['#ff6b7a','#ffd23f','#5fd08a','#5fb4ff','#b98cff'];for(let i=0;i<Math.min(9,m*3);i++)dot(ox+z*.5*Math.cos(i*2.4),fl-z*.42+z*.42*Math.sin(i*1.7),z*.07,c[i%5]);}
+ else if(d==='hugged'){const q=Math.min(1,m*1.2);ax=lerp(ax,cx-z*.24,q);ox=lerp(ox,cx+z*.24,q);if(q===1){ar=.1;or=-.1;for(let i=0;i<3;i++)extra.push(['❤️',cx+(i-1)*z*.45,-z*(1.0+((t*.5+i*.33)%1)*.6)]);}}
+ else if(d==='chased'){const q=(m*.42)%1.25,span=room*.36-(room<W?z*.55:0);ox=cx-span+q*span*2+z*.7;ax=ox-z*1.35;ay=-Math.abs(sw(t*13))*z*.14;oy=-Math.abs(sw(t*13+1))*z*.14;ar=.12;}
+ else if(d==='threw'){const q=clamp((m*.6)%1.5,0,1);ox=lerp(ax+z*.4,cx+room*.3,q);oy=-sw(q*Math.PI)*fly-z*.2*(1-q);or=q*9;ar=q<.2?-.25:.12;}
+ else if(d==='kicked'){const q=clamp((m*.6)%1.5,0,1);ox=lerp(cx,cx+room*.32,q);oy=-Math.abs(sw(q*Math.PI*2))*z*.5*(1-q*.5);or=q*8;ax=lerp(ax,cx-z*.62,Math.min(1,m*3));ar=q<.15?-.3:0;}
+ else if(d==='balanced'){const q=Math.min(1,m*1.5);ax=lerp(ax,cx,q);ox=lerp(ox,cx+sw(t*3)*z*.06,q);oy=-z*k*.92*q+ay;or=sw(t*3)*.14*q;ar=-sw(t*3)*.08;oz*=.75;}
+ else if(d==='hid behind'){ox=cx;oz=z*1.15;before=true;const p=.5+.5*sw(t*1.7);ax=cx-z*.1-z*.6*p*Math.min(1,m);ay=0;ar=-.12*p;}
+ else{ax=lerp(ax,ox-z*.8,Math.min(1,m*1.2));const q=Math.min(1,Math.max(0,m-.7)*2);oa=q;oz*=.4+.6*q;extra.push([q<1?'❓':'❗',ax,-z*1.15]);if(q===1)extra.push(['✨',ox+z*.4,-z*.9]);}
+ if(a==='sleepy')extra.push(['💤',ax+z*.42*k,-z*k-z*.1+sw(t*2)*5]);if(a==='dizzy'){ar+=sw(t*4)*.3;extra.push(['💫',ax,-z*k*1.12]);}if(a==='silly')ar+=sw(t*8)*.18;if(a==='happy'){ay-=Math.abs(sw(t*7))*z*.12;}if(a==='brave')extra.push(['⭐',ax-z*.3,-z*k*1.02]);if(a==='hungry')extra.push(['🍽️',ax-z*.35,-z*k*1.05]);
+ const sha=(x,w)=>{g.fillStyle='#00000030';g.beginPath();g.ellipse(x,fl+4,w,w*.17,0,0,TAU);g.fill();},A=()=>{sha(ax,z*k*.4);emo(e,ax,fl-z*k*.48+ay,z*k,ar);},O=()=>{if(oa>0){sha(ox,oz*.38);emo(o,ox,fl-oz*.48+oy,oz,or,oa);}};before?(A(),O()):(O(),A());extra.forEach(x=>emo(x[0],x[1],fl+x[2],z*.34));
+ for(let i=crumbs.length-1;i>=0;i--){const c=crumbs[i];c[3]+=600/60;c[0]+=c[2]/60;c[1]+=c[3]/60;c[4]-=1/60;dot(c[0],c[1],z*.025,'#f2c879');if(c[4]<=0)crumbs.splice(i,1);}
+}
+Play.start({menu,frame,size});
+</script>
+</body>
+</html>

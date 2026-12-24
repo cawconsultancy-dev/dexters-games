@@ -42,7 +42,7 @@
   if(VD&&VD.set&&VD.configurable)Object.defineProperty(UP,'voice',{configurable:true,enumerable:VD.enumerable,get:VD.get,set:function(v){if(own())return;VD.set.call(this,v);}});}catch(e){}
  function clean(u){var c=new window.SpeechSynthesisUtterance(u.text);c.lang='en-GB';c.rate=u.rate;c.pitch=u.pitch;c.volume=u.volume;
   ['start','end','error','boundary','pause','resume','mark'].forEach(function(k){c['on'+k]=function(e){var f=u['on'+k];if(typeof f==='function')f.call(u,e);};});return c;}
- ss.speak=function(u){try{if(u&&u.text)u.text=sayFix(u.text);}catch(e){}try{var p=pref();u.rate=p&&p.rate?p.rate:0.95;u.pitch=p&&p.pitch?p.pitch:1;}catch(e){}try{var v=current();if(v){u.voice=v;u.lang=v.lang;}else if(own()){u.lang='en-GB';if(u.voice)u=clean(u);}}catch(e){}keep=u;return orig(u);};
+ ss.speak=function(u){try{if(u&&u.text)u.text=sayFix(u.text);}catch(e){}try{var p=pref();u.rate=p&&p.rate?p.rate:0.95;u.pitch=p&&p.pitch?p.pitch:1;/* a character in a story has a voice of its own: higher or lower, faster or slower */if(u.dgp){u.pitch=u.dgp;u.rate=Math.max(.4,Math.min(2,u.rate*(u.dgr||1)));}}catch(e){}try{var v=current();if(v){u.voice=v;u.lang=v.lang;}else if(own()){u.lang='en-GB';if(u.voice)u=clean(u);}}catch(e){}keep=u;return orig(u);};
  function own(){var p=pref();return !!(p&&p.name===IPAD);}
  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
  window.DGVoice={list:function(){return english().sort(function(a,b){var ga=/GB/i.test(a.lang)?1:0,gb=/GB/i.test(b.lang)?1:0;return gb-ga||quality(b)-quality(a);});},quality:quality,current:current,best:best,

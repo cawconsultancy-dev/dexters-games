@@ -53,20 +53,26 @@ video#v{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));
 .ov{grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ov>.card{margin:auto;max-width:100%}
 @media (max-height:480px){.ov,.ov#title{padding:12px 16px;place-items:start center}.ov>.card,.ov#title>.card{width:min(560px,100%);padding:12px 20px 14px;border-radius:26px;margin:auto}.ov .icon{width:58px;height:58px;font-size:32px;margin:0 auto 6px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--gold,#f2b33d)}.ov .icon canvas,.ov .icon img,.ov .icon svg{max-width:44px;max-height:44px}.ov .card h1{font-size:28px;margin:2px 0 3px}.ov .card p{font-size:16px;line-height:1.25;margin:0 auto 8px;max-width:none}.ov .card .hint{font-size:14px;margin:-2px 0 8px}.ov .card .go,.ov .card .play{padding:9px;font-size:22px;margin-top:2px;position:sticky;bottom:7px;z-index:2}.ov .card .row{margin-top:10px}.ov .card .ghost{padding:8px}.ov .card .best{margin-top:7px;font-size:15px}.ov .card .big{font-size:46px;margin:2px 0}}
+.showui{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;border:0;border-radius:999px;padding:9px 14px;font:700 15px Fredoka,sans-serif;background:#fff;color:#1d1b3a;box-shadow:0 4px 14px #0005;opacity:.5;cursor:pointer}
+.showui:active{opacity:1}
+.showui[hidden]{display:none}
+#camBtn.off{opacity:.45}
 </style>
 </head>
 <body>
 <canvas id="bg" class="layer"></canvas><canvas id="c" class="layer"></canvas>
 <video id="v" playsinline muted autoplay></video>
-<div class="top"><button id="infoBtn" aria-label="Picture credits">ⓘ</button><button id="camBtn" aria-label="Show or hide me">🙈</button></div>
+<div class="top" id="topb"><button id="infoBtn" aria-label="Picture credits">ⓘ</button><button id="camBtn" aria-label="Show or hide me">🙂</button></div>
 <div class="tray" id="tray">
  <div class="pick" id="pick"></div>
  <div class="vclips" id="vclips" hidden></div>
  <div class="row">
+  <button class="tb" id="hideui">🙈 Hide</button>
   <button class="tb" id="snapBtn">📸 Photo</button>
   <button class="tb rec" id="recBtn">⏺ Record</button>
  </div>
 </div>
+<button class="showui" id="showui" hidden>👀 Show buttons</button>
 <div class="toast" id="toast"></div>
 <div class="cd" id="cd" hidden></div>
 <div class="ov" id="start"><div class="card">
@@ -238,7 +244,7 @@ function draw(now){const dt=Math.min(.05,(now-frameT)/1000);frameT=now;
  ctx.font='700 '+Math.round(Math.max(20,PR*.16))+'px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=8;
  const below=w.ring?PR*.95:w.egg?PR*.8:PR*1.08;ctx.fillText(w.n,PX,PY+below);
  if(w.sub){ctx.font='600 '+Math.round(Math.max(15,PR*.09))+'px Fredoka,sans-serif';ctx.fillStyle='#ffd23f';ctx.fillText(w.sub,PX,PY+below+Math.max(24,PR*.19));}ctx.shadowBlur=0;
- if(started&&performance.now()-lastSeen>3000){ctx.font='600 20px Fredoka,sans-serif';ctx.fillStyle='#ffd23f';ctx.textBaseline='top';ctx.fillText('Look at the camera',PX,20+Math.max(0,PY-PR-60));}
+ if(started&&performance.now()-lastSeen>3000){ctx.font='600 20px Fredoka,sans-serif';ctx.fillStyle='#ffd23f';ctx.textBaseline='top';ctx.fillText('Look at the camera',PX,Math.max(W<560&&!uiHidden?100:20,PY-PR-40));}
  if(recording){ctx.font='600 16px Fredoka,sans-serif';ctx.fillStyle='rgba(255,255,255,0.75)';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillText("Made by Dexter in Dexter's Games",W-14,H-14);
   if(recCtx&&recCan)compose(recCtx,recCan.width,recCan.height);}
  if(snapNow){snapNow();snapNow=null;}
@@ -333,7 +339,11 @@ let delArm=false;$('delBtn').onclick=()=>{if(!delArm){delArm=true;$('delBtn').te
 
 /* ---------- other buttons ---------- */
 $('infoBtn').onclick=()=>{$('credits').hidden=false;};$('credX').onclick=()=>{$('credits').hidden=true;};
-$('camBtn').onclick=()=>{video.style.visibility=video.style.visibility==='hidden'?'':'hidden';$('camBtn').textContent=video.style.visibility==='hidden'?'🙂':'🙈';};
+let meOff=false;function showMe(){video.style.visibility=meOff||uiHidden?'hidden':'';}
+$('camBtn').onclick=()=>{meOff=!meOff;$('camBtn').classList.toggle('off',meOff);showMe();};
+/* the monkey button: hides every button, so there is just the planet */
+let uiHidden=false;function setUiHidden(h){uiHidden=h;$('tray').hidden=h;$('topb').hidden=h;$('showui').hidden=!h;showMe();layout();}
+$('hideui').onclick=()=>setUiHidden(true);$('showui').onclick=()=>setUiHidden(false);
 
 buildPicker();resize();buildGlobe();addEventListener('resize',resize);requestAnimationFrame(draw);
 window.__pf={get lm(){return lm;}};

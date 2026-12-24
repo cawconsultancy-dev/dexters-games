@@ -68,6 +68,12 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 .ov{grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ov>.card{margin:auto;max-width:100%}
 @media (max-height:480px){.ov,.ov#title{padding:12px 16px;place-items:start center}.ov>.card,.ov#title>.card{width:min(560px,100%);padding:12px 20px 14px;border-radius:26px;margin:auto}.ov .icon{width:58px;height:58px;font-size:32px;margin:0 auto 6px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--gold,#f2b33d)}.ov .icon canvas,.ov .icon img,.ov .icon svg{max-width:44px;max-height:44px}.ov .card h1{font-size:28px;margin:2px 0 3px}.ov .card p{font-size:16px;line-height:1.25;margin:0 auto 8px;max-width:none}.ov .card .hint{font-size:14px;margin:-2px 0 8px}.ov .card .go,.ov .card .play{padding:9px;font-size:22px;margin-top:2px;position:sticky;bottom:7px;z-index:2}.ov .card .row{margin-top:10px}.ov .card .ghost{padding:8px}.ov .card .best{margin-top:7px;font-size:15px}.ov .card .big{font-size:46px;margin:2px 0}}
+.showui{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:#1d1b3a;box-shadow:0 4px 14px #0005;opacity:.5;cursor:pointer}
+.showui:active{opacity:1}
+.showui[hidden]{display:none}
+.topb{display:flex;gap:7px}
+/* a phone on its side: the buttons go down the right, and the big face moves over to the left */
+@media (max-height:480px) and (orientation:landscape){.lab{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:52%;top:58px;bottom:8px;overflow-y:auto;gap:8px;padding:8px 10px}.lab>*{flex:none}.vg{max-height:none;overflow:visible}.recb{width:60px;height:60px}.topb{top:6px}.showui{bottom:8px}}
 </style>
 </head>
 <body>
@@ -77,12 +83,13 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 <div class="ov" id="pause" hidden><div class="card"><h1>Paused</h1><p>Take a break. Your game is waiting.</p><button class="go" id="resume"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2a1a00"/><path d="M10 7.5v9l7-4.5z" fill="#f2b33d"/></svg>Keep playing</button><div class="row"><button class="ghost" id="restart">Start again</button><button class="ghost snd"></button></div></div></div>
 <div class="ov" id="over" hidden><div class="card"><div class="tag" id="oTag">New best!</div><h1 id="oTitle"></h1><div class="big" id="oScore">0</div><div class="best" id="oUnit" style="margin-top:0">points</div><div class="best" id="oBest"></div><button class="go" id="again" style="margin-top:16px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2a1a00"/><path d="M10 7.5v9l7-4.5z" fill="#f2b33d"/></svg>Play again</button><div class="row"><button class="ghost" id="toTitle">Menu</button><button class="ghost snd"></button></div></div></div>
 
-<div class="topb" id="topb" hidden><button class="tb" id="exit">✕</button></div>
+<div class="topb" id="topb" hidden><button class="tb" id="hideui">🙈 Hide</button><button class="tb" id="exit">✕</button></div>
 <div class="lab" id="lab" hidden>
  <div class="recrow"><button class="recb" id="recb" aria-label="Record"><span class="dot"></span></button><div class="rlab" id="rlab">Press to record</div></div>
  <div class="vg" id="vg"></div>
  <div class="vrow"><button class="tb" id="keepb" disabled>🪐 Use in my studios</button><button class="tb" id="saveb" disabled>📤 Save or send</button></div>
 </div>
+<button class="showui" id="showui" hidden>👀 Show buttons</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -390,8 +397,11 @@ function renderVoices(){$('vg').innerHTML=VOICES.map(v=>'<button class="vb'+(buf
 function buildUI(){if(built)return;built=true;renderVoices();
  $('recb').onclick=()=>{if(recording)stopRec();else startRec();};
  $('vg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(busy)return;if(recording)stopRec();play(b.dataset.v);};
- $('saveb').onclick=saveIt;$('keepb').onclick=keepIt;$('exit').onclick=()=>{if(recording)stopRec();stopPlay();state='title';shown(false);show('title');};}
-function shown(on){$('lab').hidden=!on;$('topb').hidden=!on;}
+ $('hideui').onclick=()=>{sfx.tap();setUiHidden(true);};$('showui').onclick=()=>{sfx.tap();setUiHidden(false);};$('saveb').onclick=saveIt;$('keepb').onclick=keepIt;$('exit').onclick=()=>{if(recording)stopRec();stopPlay();state='title';shown(false);show('title');};}
+let uiHidden=false,labOn=false;
+function shown(on){labOn=on;$('lab').hidden=!on||uiHidden;$('topb').hidden=!on||uiHidden;$('showui').hidden=!on||!uiHidden;}
+/* the monkey button: hides every button, so there is just the big face */
+function setUiHidden(h){uiHidden=h;shown(labOn);}
 G.init=()=>{buildUI();};
 const _start=start;start=function(){_start();shown(true);setTimeout(()=>say("Welcome to Dexter's Voice Lab! Press the red button and say something."),300);};
 pause=function(){};
@@ -400,12 +410,12 @@ G.update=dt=>{const an=recording?anIn:playing?anOut:null;if(an){an.getByteTimeDo
  if(recording){const el=(performance.now()-recT0)/1000;if(el>=MAXS){stopRec();return;}{const left=Math.max(0,Math.ceil(MAXS-el));$('rlab').textContent='Recording… '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');}}};
 G.draw=()=>{const t=performance.now()/1000;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1660');g.addColorStop(1,'#7a3ae0');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  for(let i=0;i<40;i++){const x=(i*97%W),y=((i*53+t*12*(1+i%3))%H);ctx.globalAlpha=0.25;circ(x,y,2+i%3,'#fff');}ctx.globalAlpha=1;
- if(state!=='play')return;const panelTop=$('lab').getBoundingClientRect().top||H*0.6;const cy=Math.max(90,panelTop*0.5),cx=W/2,R=Math.min(W*0.3,panelTop*0.32,170);
+ if(state!=='play')return;const side=!uiHidden&&H<=480&&W>H;const panelTop=uiHidden||side?H:$('lab').getBoundingClientRect().top||H*0.6;const cy=Math.max(90,panelTop*0.5),cx=side?W*.23:W/2,R=Math.min(W*(side?.17:.3),panelTop*.32,170);
  if(recording){for(let k=0;k<3;k++){ctx.strokeStyle='rgba(255,90,120,'+(0.5-k*0.15)+')';ctx.lineWidth=6;circ(cx,cy,R*(1.05+lvl*0.5+k*0.12));ctx.stroke();}}
  const v=VOICES.find(x=>x[0]===(recording?'normal':cur));const sc=1+lvl*0.35;ctx.save();ctx.translate(cx,cy+Math.sin(t*3)*4);ctx.rotate(Math.sin(t*2)*0.05*(playing?3:1));ctx.scale(sc,sc);
  ctx.font=(R*1.5)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(recording?'🎙️':v[1],0,0);ctx.restore();
  if(playing){for(let i=0;i<5;i++){const a=t*2+i*1.26;ctx.globalAlpha=0.6;text('♪',cx+Math.cos(a)*R*1.25,cy+Math.sin(a)*R*0.9,26,'#fff');}ctx.globalAlpha=1;}
- if(!buf&&!recording)text('Press the red button and talk!',cx,Math.min(panelTop-24,cy+R*1.2),Math.min(W,H)*0.05,'#fff','center','#0006');};
+ if(!buf&&!recording&&!uiHidden)text('Press the red button and talk!',cx,Math.min(panelTop-24,cy+R*1.2),side?W*.026:Math.min(W,H)*0.05,'#fff','center','#0006');};
 
 boot();
 </script>

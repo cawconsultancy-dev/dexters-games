@@ -87,6 +87,12 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 .ov{grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ov>.card{margin:auto;max-width:100%}
 @media (max-height:480px){.ov,.ov#title{padding:12px 16px;place-items:start center}.ov>.card,.ov#title>.card{width:min(560px,100%);padding:12px 20px 14px;border-radius:26px;margin:auto}.ov .icon{width:58px;height:58px;font-size:32px;margin:0 auto 6px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--gold,#f2b33d)}.ov .icon canvas,.ov .icon img,.ov .icon svg{max-width:44px;max-height:44px}.ov .card h1{font-size:28px;margin:2px 0 3px}.ov .card p{font-size:16px;line-height:1.25;margin:0 auto 8px;max-width:none}.ov .card .hint{font-size:14px;margin:-2px 0 8px}.ov .card .go,.ov .card .play{padding:9px;font-size:22px;margin-top:2px;position:sticky;bottom:7px;z-index:2}.ov .card .row{margin-top:10px}.ov .card .ghost{padding:8px}.ov .card .best{margin-top:7px;font-size:15px}.ov .card .big{font-size:46px;margin:2px 0}}
+.showui{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:#1d1b3a;box-shadow:0 4px 14px #0005;opacity:.5;cursor:pointer}
+.showui:active{opacity:1}
+.showui[hidden]{display:none}
+@media (max-width:560px){.topbtns{gap:4px;right:6px}.topbtns .tb{padding:0 7px}}
+/* a phone on its side: the buttons go down the right, so there is still a picture to see */
+@media (max-height:480px) and (orientation:landscape){.tools{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:46%;top:58px;bottom:8px;overflow-y:auto;justify-content:flex-start;padding:7px 9px;gap:4px;border-radius:20px}.topbtns{top:6px}.topbtns .tb{height:44px}.trow{flex:none}.showui{bottom:8px}}
 </style>
 </head>
 <body>
@@ -96,7 +102,7 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 <div class="ov" id="pause" hidden><div class="card"><h1>Paused</h1><p>Take a break. Your game is waiting.</p><button class="go" id="resume"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2a1a00"/><path d="M10 7.5v9l7-4.5z" fill="#f2b33d"/></svg>Keep playing</button><div class="row"><button class="ghost" id="restart">Start again</button><button class="ghost snd"></button></div></div></div>
 <div class="ov" id="over" hidden><div class="card"><div class="tag" id="oTag">New best!</div><h1 id="oTitle"></h1><div class="big" id="oScore">0</div><div class="best" id="oUnit" style="margin-top:0">points</div><div class="best" id="oBest"></div><button class="go" id="again" style="margin-top:16px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2a1a00"/><path d="M10 7.5v9l7-4.5z" fill="#f2b33d"/></svg>Play again</button><div class="row"><button class="ghost" id="toTitle">Menu</button><button class="ghost snd"></button></div></div></div>
 
-<div class="topbtns" id="topb" hidden><button class="tb" id="undo">↩️ Undo</button><button class="tb" id="clear">🗑️ New</button><button class="tb recb" id="save">⏺️ Record</button><button class="tb" id="exit">✕</button></div>
+<div class="topbtns" id="topb" hidden><button class="tb" id="undo">↩️ Undo</button><button class="tb" id="clear">🗑️ New</button><button class="tb" id="hideui">🙈 Hide</button><button class="tb recb" id="save">⏺️ Record</button><button class="tb" id="exit">✕</button></div>
 <div class="tools" id="tools" hidden>
  <div class="trow" id="moves" hidden></div>
  <div class="trow" id="cats"></div>
@@ -105,6 +111,7 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
  <div class="trow" id="vclips" hidden></div>
 </div>
 <div class="toast" id="toast"></div>
+<button class="showui" id="showui" hidden>👀 Show buttons</button>
 <div class="recbar" id="recbar" hidden><span class="dot"></span><span id="rect">0:00</span><span class="mtr" title="Voice"><span id="meter"></span></span><button class="tb" id="allr">👄 Everyone</button><button class="tb" id="stopb">⏹️ Stop</button></div>
 <div class="recclips" id="recclips" hidden></div>
 <div class="count" id="count" hidden></div>
@@ -476,7 +483,7 @@ function buildTools(){if(built)return;built=true;renderCats();renderOpts();rende
  $('stamps').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sel=b.dataset.t;renderStamps();const o=OBJ[sel];say(o[0]+', '+o[2]);};
  $('undo').onclick=()=>{const g=items.pop();if(g===selected)selected=null;if(g===talker)talker=null;renderMoves();sfx.tap();};
  $('clear').onclick=()=>{if(items.length&&!confirmClear)return armClear();items=[];selected=null;talker=null;renderMoves();confirmClear=false;$('clear').textContent='🗑️ New';sfx.whoosh();toast('A brand new sky!');};
- $('save').onclick=startRec;$('stopb').onclick=stopRec;$('allr').onclick=()=>setAllTalk(!allTalk);$('exit').onclick=()=>{if(rec)stopRec();state='title';tools(false);show('title');};
+ $('save').onclick=startRec;$('hideui').onclick=()=>{sfx.tap();setUiHidden(true);};$('showui').onclick=()=>{sfx.tap();setUiHidden(false);};$('stopb').onclick=stopRec;$('allr').onclick=()=>setAllTalk(!allTalk);$('exit').onclick=()=>{if(rec)stopRec();state='title';tools(false);show('title');};
  $('moves').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!selected)return;const m=b.dataset.m;
   if(m==='del'){items=items.filter(i=>i!==selected);if(talker===selected)talker=null;selected=null;renderMoves();sfx.whoosh();return;}
   selected.an=m;selected.ph=nowS*-1.3;renderMoves();sfx.tap();say(MOVES.find(q=>q[0]===m)[1].replace(/^\S+\s/,''));};
@@ -561,7 +568,10 @@ function renderOpts(){$('opts').innerHTML=[10,16,23].map((f,i)=>'<button class="
 function renderStamps(){animOn=false;const keys=Object.keys(OBJ).filter(k=>OBJ[k][1]===cat);if(!keys.includes(sel))sel=keys[0];
  $('stamps').innerHTML=keys.map(k=>'<button class="st'+(k===sel?' on':'')+'" data-t="'+k+'"><canvas width="104" height="104" data-i="'+k+'"></canvas>'+OBJ[k][0]+'</button>').join('');
  document.querySelectorAll('#stamps canvas').forEach(cv2=>{const c=cv2.getContext('2d');const k=cv2.dataset.i;const r={saturn:26,haumea:26,quaoar:26,uranus:28,sun:22,blackhole:24,galaxy:36,sgra:24,cygx1:24,gaiabh1:24,ton618:20,m87:28,pulsar:20,iss:32,hubble:42,jwst:38,voyager:38,supernova:30,sombrero:34,cartwheel:40,ringneb:42,helix:40,catseye:44,crab:42,lmc:44,andromeda:36,whirlpool:34,triangulum:36,ida:30,orcus:32,varuna:32,eros:32,apophis:32}[k]||(COMETS[k]?12:SPEC[k]&&SPEC[k].k==='con'?44:SPEC[k]&&SPEC[k].k==='sun'?30:SPEC[k]&&SPEC[k].k==='cloud'?42:34);drawObj(c,k,k.includes('comet')?34:52,k.includes('comet')?66:52,r,0,k.includes('comet')?-Math.PI*0.25:undefined);});}
-function tools(on){$('tools').hidden=!on;$('topb').hidden=!on;}
+let uiHidden=false,toolsOn=false;
+function tools(on){toolsOn=on;$('tools').hidden=!on||uiHidden;$('topb').hidden=!on||uiHidden;$('showui').hidden=!on||!uiHidden;}
+/* the monkey button: hides every button, so there is nothing in front of the picture */
+function setUiHidden(h){uiHidden=h;tools(toolsOn);if(!h)renderMoves();}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800);}
 G.resize=()=>{if(DPR>1.5){DPR=1.5;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}makeBg();};
 G.init=()=>{if(!bgCanvas)makeBg();buildTools();loadClips();};
@@ -586,8 +596,8 @@ async function sendPic(){const out=document.createElement('canvas');out.width=Ma
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My space picture',text:'Look at my space picture!'});toast('Sent!');sfx.good();return;}}catch(e){if(e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-space-picture.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Picture saved!');sfx.good();},'image/png');}
 G.draw=()=>{if(!bgCanvas)makeBg();nowS=performance.now()/1000;animOn=true;paint(ctx,W,H,1);
- if(selected&&!rec&&state==='play'){ctx.strokeStyle='rgba(255,210,122,0.9)';ctx.lineWidth=3;ctx.setLineDash([8,6]);circ(selected._ax,selected._ay,Math.max(24,selected.r*1.25));ctx.stroke();ctx.setLineDash([]);}
- if(talker&&!rec&&state==='play'){ctx.font='24px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🗣️',talker._ax+talker.r*0.95,talker._ay-talker.r*0.95);}
+ if(selected&&!rec&&!uiHidden&&state==='play'){ctx.strokeStyle='rgba(255,210,122,0.9)';ctx.lineWidth=3;ctx.setLineDash([8,6]);circ(selected._ax,selected._ay,Math.max(24,selected.r*1.25));ctx.stroke();ctx.setLineDash([]);}
+ if(talker&&!rec&&!uiHidden&&state==='play'){ctx.font='24px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🗣️',talker._ax+talker.r*0.95,talker._ay-talker.r*0.95);}
  if(rec){ctx.font='600 16px Fredoka,sans-serif';ctx.fillStyle='rgba(255,255,255,0.75)';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillText("Made by Dexter in Dexter's Games",W-14,H-14);}
  if(state==='title'&&!items.length){const tm=performance.now()/1000;drawObj(ctx,'saturn',W*0.25,H*0.22,Math.min(W,H)*0.07,0);drawObj(ctx,'earth',W*0.78,H*0.75,Math.min(W,H)*0.06,0);drawObj(ctx,'comet',W*0.8,H*0.18+Math.sin(tm)*6,Math.min(W,H)*0.025,0,Math.PI*0.85);drawObj(ctx,'pluto',W*0.2,H*0.8,Math.min(W,H)*0.035,0);}
  popT.forEach(q=>{ctx.globalAlpha=q.l/0.35;ctx.strokeStyle='#ffd27a';ctx.lineWidth=3;circ(q.x,q.y,q.r*(1.6-q.l));ctx.stroke();});ctx.globalAlpha=1;

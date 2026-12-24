@@ -47,7 +47,7 @@ canvas#c{z-index:1;background:transparent}
 .hud{display:none!important}
 .tools{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(1060px,calc(100% - 12px));background:#ffffffee;border-radius:28px;box-shadow:0 14px 40px #0008;padding:10px 12px;display:flex;flex-direction:column;gap:8px;z-index:6;color:#1d1b3a}
 .tools[hidden]{display:none}
-.showui{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:15px;background:#ffffff55;color:#1d1b3a;box-shadow:0 4px 14px #0005;opacity:.55;cursor:pointer}
+.showui{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:#1d1b3a;box-shadow:0 4px 14px #0005;opacity:.5;cursor:pointer}
 .showui:active{opacity:1}
 .showui[hidden]{display:none}
 .trow{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
@@ -91,6 +91,9 @@ canvas#c{z-index:1;background:transparent}
 .ov{grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .ov>.card{margin:auto;max-width:100%}
 @media (max-height:480px){.ov,.ov#title{padding:12px 16px;place-items:start center}.ov>.card,.ov#title>.card{width:min(560px,100%);padding:12px 20px 14px;border-radius:26px;margin:auto}.ov .icon{width:58px;height:58px;font-size:32px;margin:0 auto 6px;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--gold,#f2b33d)}.ov .icon canvas,.ov .icon img,.ov .icon svg{max-width:44px;max-height:44px}.ov .card h1{font-size:28px;margin:2px 0 3px}.ov .card p{font-size:16px;line-height:1.25;margin:0 auto 8px;max-width:none}.ov .card .hint{font-size:14px;margin:-2px 0 8px}.ov .card .go,.ov .card .play{padding:9px;font-size:22px;margin-top:2px;position:sticky;bottom:7px;z-index:2}.ov .card .row{margin-top:10px}.ov .card .ghost{padding:8px}.ov .card .best{margin-top:7px;font-size:15px}.ov .card .big{font-size:46px;margin:2px 0}}
+@media (max-width:560px){.topbtns{gap:4px;right:6px}.topbtns .tb{padding:0 7px}}
+/* a phone on its side: the buttons go down the right, so there is still a picture to see */
+@media (max-height:480px) and (orientation:landscape){.tools{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:46%;top:58px;bottom:8px;overflow-y:auto;justify-content:flex-start;padding:7px 9px;gap:4px;border-radius:20px}.topbtns{top:6px}.topbtns .tb{height:44px}.trow{flex:none}.showui{bottom:8px}}
 </style>
 </head>
 <body>
@@ -780,7 +783,7 @@ function renderStamps(){const keys=Object.keys(OBJ).filter(k=>OBJ[k][1]===cat);i
 let uiHidden=false;
 function tools(on){toolsOn=on;$('tools').hidden=!on||uiHidden;$('topb').hidden=!on||uiHidden;$('showui').hidden=!on||!uiHidden;}
 let toolsOn=false;
-function setUiHidden(h){uiHidden=h;tools(toolsOn);if(h)$('moves').hidden=true;}
+function setUiHidden(h){uiHidden=h;tools(toolsOn);if(h)$('moves').hidden=true;else renderMoves();}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800);}
 G.resize=()=>{resizeGL();};
 G.init=()=>{initGL();buildTools();loadClips();};
@@ -801,8 +804,8 @@ G.draw=()=>{const now=performance.now()/1000,dt=Math.min(0.05,lastDraw?now-lastD
  if(!renderer)return;updCam(dt);camera.updateMatrixWorld();const showDemo=state==='title'&&!items.length;demo.forEach(b=>{b.grp.visible=b.fs.visible=showDemo;if(showDemo)placeBody(b,now,dt);b.lab.visible=false;});
  items.forEach(b=>placeBody(b,now,dt));renderer.render(scene,camera);
  if(rec&&recCtx){recCtx.drawImage(renderer.domElement,0,0,recCan.width,recCan.height);const f=Math.round(recCan.height/40);recCtx.font='600 '+f+'px Fredoka,sans-serif';recCtx.fillStyle='rgba(255,255,255,0.75)';recCtx.textAlign='right';recCtx.textBaseline='alphabetic';recCtx.fillText("Made by Dexter in Dexter's Games",recCan.width-f,recCan.height-f);}
- if(selected&&!rec&&state==='play'&&items.includes(selected)){const [sx,sy,sr]=screenR(selected);ctx.strokeStyle='rgba(255,210,122,0.9)';ctx.lineWidth=3;ctx.setLineDash([8,6]);circ(sx,sy,Math.max(24,sr*1.25));ctx.stroke();ctx.setLineDash([]);}
- if(talker&&!rec&&state==='play'&&items.includes(talker)){const [sx,sy,sr]=screenR(talker);ctx.font='24px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🗣️',sx+Math.max(20,sr*0.95),sy-Math.max(20,sr*0.95));}
+ if(selected&&!rec&&!uiHidden&&state==='play'&&items.includes(selected)){const [sx,sy,sr]=screenR(selected);ctx.strokeStyle='rgba(255,210,122,0.9)';ctx.lineWidth=3;ctx.setLineDash([8,6]);circ(sx,sy,Math.max(24,sr*1.25));ctx.stroke();ctx.setLineDash([]);}
+ if(talker&&!rec&&!uiHidden&&state==='play'&&items.includes(talker)){const [sx,sy,sr]=screenR(talker);ctx.font='24px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🗣️',sx+Math.max(20,sr*0.95),sy-Math.max(20,sr*0.95));}
  if(rec){ctx.font='600 16px Fredoka,sans-serif';ctx.fillStyle='rgba(255,255,255,0.75)';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillText("Made by Dexter in Dexter's Games",W-14,H-14);}};
 
 boot();

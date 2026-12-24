@@ -157,7 +157,20 @@ const SONGS=[
  {n:'Twinkle Twinkle',e:'⭐',s:'C C G G A A G F F E E D D C G G F F E E D G G F F E E D C C G G A A G F F E E D D C'},
  {n:'Estrellita (Spanish Twinkle)',e:'🌟',s:'C C G G A A G F F E E D D C G G F F E E D G G F F E E D C C G G A A G F F E E D D C'},
  {n:'Ode to Joy',e:'🎻',s:'E E F G G F E D C C D E E D D E E F G G F E D C C D E D C C'},
- {n:'Row Your Boat',e:'🚣',s:'C C C D E E D E F G c c c G G G E E E C C C G F E D C'}];
+ {n:'Row Your Boat',e:'🚣',s:'C C C D E E D E F G c c c G G G E E E C C C G F E D C'},
+ /* added 24/12/2026. New songs always go at the end, because his stars are saved by place in the list */
+ {n:'London Bridge',e:'🌉',s:'G A G F E F G D E F E F G G A G F E F G D G E C'},
+ {n:'Frère Jacques',e:'🔔',s:'C D E C C D E C E F G E F G G A G F E C G A G F E C C G C C G C'},
+ {n:'Baa, Baa, Black Sheep',e:'🐏',s:'C C G G A B c A G F F E E D D C G G G F F E E E D G G G F F F F E E E D C C G G A B c A G F F E E D D C'},
+ {n:'Jingle Bells',e:'🎄',s:'E E E E E E E G C D E F F F F F E E E E E D D E D G E E E E E E E G C D E F F F F F E E E E G G F D C'},
+ {n:'When the Saints',e:'🎺',s:'C E F G C E F G C E F G E C E D E E D C C E G G G F E F G E C D C'},
+ {n:'This Old Man',e:'👴',s:'G E G G E G A G F E D E F E F G C C C C C D E F G G D D F E D C'},
+ {n:'Old MacDonald',e:'🐮',s:'G G G D E E D B B A A G D G G G D E E D B B A A G'},
+ {n:'Go Tell Aunt Rhody',e:'🪿',s:'E E D C C D D F E D C G G F E E D C D E C'},
+ {n:'Lightly Row',e:'🛶',s:'G E E F D D C D E F G G G G E E F D D C E G G C D D D D D E F E E E E E F G G E E F D D C E G G C'},
+ {n:'Au clair de la lune',e:'🌙',s:'C C C D E D C E D D C C C C D E D C E D D C'},
+ {n:'Planet Parade',e:'🪐',s:'C E G E F D E D F A F E C D C E G E F A G G F E D D E C c c B A G E G A A G F E C E F F E D C E G A G F E D D C'},
+ {n:'Rocket Ride',e:'🚀',s:'G F E D C G c C D E F G E G A A G G F F E F E D E F D E C E G E A A G A G F E D D E c G E G A B c'}];
 // 'c' is high C (pink bell)
 function idxOf(tok){return tok==='c'?7:['C','D','E','F','G','A','B'].indexOf(tok);}
 const freq=m=>440*Math.pow(2,(m-69)/12);
@@ -210,7 +223,7 @@ G.draw=(c,dt)=>{dt=dt||0;const g=ctx.createLinearGradient(0,0,0,H);g.addColorSto
  for(let i=0;i<8;i++)if(glow[i]>0.02){const q=ctx.createRadialGradient(bx[i],by[i],0,bx[i],by[i],bs*1.1);q.addColorStop(0,BELLS[i][2]);q.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=glow[i]*0.6;circ(bx[i],by[i],bs*1.1,q);ctx.globalAlpha=1;}
  notes.forEach(n=>{n.l-=dt;n.y-=96*dt;ctx.globalAlpha=clamp(n.l,0,1);text(n.e,n.x+Math.sin(n.y/28+n.w)*16,n.y,bs*0.42,n.c,'center','#fff');});ctx.globalAlpha=1;notes=notes.filter(n=>n.l>0);
  for(let i=0;i<8;i++)drawBell(i);
- if(mode==='song'&&song){const n=song.length,r=Math.min(22,(W*0.9)/Math.min(n,16)/2.4),per=Math.floor((W*0.92)/(r*2.4)),start=Math.max(0,Math.min(sp-2,n-per));
+ if(mode==='song'&&song){const n=song.length,sw=H<480?W-250:W/* clear of the score and pause buttons */,r=Math.min(H<480?17:22,(sw*0.9)/Math.min(n,16)/2.4),per=Math.floor((sw*0.92)/(r*2.4)),start=Math.max(0,Math.min(sp-2,n-per));
   for(let k=0;k<Math.min(per,n);k++){const j=start+k;if(j>=n)break;const i=song[j],x=W/2+(k-(Math.min(per,n)-1)/2)*r*2.4,y=H*0.16;ctx.globalAlpha=j<sp?0.35:1;circ(x,y,j===sp?r*1.25:r,BELLS[i][2]);text(BELLS[i][0],x,y+1,r*0.95,'#fff','center','#0005');ctx.globalAlpha=1;
    if(j===sp){ctx.strokeStyle='#fff';ctx.lineWidth=3;circ(x,y,r*1.45);ctx.stroke();text('▼',x,y-r*2.1+Math.sin(performance.now()/200)*4,r,'#fff');}}
   text(SONGS[G.songIdx].n,W/2,H*0.06,22,'#fff','center','#0006');}

@@ -704,7 +704,7 @@ function buildTools(){if(built)return;built=true;renderCats();renderOpts();rende
   selected.an=m;selected.ph=nowS*-1.3;renderMoves();sfx.tap();say(MOVES.find(q=>q[0]===m)[1].replace(/^\S+\s/,''));};
  $('vclips').onclick=$('recclips').onclick=clipTap;
  $('psave').onclick=saveVid;Films.button($('psave').parentNode,'tb',()=>lastBlob,'Space Studio 3D',toast);$('pagain').onclick=()=>{$('prev').hidden=true;$('pv').pause();};
- $('pdel').onclick=()=>{if($('pdel').dataset.sure!=='1'){$('pdel').dataset.sure='1';$('pdel').textContent='🗑️ Sure?';setTimeout(()=>{$('pdel').dataset.sure='';$('pdel').textContent='🗑️ Delete';},2500);return;}$('pdel').dataset.sure='';$('pdel').textContent='🗑️ Delete';lastBlob=null;$('pv').pause();$('pv').removeAttribute('src');$('prev').hidden=true;toast('Video deleted');};}
+ $('pdel').onclick=()=>{if($('pdel').dataset.sure!=='1'){$('pdel').dataset.sure='1';$('pdel').textContent='🗑️ Sure?';setTimeout(()=>{$('pdel').dataset.sure='';$('pdel').textContent='🗑️ Delete';},2500);return;}$('pdel').dataset.sure='';$('pdel').textContent='🗑️ Delete';Films.gone(lastBlob);lastBlob=null;$('pv').pause();$('pv').removeAttribute('src');$('prev').hidden=true;toast('Video deleted');};}
 const MOVES=[['none','⏸️ Still'],['bob','↕️ Up and down'],['sway','↔️ Side to side'],['spin','🔄 Spin'],['bounce','🏀 Bounce'],['orbit','🌀 Go round'],['grow','💗 Grow'],['dance','💃 Dance']];
 function renderMoves(){const m=$('moves');if(!selected||rec){m.hidden=true;return;}m.hidden=false;
  m.innerHTML='<span class="mvlab">'+OBJ[selected.t][0]+(selected===talker?' 🗣️':'')+'</span>'+MOVES.map(q=>'<button class="mv'+((selected.an||'none')===q[0]?' on':'')+'" data-m="'+q[0]+'">'+q[1]+'</button>').join('')+'<span class="sep"></span><button class="mv" data-m="del">🗑️ Remove</button>';}
@@ -768,7 +768,7 @@ function stopRec(){if(!rec)return;try{rec.stop();}catch(e){finishRec();}}
 function ensureTalker(){if(talker&&items.includes(talker))return;talker=[...items].reverse().find(i=>hasFace3(i.t))||null;}
 function finishRec(){const r0=rec;rec=null;stopClip();unmix();$('recclips').hidden=true;if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}recCan=null;recCtx=null;if(master)master.gain.value=soundOn?1:0;$('recbar').hidden=true;tools(true);renderMoves();
  if(!chunks.length){toast('Nothing recorded, try again');return;}
- const type=(r0&&r0.mimeType)||chunks[0].type||'video/webm';lastBlob=new Blob(chunks,{type});chunks=[];saved++;setScore(saved);
+ const type=(r0&&r0.mimeType)||chunks[0].type||'video/webm';lastBlob=new Blob(chunks,{type});Films.fresh(lastBlob);chunks=[];saved++;setScore(saved);
  const v=$('pv');v.src=URL.createObjectURL(lastBlob);$('prev').hidden=false;sfx.win();try{v.play();}catch(e){}}
 async function saveVid(){if(!lastBlob)return;const ext=lastBlob.type.includes('mp4')?'mp4':'webm';const file=new File([lastBlob],'dexter-space-3d-video.'+ext,{type:lastBlob.type.split(';')[0]});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My 3D space video'});toast('Sent!');return;}}catch(e){if(e.name==='AbortError')return;}

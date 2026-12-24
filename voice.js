@@ -53,7 +53,7 @@
   pref:pref,sayFix:sayFix,
   /* a word in another language (Spanish Rocket): the best voice the tablet has for it, never the English one picked in Grown-ups */
   has:function(l){return voices().some(function(v){return v.lang.slice(0,2).toLowerCase()===l;});},
-  foreign:function(text,lang,rate,done){ss.cancel();var l=lang.slice(0,2).toLowerCase(),home=new RegExp('^'+lang.replace('-','[-_]'),'i'),vs=voices().filter(function(v){return v.lang.slice(0,2).toLowerCase()===l;}).sort(function(a,b){return (home.test(b.lang)?20:0)+quality(b)-(home.test(a.lang)?20:0)-quality(a);});
+  foreign:function(text,lang,rate,done){ss.cancel();var l=lang.slice(0,2).toLowerCase(),home=new RegExp('^'+lang.replace('-','[-_]'),'i'),vs=voices().filter(function(v){return v.lang.slice(0,2).toLowerCase()===l;}).sort(function(a,b){return (home.test(b.lang)?200:0)+quality(b)-(home.test(a.lang)?200:0)-quality(a);});
    var u=new SpeechSynthesisUtterance(text);u.lang=vs[0]?vs[0].lang:lang;u.rate=rate||0.85;u.pitch=1;try{if(vs[0]){if(VD&&VD.set)VD.set.call(u,vs[0]);else u.voice=vs[0];}}catch(e){}if(done){u.onend=done;u.onerror=done;}keep=u;orig(u);return !!vs[0];},
   test:function(text){ss.cancel();var u=new SpeechSynthesisUtterance(text||"Hello Dexter! Let's play.");ss.speak(u);}};
  if(ss.addEventListener)ss.addEventListener('voiceschanged',function(){});ss.getVoices();

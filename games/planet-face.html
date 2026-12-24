@@ -290,7 +290,7 @@ let rec=null,chunks=[],clipBlob=null,clipType='',stopTimer=0,recCan=null,recCtx=
 function finishRec(){if(!recording&&!rec)return;recording=false;stopClip();unmix();renderClips();clearTimeout(stopTimer);appMusic(.45);$('recBtn').textContent='⏺ Record';$('recBtn').classList.remove('recon');
  if(recStream){recStream.getVideoTracks().forEach(t=>{try{t.stop();}catch(e){}});recStream=null;}rec=null;recCan=null;
  if(!chunks.length){toast('The video did not save, try again');return;}
- clipBlob=new Blob(chunks,{type:clipType||'video/mp4'});$('cv').src=URL.createObjectURL(clipBlob);$('clip').hidden=false;}
+ clipBlob=new Blob(chunks,{type:clipType||'video/mp4'});$('cv').src=URL.createObjectURL(clipBlob);$('clip').hidden=false;Films.fresh(clipBlob);}
 async function startRec(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('This iPad cannot record videos');return;}
  let rw=cv.width,rh=cv.height;const kk=Math.min(1,1600/Math.max(rw,rh));rw=Math.round(rw*kk/2)*2;rh=Math.round(rh*kk/2)*2;
  recCan=document.createElement('canvas');recCan.width=rw;recCan.height=rh;recCtx=recCan.getContext('2d');recCtx.fillStyle='#0b1030';recCtx.fillRect(0,0,rw,rh);
@@ -337,7 +337,7 @@ $('saveBtn').onclick=()=>{if(clipBlob)shareBlob(clipBlob,'planet-face.'+(clipTyp
 Films.button($('saveBtn').parentNode,'tb',()=>clipBlob,'Planet Face',toast);
 $('againBtn').onclick=()=>{$('clip').hidden=true;$('cv').pause();};
 let delArm=false;$('delBtn').onclick=()=>{if(!delArm){delArm=true;$('delBtn').textContent='🗑️ Sure?';setTimeout(()=>{delArm=false;$('delBtn').textContent='🗑️ Delete';},2500);return;}
- delArm=false;$('delBtn').textContent='🗑️ Delete';clipBlob=null;$('cv').removeAttribute('src');$('clip').hidden=true;};
+ delArm=false;$('delBtn').textContent='🗑️ Delete';Films.gone(clipBlob);clipBlob=null;$('cv').removeAttribute('src');$('clip').hidden=true;};
 
 /* ---------- other buttons ---------- */
 $('infoBtn').onclick=()=>{$('credits').hidden=false;};$('credX').onclick=()=>{$('credits').hidden=true;};

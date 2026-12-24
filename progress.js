@@ -65,8 +65,8 @@
   function open() { render(); $('pgsheet').classList.add('on'); $('pgsheet').scrollTop = 0; document.body.style.overflow = 'hidden'; }
   function close() { $('pgsheet').classList.remove('on'); document.body.style.overflow = ''; }
 
-  /* ---------- backup: every saved score and setting, plus the recordings and songs, in one file ---------- */
-  var DBS = [{ n: 'dexters-voice-clips', s: 'clips', k: { keyPath: 'id', autoIncrement: true } }, { n: 'dexters-loop-rocket', s: 'state' }, { n: 'dexters-space-mix', s: 'state' }];
+  /* ---------- backup: every saved score and setting, plus the recordings, songs and story books, in one file ---------- */
+  var DBS = [{ n: 'dexters-voice-clips', s: 'clips', k: { keyPath: 'id', autoIncrement: true } }, { n: 'dexters-loop-rocket', s: 'state' }, { n: 'dexters-space-mix', s: 'state' }, { n: 'dg-books', s: 'b', k: { keyPath: 'id' }, book: true }];
   function db(c) { return new Promise(function (res, rej) { var r = indexedDB.open(c.n, 1); r.onupgradeneeded = function () { r.result.createObjectStore(c.s, c.k); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
   function rows(c) { return db(c).then(function (d) { return new Promise(function (res, rej) { var o = [], q = d.transaction(c.s, 'readonly').objectStore(c.s).openCursor(); q.onsuccess = function () { var u = q.result; if (u) { o.push([u.key, u.value]); u.continue(); } else { d.close(); res(o); } }; q.onerror = function () { d.close(); rej(q.error); }; }); }); }
   function b64(u) { var s = '', i; for (i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
@@ -74,6 +74,7 @@
   var ARR = { Int16Array: Int16Array, Float32Array: Float32Array, Uint8Array: Uint8Array };
   function pack(v) {
     if (v instanceof Blob) return v.arrayBuffer().then(function (b) { return { $blob: b64(new Uint8Array(b)), type: v.type }; });
+    if (v instanceof ArrayBuffer) return Promise.resolve({ $buf: b64(new Uint8Array(v)) });
     if (ArrayBuffer.isView(v)) { var nm = Object.keys(ARR).filter(function (k) { return v instanceof ARR[k]; })[0]; return Promise.resolve(nm ? { $arr: nm, d: b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) } : null); }
     if (Array.isArray(v)) return Promise.all(v.map(pack));
     if (v && typeof v === 'object') { var ks = Object.keys(v); return Promise.all(ks.map(function (k) { return pack(v[k]); })).then(function (a) { var o = {}; ks.forEach(function (k, i) { o[k] = a[i]; }); return o; }); }
@@ -82,6 +83,7 @@
   function unpack(v) {
     if (Array.isArray(v)) return v.map(unpack); if (!v || typeof v !== 'object') return v;
     if (typeof v.$blob === 'string') return new Blob([un64(v.$blob)], { type: String(v.type || '') });
+    if (typeof v.$buf === 'string') return un64(v.$buf).buffer;
     if (ARR[v.$arr]) return new ARR[v.$arr](un64(v.d).buffer);
     var o = {}; Object.keys(v).forEach(function (k) { o[k] = unpack(v[k]); }); return o;
   }
@@ -112,17 +114,17 @@
     if (!o || o.app !== 'dexters-games' || o.v !== 1 || !o.ls || typeof o.ls !== 'object') return false;
     /* only plain saved values go back: anything that could be read as part of a web page is left out */
     var safe = function (v) { return JSON.stringify(v).indexOf('<') < 0; };
-    Object.keys(o.ls).forEach(function (k) { if (typeof o.ls[k] !== 'string' || k.indexOf('<') >= 0) { delete o.ls[k]; return; } var v = o.ls[k]; try { v = JSON.parse(v); } catch (e) {} if (!safe(v) || !safe(o.ls[k])) delete o.ls[k]; });
+    Object.keys(o.ls).forEach(function (k) { if (typeof o.ls[k] !== 'string' || k.indexOf('<') >= 0) { delete o.ls[k]; return; } var v = o.ls[k]; try { v = JSON.parse(v); } catch (e) {} if (k !== 'vault_code' && (!safe(v) || !safe(o.ls[k]))) delete o.ls[k]; /* the vault's message is always shown as plain writing */ });
     ['dg_planets', 'dg_favs', 'dg_recent'].forEach(function (k) { if (!o.ls[k]) return; try { if (!Array.isArray(JSON.parse(o.ls[k]))) delete o.ls[k]; } catch (e) { delete o.ls[k]; } });
-    if (!o.db || typeof o.db !== 'object') o.db = {}; DBS.forEach(function (c) { o.db[c.n] = Array.isArray(o.db[c.n]) ? o.db[c.n].filter(function (r) { return Array.isArray(r) && r.length === 2 && r[1] && typeof r[1] === 'object' && safe(r); }) : []; });
+    if (!o.db || typeof o.db !== 'object') o.db = {}; DBS.forEach(function (c) { o.db[c.n] = Array.isArray(o.db[c.n]) ? o.db[c.n].filter(function (r) { return Array.isArray(r) && r.length === 2 && r[1] && typeof r[1] === 'object' && (c.book || safe(r)); /* a story can have any words in it: the game only ever shows them as plain writing */ }) : []; });
     return true;
   }
   function pickFile(e) {
     var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; status('Reading the file…');
     f.text().then(function (t) {
       var o = null; try { o = JSON.parse(t); } catch (x) {} if (!check(o)) { status("That isn't a Dexter's Games backup, so nothing was changed."); return; }
-      var pl = []; try { pl = JSON.parse(o.ls.dg_planets || '[]'); } catch (x) {} var songs = (o.db && o.db['dexters-voice-clips'] || []).length;
-      status('This backup was made on ' + dayName(o.made) + ' and has ' + pl.length + ' space find' + (pl.length === 1 ? '' : 's') + ' and ' + songs + ' recording' + (songs === 1 ? '' : 's') + '. Its scores and unfinished songs will replace the ones on this device. Recordings already here are kept too, but the games only hold the newest 12.');
+      var pl = []; try { pl = JSON.parse(o.ls.dg_planets || '[]'); } catch (x) {} var songs = (o.db && o.db['dexters-voice-clips'] || []).length, books = (o.db && o.db['dg-books'] || []).length;
+      status('This backup was made on ' + dayName(o.made) + ' and has ' + pl.length + ' space find' + (pl.length === 1 ? '' : 's') + ' and ' + songs + ' recording' + (songs === 1 ? '' : 's') + (books ? ' and ' + books + ' story book' + (books === 1 ? '' : 's') : '') + '. Its scores and unfinished songs will replace the ones on this device. Recordings already here are kept too, but the games only hold the newest 12.');
       $('bkYes').hidden = $('bkNo').hidden = false; $('bkMake').hidden = $('bkPick').hidden = true;
       $('bkYes').onclick = function () { $('bkYes').disabled = true; status('Putting it all back…'); restore(o).then(function () { status('All back. Reopening…'); setTimeout(function () { location.reload(); }, 900); }, function () { $('bkYes').disabled = false; ask(false); status('Some of it could not be put back. This device may be full. Your backup file is still fine.'); }); };
       $('bkNo').onclick = function () { ask(false); lastLine(); };
@@ -135,10 +137,10 @@
         var r = o.db && Array.isArray(o.db[c.n]) ? o.db[c.n] : []; if (!r.length) return;
         return rows(c).then(function (have) {
           var all = null; /* recordings from both are put in date order, because the games let the oldest go when there are more than 12 */
-          if (c.k) { var seen = {}; have.forEach(function (x) { if (x[1] && x[1].t) seen[x[1].t] = 1; }); all = have.map(function (x) { return x[1]; }).concat(r.map(function (x) { return unpack(x[1]); }).filter(function (v) { return !v.t || !seen[v.t]; })).sort(function (p, q) { return (p.t || 0) - (q.t || 0); }); }
+          if (c.k && !c.book) { var seen = {}; have.forEach(function (x) { if (x[1] && x[1].t) seen[x[1].t] = 1; }); all = have.map(function (x) { return x[1]; }).concat(r.map(function (x) { return unpack(x[1]); }).filter(function (v) { return !v.t || !seen[v.t]; })).sort(function (p, q) { return (p.t || 0) - (q.t || 0); }); }
           return db(c).then(function (d) { return new Promise(function (res, rej) {
             var tx = d.transaction(c.s, 'readwrite'), s = tx.objectStore(c.s);
-            if (all) { s.clear(); all.forEach(function (v) { delete v.id; s.add(v); }); } else r.forEach(function (x) { s.put(unpack(x[1]), x[0]); });
+            if (all) { s.clear(); all.forEach(function (v) { delete v.id; s.add(v); }); } else if (c.book) { var mine = {}; have.forEach(function (x) { mine[x[0]] = +x[1].t || 0; }); r.forEach(function (x) { if (x[1].id === x[0] && !(mine[x[0]] >= (+x[1].t || 0))) s.put(unpack(x[1])); }); /* the newer copy of each book is kept */ } else r.forEach(function (x) { s.put(unpack(x[1]), x[0]); });
             tx.oncomplete = function () { d.close(); res(); }; tx.onerror = tx.onabort = function () { d.close(); rej(tx.error); };
           }); });
         });

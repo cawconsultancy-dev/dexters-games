@@ -27,6 +27,9 @@
     'rail-people': ['People on and off the train', 'Maths'], 'rail-time': ['Trains leaving on time', 'Maths'],
     'bake-weigh': ['Weighing in grams', 'Maths'], 'bake-pour': ['Measuring in millilitres', 'Maths'], 'bake-rows': ['Rows and times tables', 'Maths'], 'bake-time': ['When will it be ready?', 'Maths'], 'bake-share': ['Sharing equally', 'Maths'],
     'spell-planets': ['Spelling planets', 'Words'], 'spell-moons': ['Spelling moons and dwarf planets', 'Words'], 'spell-space': ['Spelling space words', 'Words'], 'spell-y1': ['Spelling Year 1 words', 'Words'], 'spell-y2': ['Spelling Year 2 words', 'Words'], 'spell-y3': ['Spelling Year 3 and 4 words', 'Words'], 'spell-mine': ['Spelling your own list', 'Words'],
+    'sum-add-a': ['Adding tens and ones', 'Maths'], 'sum-add-b': ['Adding over the ten', 'Maths'], 'sum-add-c': ['Adding past 100', 'Maths'], 'sum-take-a': ['Taking away tens and ones', 'Maths'], 'sum-take-b': ['Taking away over the ten', 'Maths'], 'sum-take-c': ['Taking away from bigger numbers', 'Maths'],
+    'vault-sums': ['Sums in the Treasure Vault', 'Maths'], 'vault-time': ['Clocks in the Treasure Vault', 'Maths'], 'vault-place': ['Hundreds, tens and ones', 'Maths'], 'vault-think': ['Codes, patterns and odd ones out', 'Maths'], 'vault-map': ['Compass steps on a map', 'World'], 'vault-words': ['Missing letters', 'Words'],
+    'body-food': ['Where your food goes', 'World'], 'body-bones': ['Where your bones are', 'World'], 'body-quiz': ['How your body works', 'World'],
     'fossils': ['Fossil and dinosaur facts', 'World'],
     'space': ['Space facts', 'Space']
   };

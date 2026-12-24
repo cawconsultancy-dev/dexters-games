@@ -95,6 +95,7 @@ video#v{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));
 
 <script src="lib/three.min.js"></script>
 <script src="lib/facemesh/face_mesh.js"></script>
+<script src="lib/films.js"></script>
 <script>
 (function(){
 'use strict';
@@ -333,6 +334,7 @@ $('vclips').onclick=e=>{if(e.target.closest('#vcdel')){clipDel=!clipDel;renderCl
  if(clipPlaying&&clipPlaying.id===id){stopClip();renderClips();return;}playClip(id);};
 loadClips();
 $('saveBtn').onclick=()=>{if(clipBlob)shareBlob(clipBlob,'planet-face.'+(clipType.includes('mp4')?'mp4':'webm'));};
+Films.button($('saveBtn').parentNode,'tb',()=>clipBlob,'Planet Face',toast);
 $('againBtn').onclick=()=>{$('clip').hidden=true;$('cv').pause();};
 let delArm=false;$('delBtn').onclick=()=>{if(!delArm){delArm=true;$('delBtn').textContent='🗑️ Sure?';setTimeout(()=>{delArm=false;$('delBtn').textContent='🗑️ Delete';},2500);return;}
  delArm=false;$('delBtn').textContent='🗑️ Delete';clipBlob=null;$('cv').removeAttribute('src');$('clip').hidden=true;};

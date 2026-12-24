@@ -1,7 +1,7 @@
 /* Play: shared parts for the five games added on 24/12/2026, on top of kit.js. One canvas that fits the screen, a painted scene
    behind it (borrowed from stage.js), the menu, the top bar and the end screen. A page sets window.KEY, then calls Play.start. */
 'use strict';
-const cv = $('c'), g = cv.getContext('2d'); let W = 1, H = 1, D = 1, T0 = 0, mode = 'menu', top0 = 70;
+const cv = $('c'); let g = cv.getContext('2d'), /* a page can lend it another sheet for a moment */ W = 1, H = 1, D = 1, T0 = 0, mode = 'menu', top0 = 70;
 const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), msg = t => { $('msg').innerHTML = t; };
 const Play = (() => {
   let G = null, last = 0, back = null, backKey = '';

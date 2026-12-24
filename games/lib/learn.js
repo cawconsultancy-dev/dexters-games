@@ -31,6 +31,10 @@
     'vault-sums': ['Sums in the Treasure Vault', 'Maths'], 'vault-time': ['Clocks in the Treasure Vault', 'Maths'], 'vault-place': ['Hundreds, tens and ones', 'Maths'], 'vault-think': ['Codes, patterns and odd ones out', 'Maths'], 'vault-map': ['Compass steps on a map', 'World'], 'vault-words': ['Missing letters', 'Words'],
     'body-food': ['Where your food goes', 'World'], 'body-bones': ['Where your bones are', 'World'], 'body-quiz': ['How your body works', 'World'],
     'fossils': ['Fossil and dinosaur facts', 'World'],
+    'life-me': ['Looking after myself', 'Life skills'], 'life-food': ['Food and cooking', 'Life skills'], 'life-home': ['Jobs at home', 'Life skills'], 'life-money': ['Looking after money', 'Life skills'], 'life-safe': ['Staying safe', 'Life skills'],
+    'life-people': ['People and feelings', 'Life skills'], 'life-out': ['Out and about', 'Life skills'], 'life-time': ['Time and planning', 'Life skills'], 'life-talk': ['Talking and writing', 'Life skills'], 'life-big': ['The grown-up world', 'Life skills'],
+    'spanish': ['Spanish words', 'Spanish'],
+    'sizes': ['Putting things in order of size', 'Space'],
     'space': ['Space facts', 'Space']
   };
   function day() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); }

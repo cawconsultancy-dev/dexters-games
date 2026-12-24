@@ -36,7 +36,7 @@
     miss.sort(function (a, b) { return b.d - a.d; }); got.sort(function (a, b) { return b.d - a.d; });
     return { days: days, all: all, top: Object.keys(tot).filter(function (k) { return typeof G !== 'undefined' && G[k]; }).sort(function (a, b) { return tot[b] - tot[a]; }).slice(0, 5).map(function (k) { return [k, tot[k]]; }), sk: sk, miss: miss, got: got };
   }
-  var SUBS = ['Maths', 'Words', 'World', 'Space'];
+  var SUBS = ['Maths', 'Words', 'World', 'Space', 'Spanish', 'Life skills'];
   function render() {
     var x = gather(), mx = Math.max.apply(null, x.days.map(function (d) { return d.s; }).concat(60)), h = '';
     h += '<div class="pg-two"><div class="pg-card"><h3>Time played, last 7 days</h3><p class="pg-big">' + (x.all ? mins(x.all) : 'Nothing yet') + '</p><div class="pg-bars">' +
@@ -56,7 +56,11 @@
     var arm = 0, b = $('pgReset'); if (b) b.onclick = function () { if (!arm) { arm = 1; b.textContent = 'Tap again to clear it'; setTimeout(function () { arm = 0; if (b.isConnected) b.textContent = 'Clear this page'; }, 4000); return; } L.reset(); try { localStorage.removeItem('dg_time'); } catch (e) {} render(); toast('Cleared'); };
   }
   function share(x) {
-    var o = ["Dexter's Games: how it's going", 'Time played in the last 7 days: ' + (x.all ? mins(x.all) : 'none'), ''];
+    var o = ["Dexter's Games: how it's going", 'Time played in the last 7 days: ' + (x.all ? mins(x.all) : 'none')];
+    /* the favourites, over the whole time that is kept */
+    var tt = get('dg_time', {}) || {}, sum = {}; Object.keys(tt).forEach(function (d) { Object.keys(tt[d] || {}).forEach(function (k) { if (G[k]) sum[k] = (sum[k] || 0) + tt[d][k]; }); });
+    var fav = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).slice(0, 12); if (fav.length) o.push('Most played, last ' + KEEP + ' days: ' + fav.map(function (k) { return G[k].name + ' (' + mins(sum[k]) + ')'; }).join(', '));
+    o.push('');
     [['yes', 'Knows well'], ['mid', 'Getting there'], ['go', 'Needs more practice'], ['new', 'Just started']].forEach(function (c) { var a = x.sk.filter(function (s) { return s.lv[0] === c[0]; }); if (a.length) o.push(c[1] + ': ' + a.map(function (s) { return s.name; }).join(', ')); });
     if (x.miss.length) o.push('', 'Coming up again: ' + x.miss.slice(0, 14).map(function (m) { return m.l; }).join('; '));
     var t = o.join('\n'); if (navigator.share) navigator.share({ text: t }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(t); }); else copy(t);

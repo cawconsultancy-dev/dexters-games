@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dexter's Games</title>
 <script src="voice.js"></script>
-<meta name="description" content="118 free games for ages 4 to 7 from Dexter's Learning Tube. Rockets, monsters, puzzles, planets, animals and more. No adverts, no sign-up.">
+<meta name="description" content="122 free games for ages 4 to 7 from Dexter's Learning Tube. Rockets, monsters, puzzles, planets, animals and more. No adverts, no sign-up.">
 <meta name="theme-color" content="#12234a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/logo-192.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dexter's Games">
 <meta property="og:title" content="Dexter's Games">
-<meta property="og:description" content="118 free games for ages 4 to 7. No adverts, no sign-up.">
+<meta property="og:description" content="122 free games for ages 4 to 7. No adverts, no sign-up.">
 <meta property="og:image" content="https://cawconsultancy-dev.github.io/dexters-games/img/share.png">
 <meta property="og:url" content="https://cawconsultancy-dev.github.io/dexters-games/">
 <meta name="twitter:card" content="summary_large_image">
@@ -373,6 +373,7 @@ const GAMES=[
  ['treasure-vault','Treasure Vault','🔐','puzzles','Solve the clues to turn the dials and crack the code',1],
  ['pipe-flow','Pipe Flow','🚰','puzzles','Turn the pipes to water the flowers'],
  ['compass-treasure-hunt','Compass Treasure Hunt','🧭','puzzles','Follow north, south, east and west clues to dig up the treasure'],
+ ['life-skills','Life Skills Hero','🏅','brain','Learn 101 skills for real life, try them, then do them at home',1],
  ['chess','Chess','♟️','brain','Play the computer or a friend, with tips for every piece'],
  ['space-chess','Space Chess','🪐','brain','Play the computer or a friend, with asteroids, rockets, UFOs, comets, Suns and Earths'],
  ['slide-picture','Slide Picture','🧩','brain','Slide the squares to fix the picture'],
@@ -397,6 +398,7 @@ const GAMES=[
  ['star-notes','Star Notes','🎹','drums','Tap the coloured stars to play real songs, in your bell colours'],
  ['space-mix','Space Mix','🎧','drums','Be a space DJ: pick a beat, sing on three tracks, add funny voices and mix it up'],
  ['loop-rocket','Loop Rocket','🚀','drums','Switch 35 music loops on and off, then chop and twist your own voice'],
+ ['zoom-universe','Zoom Through the Universe','🔭','space','Fly from the smallest atom to everything we can see',1],
  ['cosmic-quiz','Cosmic Quiz','🪐','space','Planets, stars, moons and black holes'],
  ['star-dots','Star Dot-to-Dot','✨','space','Join real stars in counting order and find pictures in the sky'],
  ['galaxy-treasure-hunt','Galaxy Treasure Hunt','🗺️','space','Fly planet to planet on missions'],
@@ -450,6 +452,8 @@ const GAMES=[
  ['turbo-lanes-3d','Turbo Lanes 3D','🏎️','vehicles','Race down a 3D road, dodge the traffic and grab the coins'],
  ['space-studio','Space Studio','🪐','studios','Make talking space videos, now with exoplanets'],
  ['space-studio-3d','Space Studio 3D','🎥','studios','Make talking 3D videos with planets, moons and stars'],
+ ['film-maker','Film Maker','🎬','studios','Join your studio videos into a film, with titles, music, and looks',1],
+ ['game-maker',"Dexter's Game Maker",'🕹️','studios','Build your own jumping and maze games, then play them',1],
  ['shape-studio-3d','Shape Studio 3D','🔷','studios','Make talking 3D videos with 128 shapes, count them, and open them out flat',1],
  ['veg-studio-3d','Fruit and Veg Studio 3D','🥕','studios','Make talking 3D videos with 87 fruit and veg, and look inside them',1],
  ['animal-studio','Animal Studio','🦁','studios','Make talking videos with sea, land and sky animals'],
@@ -536,8 +540,8 @@ renderRecent();renderPass();
 /* player */
 let open=null;
 /* where the logo sits in each game (bottom right unless that corner has buttons or busy play); checked game by game on 22/11/2026 */
-const WM={'story-book':'none','treasure-vault':'none','rocket-repair':'none','veg-studio-3d':'none','shape-studio-3d':'none','body-explorer':'none','moon-lander':'none','sentence-theatre':'none','splash-lab':'none','star-dots':'none','times-tunnel':'none','crazy-snake':'mr','crazy-snake-3d':'mr','chess':'tr','space-chess':'tr','push-crate':'bl','push-crate-3d':'bl','space-mix':'none','loop-rocket':'none','exoplanet-directory':'none','space-studio-3d':'tl','space-studio':'tl','voice-lab':'tl','animal-studio':'tl','world-studio':'tl','body-studio':'tl','planet-face':'mr','magic-paint':'tl soft','marble-run':'mr','space-base':'none','planet-speller':'mr','mini-bakery':'mr','family-games':'bl'};
-const WMP={'story-book':'none','treasure-vault':'none','rocket-repair':'none','veg-studio-3d':'none','shape-studio-3d':'none','body-explorer':'none','space-studio':'tl','colour-mixer':'tl','voice-lab':'tl','railway':'none','planet-speller':'none','mini-bakery':'none','moon-lander':'none','sentence-theatre':'none','splash-lab':'none','star-dots':'none','times-tunnel':'none'};
+const WM={'film-maker':'none','game-maker':'none','zoom-universe':'none','life-skills':'none','story-book':'none','treasure-vault':'none','rocket-repair':'none','veg-studio-3d':'none','shape-studio-3d':'none','body-explorer':'none','moon-lander':'none','sentence-theatre':'none','splash-lab':'none','star-dots':'none','times-tunnel':'none','crazy-snake':'mr','crazy-snake-3d':'mr','chess':'tr','space-chess':'tr','push-crate':'bl','push-crate-3d':'bl','space-mix':'none','loop-rocket':'none','exoplanet-directory':'none','space-studio-3d':'tl','space-studio':'tl','voice-lab':'tl','animal-studio':'tl','world-studio':'tl','body-studio':'tl','planet-face':'mr','magic-paint':'tl soft','marble-run':'mr','space-base':'none','planet-speller':'mr','mini-bakery':'mr','family-games':'bl'};
+const WMP={'film-maker':'none','game-maker':'none','zoom-universe':'none','life-skills':'none','story-book':'none','treasure-vault':'none','rocket-repair':'none','veg-studio-3d':'none','shape-studio-3d':'none','body-explorer':'none','space-studio':'tl','colour-mixer':'tl','voice-lab':'tl','railway':'none','planet-speller':'none','mini-bakery':'none','moon-lander':'none','sentence-theatre':'none','splash-lab':'none','star-dots':'none','times-tunnel':'none'};
 function placeWM(){if(!open)return;const p=innerHeight>innerWidth;const small=innerWidth<560&&/^(space|animal|world|body)-studio/.test(open);/* on a narrow phone the studio buttons need that corner */$('wm').className='wm '+(small?'none':(p&&WMP[open])||WM[open]||'br');}
 addEventListener('resize',placeWM);
 /* swap the game without adding a step to the history, so one tap on Games always goes back */
@@ -558,7 +562,7 @@ $('toGrown').onclick=()=>$('grown').scrollIntoView({behavior:'smooth'});
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);}
 const URL_APP='https://cawconsultancy-dev.github.io/dexters-games/';
 function shareLink(){try{if(/github\.io$/.test(location.hostname))return location.origin+location.pathname.replace(/index\.html$/,'');}catch(e){}return URL_APP;}
-const SHARE_TXT="118 free games for ages 4 to 7. No adverts, no sign-up.";
+const SHARE_TXT="122 free games for ages 4 to 7. No adverts, no sign-up.";
 function copyText(t){return new Promise(res=>{const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();res(ok);}catch(e){res(false);}};
  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>res(true),fb);else fb();}catch(e){fb();}});}
 function shareSheet(link){let sh=$('shareSheet');if(!sh){sh=document.createElement('div');sh.id='shareSheet';sh.className='shsheet';

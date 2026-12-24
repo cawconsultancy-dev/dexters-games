@@ -1,4 +1,4 @@
-/* The fruit, veg, shapes, planets and moons from the studios as story characters: a picture of the real model, with arms, legs and a face drawn on top.
+/* The fruit, veg, shapes, planets, moons and animals from the studios as story characters: a picture of the real model, with a face drawn on top, and arms and legs too (animals have their own).
    Pals.draw(ctx, key, face, pose, size, picture, mouth) paints one into a square (mouth: 0 shut to 1 wide open, for talking); Pals.canvas(...) makes one that fills itself in as soon as its picture has loaded. */
 (function(){
 'use strict';
@@ -186,17 +186,100 @@ const D={
 "p_kepler-186f":["Kepler-186f","orb",[[0.5,0.5,0.802]],"#fff",0.029,0.969,[0.042,0.958],[[0.434,0.914],[0.566,0.914]],0],
 "p_kepler-16b":["Kepler-16b","orb",[[0.5,0.5,0.802]],0,0.029,0.969,[0.042,0.958],[[0.434,0.914],[0.566,0.914]],0],
 "p_wasp-76b":["WASP-76b","orb",[[0.5,0.5,0.802]],"#fff",0.029,0.969,[0.042,0.958],[[0.434,0.914],[0.566,0.914]],0],
-"p_k2-18b":["K2-18b","orb",[[0.5,0.5,0.802]],0,0.029,0.969,[0.042,0.958],[[0.434,0.914],[0.566,0.914]],0]
+"p_k2-18b":["K2-18b","orb",[[0.5,0.5,0.802]],0,0.029,0.969,[0.042,0.958],[[0.434,0.914],[0.566,0.914]],0],
+"a_lion":["Lion","animal",[[0.464,0.414,0.626]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_tiger":["Tiger","animal",[[0.334,0.317,0.812]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_elephant":["Elephant","animal",[[0.5,0.297,0.597]],0,0.102,0.899,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_giraffe":["Giraffe","animal",[[0.443,0.192,0.327]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_zebra":["Zebra","animal",[[0.378,0.282,0.499]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_cheetah":["Cheetah","animal",[[0.296,0.262,0.684]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_hippo":["Hippo","animal",[[0.315,0.331,0.827]],0,0.06,0.94,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_rhino":["Rhino","animal",[[0.301,0.321,0.733]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_monkey":["Monkey","animal",[[0.433,0.278,0.697]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_meerkat":["Meerkat","animal",[[0.344,0.208,0.564]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],4],
+"a_cow":["Cow","animal",[[0.388,0.349,0.667]],0,0.015,0.987,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_pig":["Pig","animal",[[0.34,0.379,0.867]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_sheep":["Sheep","animal",[[0.363,0.31,0.706]],"#fff",0.015,0.985,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_horse":["Horse","animal",[[0.371,0.291,0.482]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_goat":["Goat","animal",[[0.43,0.379,0.556]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_dog":["Dog","animal",[[0.414,0.323,0.863]],0,0.026,0.974,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_cat":["Cat","animal",[[0.418,0.4,0.838]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_rabbit":["Rabbit","animal",[[0.442,0.545,0.68]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_guineapig":["Guinea pig","animal",[[0.358,0.425,0.992]],0,0.084,0.918,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_hen":["Hen","animal",[[0.485,0.252,0.582]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_duck":["Duck","animal",[[0.482,0.272,0.81]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_fox":["Fox","animal",[[0.306,0.384,0.762]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_bear":["Bear","animal",[[0.354,0.331,0.873]],0,0.015,0.985,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_deer":["Deer","animal",[[0.443,0.356,0.454]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_hedgehog":["Hedgehog","animal",[[0.419,0.542,0.743]],0,0.109,0.891,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_squirrel":["Squirrel","animal",[[0.359,0.383,0.614]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_owl":["Owl","animal",[[0.483,0.363,0.866]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_frog":["Frog","animal",[[0.501,0.325,0.907]],0,0.091,0.909,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_snail":["Snail","animal",[[0.179,0.539,0.535]],0,0.136,0.865,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_mouse":["Mouse","animal",[[0.425,0.46,0.959]],0,0.029,0.971,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_badger":["Badger","animal",[[0.322,0.392,0.893]],"#241c2c",0.084,0.916,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_penguin":["Penguin","animal",[[0.5,0.244,0.687]],0,0.015,0.985,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_polarbear":["Polar bear","animal",[[0.33,0.299,0.811]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_seal":["Seal","animal",[[0.244,0.38,0.663]],0,0.15,0.85,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_walrus":["Walrus","animal",[[0.285,0.331,0.667]],0,0.124,0.877,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_reindeer":["Reindeer","animal",[[0.435,0.401,0.512]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_husky":["Husky","animal",[[0.306,0.358,0.752]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_narwhal":["Narwhal","animal",[[0.37,0.47,0.626]],0,0.285,0.715,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_dolphin":["Dolphin","animal",[[0.272,0.505,0.664]],0,0.171,0.829,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_whale":["Blue whale","animal",[[0.215,0.504,0.638]],0,0.107,0.893,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_shark":["Shark","animal",[[0.235,0.533,0.761]],0,0.1,0.9,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_octopus":["Octopus","animal",[[0.5,0.456,0.721]],0,0.124,0.876,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_turtle":["Sea turtle","animal",[[0.457,0.448,0.35]],0,0.327,0.673,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_crab":["Crab","animal",[[0.501,0.382,0.738]],0,0.107,0.894,[0,1],[[0.4,0.8],[0.6,0.8]],2],
+"a_clownfish":["Clownfish","animal",[[0.226,0.502,0.746]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_jellyfish":["Jellyfish","animal",[[0.501,0.307,0.812]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_seahorse":["Seahorse","animal",[[0.402,0.171,0.538]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_starfish":["Starfish","animal",[[0.501,0.561,0.635]],0,0.034,0.967,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_pufferfish":["Pufferfish","animal",[[0.501,0.462,0.82]],0,0.123,0.877,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_stingray":["Stingray","animal",[[0.501,0.487,0.601]],0,0.265,0.735,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_squid":["Squid","animal",[[0.501,0.644,0.586]],0,0.018,0.983,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_eagle":["Eagle","animal",[[0.501,0.305,0.449]],0,0.162,0.838,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_parrot":["Parrot","animal",[[0.485,0.311,0.66]],0,0.015,0.987,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_toucan":["Toucan","animal",[[0.484,0.238,0.706]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_flamingo":["Flamingo","animal",[[0.49,0.122,0.342]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_robin":["Robin","animal",[[0.484,0.262,0.778]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_peacock":["Peacock","animal",[[0.501,0.356,0.284]],0,0.179,0.821,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_swan":["Swan","animal",[[0.487,0.153,0.439]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_puffin":["Puffin","animal",[[0.483,0.246,0.73]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_hummingbird":["Hummingbird","animal",[[0.501,0.325,0.589]],0,0.138,0.864,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_bat":["Bat","animal",[[0.501,0.425,0.411]],0,0.21,0.791,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_bee":["Bee","animal",[[0.353,0.479,0.565]],"#2a1630",0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_butterfly":["Butterfly","animal",[[0.501,0.397,0.445]],0,0.105,0.895,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_ladybird":["Ladybird","animal",[[0.501,0.58,0.806]],"#fff",0.169,0.831,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_dragonfly":["Dragonfly","animal",[[0.341,0.451,0.529]],0,0.251,0.749,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_panda":["Panda","animal",[[0.377,0.362,0.932]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],4],
+"a_koala":["Koala","animal",[[0.501,0.343,0.772]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],1],
+"a_kangaroo":["Kangaroo","animal",[[0.337,0.274,0.441]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_sloth":["Sloth","animal",[[0.5,0.275,0.775]],0,0.014,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_crocodile":["Crocodile","animal",[[0.139,0.391,0.431]],0,0.327,0.673,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_snake":["Snake","animal",[[0.471,0.213,0.647]],0,0.057,0.944,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_camel":["Camel","animal",[[0.374,0.185,0.501]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_tortoise":["Tortoise","animal",[[0.385,0.28,0.611]],0,0.069,0.931,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_gorilla":["Gorilla","animal",[[0.501,0.255,0.662]],"#1c1622",0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_trex":["T. rex","animal",[[0.211,0.245,0.603]],0,0.072,0.928,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_triceratops":["Triceratops","animal",[[0.395,0.487,0.518]],0,0.066,0.936,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_stegosaurus":["Stegosaurus","animal",[[0.172,0.506,0.456]],0,0.051,0.95,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_diplodocus":["Diplodocus","animal",[[0.228,0.137,0.357]],0,0.015,0.986,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_ankylosaurus":["Ankylosaurus","animal",[[0.217,0.436,0.504]],0,0.259,0.741,[0,1],[[0.4,0.8],[0.6,0.8]],0],
+"a_pteranodon":["Pteranodon","animal",[[0.501,0.407,0.303]],0,0.219,0.782,[0,1],[[0.4,0.8],[0.6,0.8]],0]
 };
 const FACES=[['😀','Happy'],['😆','Laughing'],['😮','Surprised'],['😢','Sad'],['😭','Crying'],['😠','Cross'],['😨','Scared'],['😴','Asleep']];
 const POSES=[['🧍','Standing'],['👋','Waving'],['🙌','Cheering'],['🏃','Running'],['💃','Dancing'],['⚪','No arms or legs']];
+/* animals have their own legs, so the whole animal moves instead */
+const APOSES=[['🧍','Standing'],['👋','Saying hello'],['🦘','Jumping'],['🏃','Running'],['💃','Dancing'],['🙃','Upside down'],['🛌','Lying down']],AK=[.88,.84,.84,.84,.8,.88,.78],isA=k=>k[0]==='a'&&k[1]==='_';
 const IM={},GOT={},SHOE=['#e23b4e','#2f74e8','#ff8c42','#23a347','#7a4fd0','#ffbf1f'];
 const hash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;};
-const load=k=>IM[k]||(IM[k]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>{GOT[k]=i;ok(i);};i.onerror=()=>{delete IM[k];no(new Error(k));};i.src='../img/'+(k[1]==='_'?(k[0]==='p'?'orbs/':'shapes/')+k.slice(2):'veg/'+k)+'.webp';}));
-function face(c,r,m,ink,talk){const ey=-.12*r,ex=.3*r,er=.15*r,lw=.055*r;c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle=ink;c.lineWidth=lw;
- c.fillStyle='rgba(255,110,150,.35)';[-1,1].forEach(s=>{c.beginPath();c.ellipse(s*.52*r,.12*r,.12*r,.08*r,0,0,7);c.fill();});
+const load=k=>IM[k]||(IM[k]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>{GOT[k]=i;ok(i);};i.onerror=()=>{delete IM[k];no(new Error(k));};i.src='../img/'+(k[1]==='_'?({p:'orbs/',s:'shapes/',a:'animals/'})[k[0]]+k.slice(2):'veg/'+k)+'.webp';}));
+function face(c,r,m,ink,talk,beak){const ey=-.12*r,ex=.3*r,er=.15*r,lw=.055*r;c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle=ink;c.lineWidth=lw;
+ c.fillStyle='rgba(255,110,150,.35)';if(beak!==2)[-1,1].forEach(s=>{c.beginPath();c.ellipse(s*.52*r,.12*r,.12*r,.08*r,0,0,7);c.fill();});
  const line=()=>{if(ink==='#ffffff'){c.strokeStyle='rgba(40,10,60,.6)';c.lineWidth=lw*2;c.stroke();}c.strokeStyle=ink;c.lineWidth=lw;c.stroke();},arc=(x,y,R,a,b)=>{c.beginPath();c.arc(x,y,R,a*Math.PI,b*Math.PI);line();},big=m===2||m===6?1.22:1;
  [-1,1].forEach(s=>{const x=s*ex;
+  /* closed eyes on dark patches are drawn in white */if(beak===4&&(m===1||m===7)){c.strokeStyle='#fff';c.lineWidth=lw;c.beginPath();if(m===1)c.arc(x,ey+er*.45,er*.8,1.12*Math.PI,1.88*Math.PI);else c.arc(x,ey-er*.2,er*.8,.12*Math.PI,.88*Math.PI);c.stroke();return;}
   if(m===1){arc(x,ey+er*.45,er*.8,1.12,1.88);return;}
   if(m===7){arc(x,ey-er*.2,er*.8,.12,.88);return;}
   const E=er*big;c.fillStyle='#fff';c.beginPath();c.ellipse(x,ey,E,E*1.18,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=r*.02;c.stroke();
@@ -206,6 +289,8 @@ function face(c,r,m,ink,talk){const ey=-.12*r,ex=.3*r,er=.15*r,lw=.055*r;c.save(
   if(m===4){c.fillStyle='#5cc3ff';c.strokeStyle='#fff';c.lineWidth=r*.018;c.beginPath();c.moveTo(x+s*er*.35,ey+er*1.1);c.quadraticCurveTo(x+s*er*1.25,ey+er*2.7,x+s*er*.35,ey+er*2.9);c.quadraticCurveTo(x-s*er*.5,ey+er*2.7,x+s*er*.35,ey+er*1.1);c.fill();c.stroke();}
  });
  const my=.2*r,mr=.2*r,open=(rx,ry,y,tongue)=>{c.fillStyle='#5a1a2e';c.beginPath();c.ellipse(0,y,rx,ry,0,0,7);c.fill();if(ink==='#ffffff'){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=r*.02;c.stroke();}if(tongue){c.save();c.clip();c.fillStyle='#ff7aa0';c.beginPath();c.ellipse(0,y+ry,rx*.8,ry*.6,0,0,7);c.fill();c.restore();}};
+ if(beak===1&&talk<=.06){c.restore();return;}/* a beak is its mouth */
+ if(beak===1){open((.09+.05*talk)*r,(.05+.1*talk)*r,my+.17*r,talk>.4);c.restore();return;}
  if(talk>.06)open((.11+.05*talk)*r,(.03+.13*talk)*r,my+.05*r,talk>.4);
  else if(m===0)arc(0,my-.06*r,mr,.18,.82);
  else if(m===1){c.fillStyle='#5a1a2e';c.beginPath();c.arc(0,my-.05*r,mr*1.2,.03*Math.PI,.97*Math.PI);c.closePath();c.fill();if(ink==='#ffffff'){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=r*.02;c.stroke();}c.save();c.clip();c.fillStyle='#ff7aa0';c.beginPath();c.arc(0,my+mr*1.1,mr*.7,0,7);c.fill();c.restore();}
@@ -220,7 +305,18 @@ function face(c,r,m,ink,talk){const ey=-.12*r,ex=.3*r,er=.15*r,lw=.055*r;c.save(
 const ARMS=[[[-.09,.13],[.09,.13]],[[-.09,.13],[.11,-.19]],[[-.1,-.19],[.1,-.19]],[[-.13,.02],[.12,-.07]],[[-.13,-.13],[.12,.09]]];
 const LEGS=[[[-.09,0],[.09,0]],[[-.09,0],[.09,0]],[[-.15,-.05],[.15,-.05]],[[-.17,-.06],[.15,0]],[[-.07,0],[.18,-.07]]];
 const TILT=[0,0,0,.1,-.08],UP=[0,0,.05,.02,.01];
-function draw(c,k,m,p,S,im,talk){const d=D[k];if(!d)return;m=FACES[m]?m:0;p=POSES[p]?p:0;const limbs=p<5,K=limbs?.68:.94,bx=(1-K)/2,by=(limbs?.83-(UP[p]||0):.5+K*(d[5]-d[4])/2)-d[5]*K,X=v=>bx+v*K,Y=v=>by+v*K;
+function animal(c,k,m,p,S,im,talk){const d=D[k],K=AK[p],h=(d[5]-d[4])*K;/* K: how much of the square it fills */
+ c.save();c.scale(S,S);c.lineCap='round';
+ if(p===2){c.fillStyle='rgba(20,10,40,.22)';c.beginPath();c.ellipse(.5,.955,.2,.022,0,0,7);c.fill();}
+ if(p===3){c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=.016;[-.12,.04,.19].forEach((y,i)=>{c.beginPath();c.moveTo(.93-i%2*.03,.55+y);c.lineTo(.99,.55+y);c.stroke();});}
+ const by=(p===2?.86:.955)-d[5]*K,cy=by+(d[4]+d[5])/2*K;
+ if(p===1){c.translate(.5,.9);c.rotate(-.11);c.translate(-.5,-.92);}
+ if(p===3){c.translate(.5,.9);c.rotate(-.13);c.translate(-.53,-.9);}
+ if(p===4){[[.08,.2,-.2],[.9,.3,.2]].forEach(([x,y,a])=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=c.strokeStyle='#7a4fd0';c.lineWidth=.014;c.beginPath();c.ellipse(-.02,.05,.026,.019,-.4,0,7);c.fill();c.beginPath();c.moveTo(.004,.045);c.lineTo(.004,-.06);c.quadraticCurveTo(.02,-.03,.045,-.02);c.stroke();c.restore();});c.translate(.5,.9);c.rotate(.15);c.translate(-.5,-.92);}
+ if(p===6){c.translate(.5,.6);c.rotate(-1.35);c.translate(-.5,-cy);}
+ if(p===5){c.translate(.5,.5);c.rotate(Math.PI);c.translate(-.5,-cy);}
+ c.drawImage(im,.5-K/2,by,K,K);d[2].forEach(f=>{c.save();c.translate(.5-K/2+f[0]*K,by+f[1]*K);face(c,f[2]*K*.4,m,d[3]==='#fff'?'#ffffff':d[3]||'#2a1630',talk||0,d[8]);c.restore();});c.restore();}
+function draw(c,k,m,p,S,im,talk){const d=D[k];if(!d)return;if(isA(k))return animal(c,k,FACES[m]?m:0,APOSES[p]?p:0,S,im,talk);m=FACES[m]?m:0;p=POSES[p]?p:0;const limbs=p<5,K=limbs?.68:.94,bx=(1-K)/2,by=(limbs?.83-(UP[p]||0):.5+K*(d[5]-d[4])/2)-d[5]*K,X=v=>bx+v*K,Y=v=>by+v*K;
  c.save();c.scale(S,S);c.lineCap=c.lineJoin='round';
  const tilt=f=>{if(!limbs||!TILT[p])return f();c.save();c.translate(.5,.8);c.rotate(TILT[p]);c.translate(-.5,-.8);f();c.restore();};
  const line=(a,b,q)=>{[['rgba(255,255,255,.85)',.042],['#4a2a6b',.026]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...q,...b);c.stroke();});};
@@ -235,6 +331,6 @@ function canvas(k,m,p,size){const c=document.createElement('canvas');c.width=c.h
 function paint(c,k,m,p,talk){const n=c._n=(c._n||0)+1;return load(k).catch(()=>later(()=>load(k),1500)).catch(()=>later(()=>load(k),5000)).then(im=>{if(c._n!==n)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.width);x.imageSmoothingQuality='high';draw(x,k,m,p,c.width,im,talk);},()=>{});}
 const list=f=>Object.keys(D).filter(k=>f.includes(D[k][1]));
 /* how far the top of the body is above the middle of the square */
-const top=(k,p)=>{const d=D[k],K=p===5?.94:.68;return Math.max(.1,p===5?(d[5]-d[4])/2*K:(d[5]-d[4])*K-.33+(UP[p]||0));};
-window.Pals={top,now:k=>GOT[k]||null,D,FACES,POSES,load,draw,canvas,paint,has:k=>!!D[k],name:k=>D[k]?D[k][0]:'',fruit:list(['fruit','berry','tropical','secret']),veg:list(['root','green','pod','secret','extra']),shapes:list(['shape']),space:list(['orb'])};
+const top=(k,p)=>{const d=D[k],K=p===5?.94:.68;if(isA(k)){if(p===6)return .22;const h=(d[5]-d[4])*AK[p||0];return p===5?Math.max(.1,h/2):Math.max(.1,h+(p===2?.095:0)-.455);}return Math.max(.1,p===5?(d[5]-d[4])/2*K:(d[5]-d[4])*K-.33+(UP[p]||0));};
+window.Pals={top,poses:k=>isA(k)?APOSES:POSES,animals:list(['animal']),now:k=>GOT[k]||null,D,FACES,POSES,load,draw,canvas,paint,has:k=>!!D[k],name:k=>D[k]?D[k][0]:'',fruit:list(['fruit','berry','tropical','secret']),veg:list(['root','green','pod','secret','extra']),shapes:list(['shape']),space:list(['orb'])};
 })();

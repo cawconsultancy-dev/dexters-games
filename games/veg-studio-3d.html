@@ -558,7 +558,7 @@ function iconFor(t,size){const c=document.createElement('canvas');c.width=c.heig
  VEG[t][4].forEach(f=>{const fc=document.createElement('canvas');fc.width=fc.height=160;const a=animOn;animOn=false;drawFace(fc.getContext('2d'),160,t);animOn=a;const s=2.5*f[2]/z/2*N;y.drawImage(fc,N/2+f[0]/z/2*N-s/2,N/2-(f[1]-cy+f[3]*.12)/z/2*N-s/2,s,s);});x.drawImage(q,0,0,size,size);return c;}
 
 /* ---------- studio ---------- */
-let items=[],cat='fruit',sel='apple',size=1,names=true,built=false,saved=0,press=null;
+let items=[],cat='fruit',sel='apple',size=1,names=true,built=false,saved=0,press=null,gone=null;
 function radiusFor(t){const m=[0.65,1,1.5][size];return t==='dltlogo'?1.3*m:1.32*VEG[t][3]*m;}
 function buildTools(){if(built)return;built=true;renderCats();renderOpts();renderStamps();
  $('cats').onclick=$('opts').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderCats();renderStamps();sfx.tap();say(b.textContent.replace(/^\S+\s/,''));return;}
@@ -569,11 +569,11 @@ function buildTools(){if(built)return;built=true;renderCats();renderOpts();rende
   if(e.target.closest('#micb')){ensureMic().then(ok=>{if(ok){if(!talker)talker=[...items].reverse().find(i=>hasFace3(i.t))||null;toast(talker?'Talk and watch '+OBJ[talker.t][0]+' talk!':'Put a fruit or veg in, then talk!');}});}
   if(e.target.closest('#bgb')){bgi=(bgi+1)%BGS.length;bgSeed++;if(renderer)makeSky();sfx.whoosh();toast(BGS[bgi][0]);}};
  $('stamps').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sel=b.dataset.t;renderStamps();const o=OBJ[sel];say(o[0]+', '+o[2]);};
- $('undo').onclick=()=>{const g=items.pop();if(g){disposeBody(g);if(g===selected)selected=null;if(g===talker)talker=null;}renderMoves();sfx.tap();};
- $('clear').onclick=()=>{if(items.length&&!confirmClear)return armClear();items.forEach(disposeBody);items=[];selected=null;talker=null;renderMoves();confirmClear=false;$('clear').textContent='🗑️ New';sfx.whoosh();toast('All clear!');};
+ $('undo').onclick=()=>{if(gone){/* put back the one he has just taken away */const b=makeBody(gone.t,gone.r,gone.cut);b.base.copy(gone.base);b.an=gone.an;b.ph=gone.ph;items.push(b);selected=b;if(hasFace3(b.t))talker=b;gone=null;renderMoves();sfx.pop();return;}const g=items.pop();if(g){disposeBody(g);if(g===selected)selected=null;if(g===talker)talker=null;}renderMoves();sfx.tap();};
+ $('clear').onclick=()=>{if(items.length&&!confirmClear)return armClear();items.forEach(disposeBody);items=[];gone=null;selected=null;talker=null;renderMoves();confirmClear=false;$('clear').textContent='🗑️ New';sfx.whoosh();toast('All clear!');};
  $('save').onclick=startRec;$('hideui').onclick=()=>{sfx.tap();setUiHidden(true);};$('showui').onclick=()=>{sfx.tap();setUiHidden(false);};$('stopb').onclick=stopRec;$('allr').onclick=()=>setAllTalk(!allTalk);$('exit').onclick=()=>{if(rec)stopRec();state='title';tools(false);show('title');};
  $('moves').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||!selected)return;const m=b.dataset.m;
-  if(m==='del'){items=items.filter(i=>i!==selected);disposeBody(selected);if(talker===selected)talker=null;selected=null;renderMoves();sfx.whoosh();return;}
+  if(m==='del'){gone={t:selected.t,r:selected.r,cut:selected.cut,base:selected.base.clone(),an:selected.an,ph:selected.ph};items=items.filter(i=>i!==selected);disposeBody(selected);if(talker===selected)talker=null;selected=null;renderMoves();sfx.whoosh();return;}
   if(m==='cut'){const o=selected,b=makeBody(o.t,o.r,!o.cut);b.base.copy(o.base);b.an=o.an;b.ph=o.ph;items[items.indexOf(o)]=b;if(talker===o)talker=b;selected=b;disposeBody(o);renderMoves();if(b.cut){noise(.12,.3,2600);tone(500,.1,'sine',.1,.05,260);say(CUT[b.t]&&CUT[b.t].say||'Look inside the '+OBJ[b.t][0].toLowerCase()+'!');}else sfx.pop();return;}
   selected.an=m;selected.ph=nowS*-1.3;renderMoves();sfx.tap();say(MOVES.find(q=>q[0]===m)[1].replace(/^\S+\s/,''));};
  $('vclips').onclick=$('recclips').onclick=clipTap;
@@ -669,7 +669,7 @@ G.down=(x,y)=>{wakeMeter();if(!renderer)return;const h=hitItem(x,y);if(h){select
 pause=function(){};
 G.move=(x,y)=>{if(dragItem){const p=rayPlane(x,y,dragItem.base);dragItem.base.copy(p.add(dragOff));return;}};
 G.up=(x,y)=>{if(dragItem){dragItem=null;return;}if(!press||!renderer)return;press=null;if(y>H-8||x<0)return;
- const t=sel,r=radiusFor(t),b=makeBody(t,r);b.base.copy(rayPlane(x,y));b.an='none';b.ph=0;b.spin=0;items.push(b);selected=b;if(hasFace3(t))talker=b;renderMoves();
+ const t=sel,r=radiusFor(t),b=makeBody(t,r);b.base.copy(rayPlane(x,y));b.an='none';b.ph=0;b.spin=0;gone=null;items.push(b);selected=b;if(hasFace3(t))talker=b;renderMoves();
  tone(rnd(500,800),0.12,'triangle',0.09,0,1300);burst(x,y,['#ffd27a','#9be27a','#fff'],10,200,3,0);say(OBJ[t][0]);};
 G.update=dt=>{ensureTalker();
  if(analyser){wakeMeter();analyser.getByteTimeDomainData(abuf);let sum=0;for(let i=0;i<abuf.length;i++){const v=(abuf[i]-128)/128;sum+=v*v;}const rms=Math.sqrt(sum/abuf.length);noiseF=rms<noiseF?noiseF*0.9+rms*0.1:noiseF*0.999+rms*0.001;peakF=Math.max(rms,peakF*0.997,noiseF*4,0.02);const tg=clamp((rms-noiseF*1.6)/(peakF-noiseF*1.6+1e-4)*1.4,0,1);lvl=lvl*0.5+tg*0.5;}else lvl=0;
